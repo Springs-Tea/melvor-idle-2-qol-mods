@@ -23,16 +23,16 @@ sealed partial class SimView
     Control SureBox()
     {
         var box = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 6);
-        box.AddChild(Caption("Go on until"));
+        box.AddChild(Caption(UiText.Get("Go on until")));
         _sure = _s.Dropdown();
         string most = SimText.Clock(SimState.Durations[^1].Hours * 3600), largest = SimRanges.Size(SimState.SureSizes[^1]);
-        _sure.TooltipText = $"{SureItem(0)}: each fight lasts the time on the left.\n" +
-                            $"{SureItem(SimState.SureSizes[1])} to {SureItem(SimState.SureSizes[^1])}: then it goes on until every number in the list\n" +
-                            $"is known to that size, {most} of fighting at most. A number that {most} cannot bring\n" +
-                            $"that far goes on to the next larger size it can reach; one that cannot reach\n" +
-                            $"even {largest} (a few deaths, gold from a rare drop) does not hold it back.\n" +
-                            "A smaller size never ends a fight sooner than a larger one.\n" +
-                            "Not with supplies From bank: those fights are about how far your supplies go.";
+        _sure.TooltipText = UiText.Format($"{SureItem(0)}: each fight lasts the time on the left.\n") +
+                            UiText.Format($"{SureItem(SimState.SureSizes[1])} to {SureItem(SimState.SureSizes[^1])}: then it goes on until every number in the list\n") +
+                            UiText.Format($"is known to that size, {most} of fighting at most. A number that {most} cannot bring\n") +
+                            UiText.Format($"that far goes on to the next larger size it can reach; one that cannot reach\n") +
+                            UiText.Format($"even {largest} (a few deaths, gold from a rare drop) does not hold it back.\n") +
+                            UiText.Get("A smaller size never ends a fight sooner than a larger one.\n") +
+                            UiText.Get("Not with supplies From bank: those fights are about how far your supplies go.");
         foreach (double size in SimState.SureSizes) _sure.AddItem(SureItem(size));
         FitChoices(_sure);
         FitChoices(_duration);
@@ -48,7 +48,7 @@ sealed partial class SimView
     }
 
     /// <summary>A choice of the "Go on until" box: "Time is up", "± 2% sure".</summary>
-    internal static string SureItem(double size) => size == 0 ? "Time is up" : SimRanges.Size(size) + " sure";
+    internal static string SureItem(double size) => size == 0 ? UiText.Get("Time is up") : SimRanges.Size(size) + UiText.Get(" sure");
 
     // A drop-down of the row is as wide as its longest choice needs, and otherwise gets half of the row. Godot's own fit
     // to the longest choice (FitToLongestItem) asked for about 30 px more than the words, measured in the game: 117 px
@@ -109,7 +109,7 @@ sealed partial class SimView
     string Estimate(int fights, double hours)
     {
         double most = SimState.Durations[^1].Hours;
-        return GoesOn && hours < most ? "up to " + Took(fights, most) : "about " + Took(fights, hours);
+        return GoesOn && hours < most ? UiText.Get("up to ") + Took(fights, most) : UiText.Get("about ") + Took(fights, hours);
     }
 
     // A copy of the character takes about a second per fight; the fighting itself is the small part.
@@ -118,7 +118,7 @@ sealed partial class SimView
     string Took(int fights, double hours, int? workers = null)
     {
         double seconds = 1 + fights * (1.0 + 0.2 * hours) / (1 + 0.15 * (Math.Max(1, Math.Min(workers ?? _state.Workers, fights)) - 1));
-        return seconds < 90 ? $"{Math.Max(1, Math.Round(seconds))}s" : $"{Math.Round(seconds / 60)} min";
+        return seconds < 90 ? UiText.Format($"{Math.Max(1, Math.Round(seconds))}s") : UiText.Format($"{Math.Round(seconds / 60)} min");
     }
 
     /// <summary>The rates the list shows, whose ranges "Go on until" waits for.</summary>
@@ -140,7 +140,7 @@ sealed partial class SimView
         if (_state.ShownComparing) return PairTip(r);   // both setups (SimViewCompare.cs)
         var lines = new List<string>();
         if (StanceTipLine(r) is { } stance) lines.Add(stance);
-        lines.AddRange(RangeLines(r, "95% ranges"));
+        lines.AddRange(RangeLines(r, UiText.Get("95% ranges")));
         if (r.Note != "") lines.Add(r.Note);
         return string.Join("\n", lines);
     }
@@ -182,8 +182,8 @@ sealed partial class SimView
 
     // The small line of Deaths: with none, how many an hour would still fit what was seen ("none" is not "never").
     string? DeathsNote(SimResult r) => r.Deaths == 0
-        ? Ranged(r, SimRate.PerHour(SimRanges.Deaths)) is { } upTo ? upTo + " an hour" : null
-        : Notes(Ranged(r, SimRate.PerHour(SimRanges.Deaths)), $"first after {Clock(r.FirstDeathSeconds)}");
+        ? Ranged(r, SimRate.PerHour(SimRanges.Deaths)) is { } upTo ? upTo + UiText.Get(" an hour") : null
+        : Notes(Ranged(r, SimRate.PerHour(SimRanges.Deaths)), UiText.Format($"first after {Clock(r.FirstDeathSeconds)}"));
 
     // "Your food lasts": the kills the food in the bank is enough for at the two ends of the range of food per kill,
     // on a line of its own above the food in the bank, so neither is cut in the narrow column.
@@ -191,12 +191,12 @@ sealed partial class SimView
     {
         if (food <= 0 || SimRanges.Of(r, SimRate.PerKill(SimRanges.Food)) is not { High: > 0 } range) return inBank;
         string fewest = Fmt(Math.Floor(food / range.High));
-        return (range.Low > 0 ? $"{fewest} to {Fmt(Math.Floor(food / range.Low))} kills" : $"{fewest} kills or more") + "\n" + inBank;
+        return (range.Low > 0 ? UiText.Format($"{fewest} to {Fmt(Math.Floor(food / range.Low))} kills") : UiText.Format($"{fewest} kills or more")) + "\n" + inBank;
     }
 
     // After the time it took, at the end of the details: what the ranges are, or that this result has none.
     static string RangesFoot(SimResult r) =>
-        r.Spread != null ? " Ranges like these hold the true number 95 times in 100." : " Made before the ranges were counted: simulate again for them.";
+        r.Spread != null ? UiText.Get(" Ranges like these hold the true number 95 times in 100.") : UiText.Get(" Made before the ranges were counted: simulate again for them.");
 
 #if DEVTOOLS
     // Development, in the picker field of sim.request:

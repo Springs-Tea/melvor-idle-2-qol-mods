@@ -29,8 +29,8 @@ namespace CombatSim;
 /// </summary>
 public partial class CombatSimMod : IMod, ISimLookup
 {
-    const string WindowTitle = "Combat Simulator";
-    const string StatusPrefix = "Simulator · ";
+    static readonly string WindowTitle = UiText.Get("Combat Simulator");
+    static readonly string StatusPrefix = UiText.Get("Simulator · ");
 
     sealed class Settings
     {
@@ -290,7 +290,7 @@ public partial class CombatSimMod : IMod, ISimLookup
             // What another loadout holds could not be read: only the worn one can be shown truthfully.
             if (!loadout.IsUnlocked || (_loadoutsUnreadable && loadout.Data.Id != worn)) continue;
             string name = string.IsNullOrWhiteSpace(loadout.Name) ? loadout.Data.DisplayName.Text : loadout.Name;
-            _state.Loadouts.Add((loadout.Data.Id, loadout.Data.Id == worn ? name + " (worn now)" : name));
+            _state.Loadouts.Add((loadout.Data.Id, loadout.Data.Id == worn ? name + UiText.Get(" (worn now)") : name));
         }
         if (_state.Loadouts.All(l => l.Id != _state.LoadoutId))
         {
@@ -325,9 +325,9 @@ public partial class CombatSimMod : IMod, ISimLookup
         var food = _combat.Food.SelectedFood;
         bool wornNow = _state.LoadoutId == worn;
         _state.FoodMissing = wornNow && food == null;
-        _state.FoodLine = !wornNow ? "Food: as that loadout has it"
-            : food == null ? "No food selected: you will not heal."
-            : $"Food: {food.Item.DisplayName.GetPluralText(2)} x{_bank?.Inventory.GetQuantity(food.Item) ?? 0:N0}";
+        _state.FoodLine = !wornNow ? UiText.Get("Food: as that loadout has it")
+            : food == null ? UiText.Get("No food selected: you will not heal.")
+            : UiText.Format($"Food: {food.Item.DisplayName.GetPluralText(2)} x{_bank?.Inventory.GetQuantity(food.Item) ?? 0:N0}");
         // For "Your food lasts" in the details: the food of the worn loadout is the only one that can be read.
         _state.FoodInBank = food != null && _bank != null ? _bank.Inventory.GetQuantity(food.Item) : -1;
         _state.FoodName = food?.Item.DisplayName.GetPluralText(2) ?? "";
@@ -380,7 +380,7 @@ public partial class CombatSimMod : IMod, ISimLookup
         if (_state.Spells.All(s => s.Id != _state.SpellId)) _state.SpellId = "";
         ActiveMagicSpell? casting = _state.LoadoutId == worn && _state.Overrides.Count == 0 ? _combat.MagicSpells.SelectedSpell : null;
         _state.SpellNow = casting != null ? (casting.DisplayName.Text, casting.Icon) : null;
-        _state.SpellDefault = casting != null ? $"As now: {casting.DisplayName.Text}" : "As the loadout has it";
+        _state.SpellDefault = casting != null ? UiText.Format($"As now: {casting.DisplayName.Text}") : UiText.Get("As the loadout has it");
 
         _state.Skills.Clear();
         foreach (string id in SimEngine.CombatSkills)
@@ -762,14 +762,14 @@ public partial class CombatSimMod : IMod, ISimLookup
     // line names it, and SimView.FightAs names the one chosen in the Stance box of Fights (issue #51).
     void Fight(SimTarget target)
     {
-        if (_combat == null || !ReadyForSetup("Fight")) return;
+        if (_combat == null || !ReadyForSetup(UiText.Get("Fight"))) return;
         // What the box put on first, when it was ticked and had something to do; null otherwise.
         WearOutcome? wore = null;
         try
         {
             var (area, active) = _combat.Areas.ActiveAreas.FirstOrDefault(a => a.Key.Id == target.AreaId);
             // An earlier scan may be of another character with the same name: only what this one has unlocked.
-            if (area == null || active is not { UnlockRequirements.AreMet: true }) { _state.Message = "That area is not available."; _view?.Refresh(); return; }
+            if (area == null || active is not { UnlockRequirements.AreMet: true }) { _state.Message = UiText.Get("That area is not available."); _view?.Refresh(); return; }
 
             wore = WearForFight(target, area);
             // Something went wrong on the way: the player reads what happened before any fight.
@@ -797,7 +797,7 @@ public partial class CombatSimMod : IMod, ISimLookup
             {
                 if (!(fighting && ReferenceEquals(_combat.Areas.CurrentArea?.Area, dungeon))) _combat.Areas.SelectDungeon(dungeon);
             }
-            else { _state.Message = "That fight is not available."; _view?.Refresh(); return; }
+            else { _state.Message = UiText.Get("That fight is not available."); _view?.Refresh(); return; }
 
             _state.Message = "";
             _ctx.Log($"Fight started from the simulator: {target.Name}{(target.StanceName != "" ? " (" + target.StanceName + ")" : "")}.");
@@ -806,7 +806,7 @@ public partial class CombatSimMod : IMod, ISimLookup
         }
         catch (Exception e)
         {
-            _state.Message = "The fight could not be started.";
+            _state.Message = UiText.Get("The fight could not be started.");
             _ctx.Log("Could not start the fight: " + e);
             if (wore != null) ShowWearReport(target, wore);   // what went on; the status line says the fight did not start
             _view?.Refresh();
@@ -908,7 +908,7 @@ public partial class CombatSimMod : IMod, ISimLookup
             ExpandIcon = true,
             IconAlignment = HorizontalAlignment.Center,
             ToggleMode = true,
-            TooltipText = "Combat Simulator: what an hour of each fight gives, uses and risks",
+            TooltipText = UiText.Get("Combat Simulator: what an hour of each fight gives, uses and risks"),
         };
         _stripButton.Pressed += ToggleWindow;
         strip.AddChild(_stripButton);

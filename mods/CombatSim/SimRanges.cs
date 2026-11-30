@@ -787,10 +787,10 @@ static class SimRanges
     /// <summary>The verdict in words: "better", "worse", "could be luck", "the same"; nothing for one that only differs.</summary>
     public static string Words(Verdict verdict) => verdict switch
     {
-        Verdict.Better => "better",
-        Verdict.Worse => "worse",
-        Verdict.Luck => "could be luck",
-        Verdict.Same => "the same",
+        Verdict.Better => UiText.Get("better"),
+        Verdict.Worse => UiText.Get("worse"),
+        Verdict.Luck => UiText.Get("could be luck"),
+        Verdict.Same => UiText.Get("the same"),
         _ => "",
     };
 
@@ -804,7 +804,7 @@ static class SimRanges
     {
         if (range.Low == 0 && range.High == 0) return null;
         if (PlusMinus(range)) return "± " + Percent(range.Share);
-        return range.Value == 0 && range.Low == 0 ? "up to " + format(range.High) : format(range.Low) + " to " + format(range.High);
+        return range.Value == 0 && range.Low == 0 ? UiText.Get("up to ") + format(range.High) : format(range.Low) + UiText.Get(" to ") + format(range.High);
     }
 
     // "± 2%" only for an even range that stays on one side of 0; a range that reaches 0 says where it goes.
@@ -815,13 +815,14 @@ static class SimRanges
     internal static string Percent(double share)
     {
         double percent = share * 100;
-        return percent switch
+        if (percent < 0.0095) return UiText.Get("<0.01%");
+        string digits = percent switch
         {
-            >= 9.95 => percent.ToString("0"),
-            >= 0.095 => percent.ToString("0.#"),
-            >= 0.0095 => percent.ToString("0.##"),
-            _ => "<0.01",
-        } + "%";
+            >= 9.95 => percent.ToString("0", UiText.Culture),
+            >= 0.095 => percent.ToString("0.#", UiText.Culture),
+            _ => percent.ToString("0.##", UiText.Culture),
+        };
+        return UiText.Format($"{digits}%");
     }
 
     // Percent with more figures than it writes, all of them shown: "64.4%" or "64.0%" for "64%", "4.62%" for "4.6%".
@@ -829,7 +830,8 @@ static class SimRanges
     {
         double percent = share * 100;
         int figures = percent switch { >= 9.95 => 0, >= 0.095 => 1, _ => 2 };
-        return percent.ToString("F" + (figures + more)) + "%";
+        string digits = percent.ToString("F" + (figures + more), UiText.Culture);
+        return UiText.Format($"{digits}%");
     }
 
     /// <summary>
@@ -847,5 +849,5 @@ static class SimRanges
     }
 
     /// <summary>A size as the "Go on until" box offers it: "± 2%".</summary>
-    public static string Size(double percent) => $"± {percent:0.#}%";
+    public static string Size(double percent) => UiText.Format($"± {percent:0.#}%");
 }

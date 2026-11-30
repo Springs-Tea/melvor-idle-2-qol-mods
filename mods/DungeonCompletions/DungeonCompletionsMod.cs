@@ -117,9 +117,9 @@ public class DungeonCompletionsMod : IMod
         }
 
         double completed = combat.Statistics.DungeonCompleted.GetValue(dungeon);
-        if (GameStyle.CountOf(tag) is { } count) count.Text = completed.ToString("N0");
-        tag.TooltipText = completed == 0 ? $"{dungeon.DisplayName.Text}: not completed yet"
-            : $"{dungeon.DisplayName.Text}: completed {GameStyle.Times(completed)}";
+        if (GameStyle.CountOf(tag) is { } count) count.Text = completed.ToString("N0", UiText.Culture);
+        tag.TooltipText = completed == 0 ? UiText.Format($"{dungeon.DisplayName.Text}: not completed yet")
+            : UiText.Format($"{dungeon.DisplayName.Text}: completed {GameStyle.Times(completed)}");
         tag.Visible = true;
         GameStyle.PlaceAfterText(name, tag);
     }

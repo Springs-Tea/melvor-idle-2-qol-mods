@@ -18,7 +18,8 @@ namespace AstrologyOverview;
 /// </summary>
 public partial class AstrologyOverviewMod : IMod
 {
-    const string Title = "Astrology Overview", ButtonName = "AstrologyOverviewButton";
+    const string ButtonName = "AstrologyOverviewButton";
+    static readonly string Title = UiText.Get("Astrology Overview");
     // The list is the size of the Item Encyclopedia's details column (EncyclopediaView.DetailsWidth, Height).
     const float ListWidth = 440, ListHeight = 620;
     readonly Tempo _tick = new(500), _search = new(1000);
@@ -142,7 +143,7 @@ public partial class AstrologyOverviewMod : IMod
             ExpandIcon = true,
             IconAlignment = HorizontalAlignment.Center,
             ToggleMode = true,
-            TooltipText = "Astrology Overview: which constellation is closest to its next unlock",
+            TooltipText = UiText.Get("Astrology Overview: which constellation is closest to its next unlock"),
         };
         _opener.Toggled += open => Click(() =>
         {
@@ -223,11 +224,11 @@ public partial class AstrologyOverviewMod : IMod
         var style = window.Style;
         // A titled column like the Item Encyclopedia's "Items" (EncyclopediaView.BuildItems), with room for the
         // scroll bar the way its filters have it (BuildFilters).
-        _column = style.Column("Constellations", out VBoxContainer body);
+        _column = style.Column(UiText.Get("Constellations"), out VBoxContainer body);
         _column.CustomMinimumSize = new Vector2(style.Px(ListWidth), style.Px(ListHeight));
         _column.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         window.Body.AddChild(_column);
-        _empty = style.Text("No constellations revealed yet.", GameStyle.TextGrey);
+        _empty = style.Text(UiText.Get("No constellations revealed yet."), GameStyle.TextGrey);
         _empty.Hide();
         body.AddChild(_empty);
         _scroll = new ScrollContainer

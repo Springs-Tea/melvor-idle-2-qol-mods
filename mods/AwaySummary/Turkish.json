@@ -1,0 +1,14 @@
+{
+  "Despite your defeat, all your items remain safe.": "Yenildin ama bütün eşyaların sende kaldı.",
+  "Your defeat came at a cost:": "Yenilince kaybettiğin eşya:",
+  "While You Were Away": "Sen yokken",
+  "Event Log": "Olaylar",
+  "Away Summary: what changed while you were away": "Sen yokken neler değişti?",
+  "Away Summary": "Sen yokken",
+  "No away summary yet.": "Henüz gösterilecek bir özet yok.",
+  "Settings": "Ayarlar",
+  "Away summaries": "Dönüşte özeti göster",
+  "Minutes away": "En az kaç dakika uzakta kalınca?",
+  "[center][b]You were away for {0:numbertime(ms):auto}[/b][/center]": "[center][b]{0:numbertime(ms):auto} uzaktaydın[/b][/center]",
+  "{0} after you left": "Ayrıldıktan {0} sonra"
+}

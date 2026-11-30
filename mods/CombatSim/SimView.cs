@@ -106,16 +106,16 @@ sealed partial class SimState
     public string FoodName = "", FoodLoadoutId = "";
     public bool Running;
     public int Done, Total;
-    public const string ErrorText = "Error";
-    public string CountText(string done) => $"{done} of {Total}";
+    public static readonly string ErrorText = UiText.Get("Error");
+    public string CountText(string done) => UiText.Format($"{done} of {Total}");
     public string FightCount => CountText(Done.ToString());
-    public string DoneText => $"Done: {Total} {(Total == 1 ? "fight" : "fights")}";
+    public string DoneText => UiText.Format($"Done: {Total} {(Total == 1 ? UiText.Get("fight") : UiText.Get("fights"))}");
     public string ScanStatus => Message != "" ? ErrorText : Total == 0 ? "" : Running ? FightCount
-        : Done == Total ? DoneText : "Stopped: " + FightCount;
+        : Done == Total ? DoneText : UiText.Get("Stopped: ") + FightCount;
     public string Current = "", Message = "";
 
     public static readonly (string Label, double Hours)[] Durations =
-        { ("15 minutes", 0.25), ("1 hour", 1), ("4 hours", 4), ("12 hours", 12) };
+        { (UiText.Get("15 minutes"), 0.25), (UiText.Get("1 hour"), 1), (UiText.Get("4 hours"), 4), (UiText.Get("12 hours"), 12) };
 
     public IEnumerable<SimTarget> InScope => ScopeAreas.Count == 0 ? Catalog : Catalog.Where(t => ScopeAreas.Contains(t.AreaId));
 
@@ -127,10 +127,10 @@ sealed partial class SimState
             var names = Areas.Where(a => ScopeAreas.Contains(a.AreaId)).Select(a => a.Name).ToList();
             return names.Count switch
             {
-                0 => "Every unlocked area",
+                0 => UiText.Get("Every unlocked area"),
                 1 => names[0],
                 2 => names[0] + ", " + names[1],
-                _ => $"{names.Count} areas",
+                _ => UiText.Format($"{names.Count} areas"),
             };
         }
     }
@@ -206,9 +206,9 @@ sealed partial class SimState
     {
         get
         {
-            string name = Loadouts.FirstOrDefault(l => l.Id == LoadoutId).Name ?? "Current equipment";
-            if (Overrides.Count > 0) name += $" + {Overrides.Count} {(Overrides.Count == 1 ? "change" : "changes")}";
-            return SpellId == "" ? name : name + ", " + (Spells.FirstOrDefault(s => s.Id == SpellId)?.Name ?? "another spell");
+            string name = Loadouts.FirstOrDefault(l => l.Id == LoadoutId).Name ?? UiText.Get("Current equipment");
+            if (Overrides.Count > 0) name += $" + {Overrides.Count} {(Overrides.Count == 1 ? UiText.Get("change") : UiText.Get("changes"))}";
+            return SpellId == "" ? name : name + ", " + (Spells.FirstOrDefault(s => s.Id == SpellId)?.Name ?? UiText.Get("another spell"));
         }
     }
 
@@ -275,7 +275,7 @@ sealed partial class SimView
     string _tableSignature = "", _detailsSignature = "", _recentSignature = "";
 
     readonly bool _choosingEquipment;
-    const string ChooseFirst = "Choose which equipment to use in Setup first.";
+    static readonly string ChooseFirst = UiText.Get("Choose which equipment to use in Setup first.");
 
     public SimView(GameWindow window, SimState state, ISimLookup lookup, Action simulate, Action cancel, Action changed, Action gearChanged, Action rebuild,
         Action<SimTarget> fight, Action clearHistory, Action<bool>? chooseGear, string wornNow = "", string choices = "")
@@ -292,7 +292,7 @@ sealed partial class SimView
         if (chooseGear != null)
         {
             setup.Visible = false;
-            Control choice = _s.Column("Setup", out VBoxContainer body, SetupWidth);
+            Control choice = _s.Column(UiText.Get("Setup"), out VBoxContainer body, SetupWidth);
             var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, FollowFocus = true,
                 HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
             var prompt = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -300,20 +300,20 @@ sealed partial class SimView
             body.AddChild(scroll);
             scroll.AddChild(prompt);
             Label PromptWords(string words) => Wrapped(words, 0, GameStyle.TextGrey, 12);
-            prompt.AddChild(_s.Section("Worn now"));
+            prompt.AddChild(_s.Section(UiText.Get("Worn now")));
             Label note = PromptWords(wornNow);
             prompt.AddChild(note);
-            prompt.AddChild(_s.Section("Simulator choices"));
+            prompt.AddChild(_s.Section(UiText.Get("Simulator choices")));
             Label picks = PromptWords(choices);
             prompt.AddChild(picks);
-            prompt.AddChild(PromptWords(_state.Compare ? "Other slots follow each loadout. Using worn equipment leaves Compare."
-                : "Other slots follow your loadout."));
+            prompt.AddChild(PromptWords(_state.Compare ? UiText.Get("Other slots follow each loadout. Using worn equipment leaves Compare.")
+                : UiText.Get("Other slots follow your loadout.")));
             if (_state.EquipmentNotice != "")
                 prompt.AddChild(PromptWords(_state.EquipmentNotice));
-            Button worn = _s.GameButton("Use worn equipment", "TexturedActionButtonGreen8x", 14);
+            Button worn = _s.GameButton(UiText.Get("Use worn equipment"), "TexturedActionButtonGreen8x", 14);
             worn.Pressed += () => chooseGear(false);
             prompt.AddChild(worn);
-            Button keep = _s.GameButton("Keep my choices", "TexturedButton4x", 12);
+            Button keep = _s.GameButton(UiText.Get("Keep my choices"), "TexturedButton4x", 12);
             keep.Pressed += () => chooseGear(true);
             prompt.AddChild(keep);
             columns.AddChild(choice);
@@ -343,7 +343,7 @@ sealed partial class SimView
 
     Control BuildSetup()
     {
-        Control column = _s.Column("Setup", out VBoxContainer body, SetupWidth);
+        Control column = _s.Column(UiText.Get("Setup"), out VBoxContainer body, SetupWidth);
         StyleBox frame = body.GetParent<Control>().GetThemeStylebox("panel");
         SetupRoom = MathF.Floor(_s.Px(SetupWidth) - frame.GetMargin(Side.Left) - frame.GetMargin(Side.Right));
 #if DEVTOOLS
@@ -353,8 +353,8 @@ sealed partial class SimView
         // Two questions the window answers: "what does this area give me" and "where should I train".
         var modes = _s.Spaced(new HBoxContainer(), 4);
         var modeGroup = new ButtonGroup();
-        Button fights = Toggle("Fights", modeGroup, "What the fights of the areas you choose give, use and risk");
-        Button best = Toggle("Best for", modeGroup, "Find the best place to train a skill: every fight of the areas you choose is tried in every attack stance of your weapon");
+        Button fights = Toggle(UiText.Get("Fights"), modeGroup, UiText.Get("What the fights of the areas you choose give, use and risk"));
+        Button best = Toggle(UiText.Get("Best for"), modeGroup, UiText.Get("Find the best place to train a skill: every fight of the areas you choose is tried in every attack stance of your weapon"));
         fights.ButtonPressed = !_state.BestMode;
         best.ButtonPressed = _state.BestMode;
         fights.Pressed += () => { if (_state.BestMode) { _state.BestMode = false; _state.Selected = null; _state.Viewing = null; _changed(); _rebuild(); } };
@@ -365,11 +365,11 @@ sealed partial class SimView
 
         if (_state.BestMode)
         {
-            body.AddChild(Caption("Train"));
+            body.AddChild(Caption(UiText.Get("Train")));
             _train = _s.Dropdown();
             _train.ClipText = true;
-            _train.TooltipText = "Fights are ranked by the experience they give in this skill";
-            _train.AddItem("All combat XP");
+            _train.TooltipText = UiText.Get("Fights are ranked by the experience they give in this skill");
+            _train.AddItem(UiText.Get("All combat XP"));
             foreach (var (_, name) in _state.Skills) _train.AddItem(name);
             _train.Selected = Math.Max(0, _state.Skills.FindIndex(k => k.Id == _state.TrainSkillId) + 1);
             _train.ItemSelected += index =>
@@ -382,7 +382,7 @@ sealed partial class SimView
             body.AddChild(_train);
         }
 
-        body.AddChild(Caption("Where"));
+        body.AddChild(Caption(UiText.Get("Where")));
         _where = WhereButton();
         _where.Pressed += OpenAreas;
         _where.Resized += FitWhereWords;
@@ -392,9 +392,9 @@ sealed partial class SimView
         // Spaced like the rows of two buttons above and below it, so its two drop-downs line up with them.
         var timing = _s.Spaced(new HBoxContainer(), 4);
         var left = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 6);
-        left.AddChild(Caption("Each fight lasts"));
+        left.AddChild(Caption(UiText.Get("Each fight lasts")));
         _duration = _s.Dropdown();
-        _duration.TooltipText = "Game time, not waiting time: an hour of fighting takes well under a second";
+        _duration.TooltipText = UiText.Get("Game time, not waiting time: an hour of fighting takes well under a second");
         foreach (var (label, _) in SimState.Durations) _duration.AddItem(label);
         _duration.Selected = Math.Clamp(_state.Duration, 0, SimState.Durations.Length - 1);
         _duration.ItemSelected += index => { _state.Duration = (int)index; _changed(); Refresh(); };
@@ -403,11 +403,11 @@ sealed partial class SimView
         timing.AddChild(SureBox());
         body.AddChild(timing);
 
-        body.AddChild(Caption("Supplies"));
+        body.AddChild(Caption(UiText.Get("Supplies")));
         var supplies = _s.Spaced(new HBoxContainer(), 4);
         var group = new ButtonGroup();
-        _unlimited = Toggle("Unlimited", group, "Food, ammo, runes and prayer points never run out: the rates of a fight that is kept supplied");
-        _fromBank = Toggle("From bank", group, "Uses what you have right now: the fight ends when something runs out");
+        _unlimited = Toggle(UiText.Get("Unlimited"), group, UiText.Get("Food, ammo, runes and prayer points never run out: the rates of a fight that is kept supplied"));
+        _fromBank = Toggle(UiText.Get("From bank"), group, UiText.Get("Uses what you have right now: the fight ends when something runs out"));
         _unlimited.ButtonPressed = _state.Unlimited;
         _fromBank.ButtonPressed = !_state.Unlimited;
         _unlimited.Pressed += () => { _state.Unlimited = true; _changed(); Refresh(); };
@@ -420,7 +420,7 @@ sealed partial class SimView
 
         body.AddChild(EquipmentHeading());   // with the Compare box (SimViewCompare.cs)
         _loadout = _s.Dropdown();
-        _loadout.TooltipText = "Fight with one of your saved loadouts. Simulate two of them to compare, or tick Compare to run two at once.";
+        _loadout.TooltipText = UiText.Get("Fight with one of your saved loadouts. Simulate two of them to compare, or tick Compare to run two at once.");
         _loadout.ClipText = true;
         foreach (var (_, name) in _state.Loadouts) _loadout.AddItem(name);
         _loadout.Selected = Math.Max(0, _state.Loadouts.FindIndex(l => l.Id == _state.LoadoutId));
@@ -443,8 +443,8 @@ sealed partial class SimView
         body.AddChild(_stanceHolder);
         _spellHolder = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Pass };
         body.AddChild(_spellHolder);
-        _reset = _s.GameButton("Undo changes", "TexturedButton4x", 12);
-        _reset.TooltipText = "Back to the loadout's own items";
+        _reset = _s.GameButton(UiText.Get("Undo changes"), "TexturedButton4x", 12);
+        _reset.TooltipText = UiText.Get("Back to the loadout's own items");
         _reset.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _reset.Pressed += () => { _state.Overrides.Clear(); ShowCurrent(); ClosePicker(); _gearChanged(); FillGear(); Refresh(); };
         body.AddChild(_reset);
@@ -458,7 +458,7 @@ sealed partial class SimView
         _estimate = SetupWords();
         _estimate.HorizontalAlignment = HorizontalAlignment.Center;
         body.AddChild(_estimate);
-        _go = _s.GameButton("Simulate", "TexturedActionButtonGreen8x", 18);
+        _go = _s.GameButton(UiText.Get("Simulate"), "TexturedActionButtonGreen8x", 18);
         _go.CustomMinimumSize = new Vector2(0, _s.Px(44));
         _go.Pressed += () => { ClosePicker(); if (_state.Running) _cancel(); else { ShowCurrent(); _simulate(); } };
         body.AddChild(_go);
@@ -517,11 +517,11 @@ sealed partial class SimView
         if (_state.Spells.Count == 0) return;
 
         var row = _s.Spaced(new HBoxContainer(), 8);
-        row.AddChild(_spellCaption = Caption("Spell"));
+        row.AddChild(_spellCaption = Caption(UiText.Get("Spell")));
         OptionButton spell = _spell = _s.Dropdown();
         spell.ClipText = true;
         spell.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        spell.TooltipText = "The spell to fight with. Simulate two of them to compare, or tick Compare to run two at once.";
+        spell.TooltipText = UiText.Get("The spell to fight with. Simulate two of them to compare, or tick Compare to run two at once.");
         spell.AddThemeConstantOverride("icon_max_width", _s.Px(16));
         spell.GetPopup().AddThemeConstantOverride("icon_max_width", _s.Px(20));
         spell.AddItem(_state.SpellDefault);
@@ -554,7 +554,7 @@ sealed partial class SimView
         {
             CustomMinimumSize = new Vector2(size, size), FocusMode = Control.FocusModeEnum.None,
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-            TooltipText = $"{slot.SlotName}: {(slot.ItemId == null ? "empty" : slot.ItemName)}{(slot.Changed ? " (changed)" : "")}\nClick to try another item",
+            TooltipText = UiText.Format($"{slot.SlotName}: {(slot.ItemId == null ? UiText.Get("empty") : slot.ItemName)}{(slot.Changed ? UiText.Get(" (changed)") : "")}\nClick to try another item"),
         };
         // The game's item frame: dark, thin warm border; gold when the slot was changed.
         foreach (string state in new[] { "normal", "hover", "pressed", "disabled", "focus" })
@@ -637,7 +637,7 @@ sealed partial class SimView
 
     // ---- where to fight: any number of areas ---------------------------------------------------------------
 
-    const string WhereTip = "Choose one area, several, or all of them. An area simulates every enemy in it; a dungeon is simulated as a whole.";
+    static readonly string WhereTip = UiText.Get("Choose one area, several, or all of them. An area simulates every enemy in it; a dungeon is simulated as a whole.");
 
     // Looks like the drop-downs next to it, but opens a list in which several areas can be ticked.
     Button WhereButton()
@@ -670,7 +670,7 @@ sealed partial class SimView
         int chosen = _state.Areas.Count(a => _state.ScopeAreas.Contains(a.AreaId));
         // Before it is laid out it has its whole words, as before.
         bool fits = _where.Size.X <= 0 || chosen == 0 || ChoiceWidth(_where, whole, _where.Icon != null) <= _where.Size.X - Margins(_where) + 0.5f;
-        string words = fits ? whole : $"{chosen} {(chosen == 1 ? "area" : "areas")}";
+        string words = fits ? whole : $"{chosen} {(chosen == 1 ? UiText.Get("area") : UiText.Get("areas"))}";
         if (_where.Text != words) _where.Text = words;
         string tip = words == whole ? WhereTip : $"{whole}\n{WhereTip}";
         if (_where.TooltipText != tip) _where.TooltipText = tip;
@@ -682,21 +682,21 @@ sealed partial class SimView
         ClosePicker();
         if (wasOpen || _state.Running) return;   // the button is a switch
         const float width = 350, height = 500;
-        VBoxContainer column = StartPicker("areas", "Where to fight", width, height);
+        VBoxContainer column = StartPicker("areas", UiText.Get("Where to fight"), width, height);
         HashSet<string> chosen = _state.ScopeAreas;
 
-        var search = new LineEdit { PlaceholderText = "Search areas...", ClearButtonEnabled = true };
+        var search = new LineEdit { PlaceholderText = UiText.Get("Search areas..."), ClearButtonEnabled = true };
         search.AddThemeFontSizeOverride("font_size", _s.Px(14));
         column.AddChild(search);
 
-        Button everything = Toggle("Every unlocked area", null, "Nothing ticked means everything: new areas are included as you unlock them");
+        Button everything = Toggle(UiText.Get("Every unlocked area"), null, UiText.Get("Nothing ticked means everything: new areas are included as you unlock them"));
         column.AddChild(everything);
 
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 2);
         scroll.AddChild(list);
         column.AddChild(scroll);
-        Label none = _s.Text("No area matches.", GameStyle.TextGrey, 13);
+        Label none = _s.Text(UiText.Get("No area matches."), GameStyle.TextGrey, 13);
         none.HorizontalAlignment = HorizontalAlignment.Center;
         none.Visible = false;
         column.AddChild(none);
@@ -706,7 +706,7 @@ sealed partial class SimView
         summary.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         summary.ClipText = true;
         foot.AddChild(summary);
-        Button done = _s.GameButton("Done", "TexturedButton4x", 13);
+        Button done = _s.GameButton(UiText.Get("Done"), "TexturedButton4x", 13);
         done.Pressed += ClosePicker;
         foot.AddChild(done);
         column.AddChild(foot);
@@ -719,8 +719,8 @@ sealed partial class SimView
             foreach (var (row, area) in rows) row.SetPressedNoSignal(chosen.Contains(area.AreaId));
             everything.SetPressedNoSignal(chosen.Count == 0);
             int fights = _state.Areas.Where(a => chosen.Count == 0 || chosen.Contains(a.AreaId)).Sum(a => a.Fights);
-            summary.Text = chosen.Count == 0 ? $"Everything  ·  {fights} fights"
-                : $"{chosen.Count} {(chosen.Count == 1 ? "area" : "areas")}  ·  {fights} {(fights == 1 ? "fight" : "fights")}";
+            summary.Text = chosen.Count == 0 ? UiText.Format($"Everything  ·  {fights} fights")
+                : $"{chosen.Count} {(chosen.Count == 1 ? UiText.Get("area") : UiText.Get("areas"))}  ·  {fights} {(fights == 1 ? UiText.Get("fight") : UiText.Get("fights"))}";
         }
 
         void Changed()
@@ -740,7 +740,7 @@ sealed partial class SimView
             {
                 Text = category.Key, Flat = true, Alignment = HorizontalAlignment.Left, FocusMode = Control.FocusModeEnum.None,
                 MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-                TooltipText = $"Tick or clear all of {category.Key}",
+                TooltipText = UiText.Format($"Tick or clear all of {category.Key}"),
             };
             header.AddThemeFontSizeOverride("font_size", _s.Px(12));
             if (GameStyle.SemiBold is { } font) header.AddThemeFontOverride("font", font);
@@ -758,8 +758,8 @@ sealed partial class SimView
 
             foreach (AreaChoice area in category)
             {
-                string note = area.IsDungeon ? "Dungeon"
-                    : $"{area.Fights} {(area.Fights == 1 ? "fight" : "fights")}  ·  Lv {(area.MinLevel == area.MaxLevel ? area.MinLevel.ToString() : area.MinLevel + "-" + area.MaxLevel)}";
+                string note = area.IsDungeon ? UiText.Get("Dungeon")
+                    : UiText.Format($"{area.Fights} {(area.Fights == 1 ? UiText.Get("fight") : UiText.Get("fights"))}  ·  Lv {(area.MinLevel == area.MaxLevel ? area.MinLevel.ToString() : area.MinLevel + "-" + area.MaxLevel)}");
                 Button row = PickerRow(area.Name, _lookup.AreaIcon(area.AreaId), note, GameStyle.TextWhite, null);
                 row.ToggleMode = true;
                 row.Toggled += on =>
@@ -822,11 +822,11 @@ sealed partial class SimView
         int shown = Math.Clamp(_state.History.Count, 1, 6);
         // The last 28: the tick box for the enemy cards, its 18 px box with 2 px above and below, and the 6 px gap.
         float height = 104 + shown * 69 + 28;
-        VBoxContainer column = StartPicker("history", "Earlier scans", width, height);
+        VBoxContainer column = StartPicker("history", UiText.Get("Earlier scans"), width, height);
 
         if (_state.History.Count == 0)
         {
-            Label nothing = Wrapped("Nothing yet. Every simulation you run is kept here, the last " + SimHistory.Kept + " of them, so you can look at it again without waiting.", width - 30, GameStyle.TextGrey, 13);
+            Label nothing = Wrapped(UiText.Get("Nothing yet. Every simulation you run is kept here, the last ") + SimHistory.Kept + UiText.Get(" of them, so you can look at it again without waiting."), width - 30, GameStyle.TextGrey, 13);
             nothing.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
             column.AddChild(nothing);
         }
@@ -839,16 +839,16 @@ sealed partial class SimView
             foreach (Scan scan in _state.History) list.AddChild(ScanRow(scan, wraps: true));
 
             var foot = _s.Spaced(new HBoxContainer(), 8);
-            Label kept = Wrapped($"The last {SimHistory.Kept} are kept. Old numbers: your character has moved on since.", width - 110, GameStyle.TextDim, 11);
+            Label kept = Wrapped(UiText.Format($"The last {SimHistory.Kept} are kept. Old numbers: your character has moved on since."), width - 110, GameStyle.TextDim, 11);
             kept.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             foot.AddChild(kept);
-            Button clear = _s.GameButton("Clear", "TexturedButton4x", 12);
+            Button clear = _s.GameButton(UiText.Get("Clear"), "TexturedButton4x", 12);
             clear.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            clear.TooltipText = "Forget every earlier scan of this character";
+            clear.TooltipText = UiText.Get("Forget every earlier scan of this character");
             bool sure = false;
             clear.Pressed += () =>
             {
-                if (!sure) { sure = true; clear.Text = "Really?"; return; }
+                if (!sure) { sure = true; clear.Text = UiText.Get("Really?"); return; }
                 ShowCurrent();
                 _clearHistory();
                 ClosePicker();
@@ -858,9 +858,9 @@ sealed partial class SimView
             column.AddChild(foot);
         }
         // The cards in the game's menu show the newest of these scans, so they are switched on and off here.
-        Button cards = _s.TickBox("Show on enemy cards in the combat areas menu", _state.ShowEnemyCards);
-        cards.TooltipText = "Each enemy card in the game's combat areas menu shows the newest scan of that fight\n" +
-                            "made with what you have on now: Safe or Risky, XP and deaths per hour";
+        Button cards = _s.TickBox(UiText.Get("Show on enemy cards in the combat areas menu"), _state.ShowEnemyCards);
+        cards.TooltipText = UiText.Get("Each enemy card in the game's combat areas menu shows the newest scan of that fight\n") +
+                            UiText.Get("made with what you have on now: Safe or Risky, XP and deaths per hour");
         cards.Toggled += on => { _state.ShowEnemyCards = on; _changed(); };
         column.AddChild(cards);
         PlacePicker(_historyButton, width, height, below: true);
@@ -881,7 +881,7 @@ sealed partial class SimView
             ThemeTypeVariation = "OutlineToggleButton", CustomMinimumSize = new Vector2(0, _s.Px(66)),
             FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand,
             ToggleMode = true, ButtonPressed = ReferenceEquals(_state.Viewing, scan),
-            TooltipText = $"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}\n{scan.Where}\nwith {scan.Setups}",
+            TooltipText = UiText.Format($"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}\n{scan.Where}\nwith {scan.Setups}"),
         };
         row.Pressed += () => Show(scan);
         var lines = _s.Spaced(new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }, -1);
@@ -915,15 +915,15 @@ sealed partial class SimView
         if (!wraps && _devRecentStandIn is { } standIn)
             (title, where, setups, topName) = ("A against B: " + standIn.Where, standIn.Where, DevAsWide(setups, RecentRoom()), standIn.Fight);
 #endif
-        string duration = SimState.Durations.FirstOrDefault(d => Math.Abs(d.Hours - scan.Hours) < 1e-6).Label ?? $"{scan.Hours:0.##} h";
-        string what = (scan.BestMode ? where + "  ·  " : "") + duration + (scan.Unlimited ? "" : ", from bank") + "  ·  " + setups;
-        string best = top == null ? "Nothing could be fought"
-            : $"Top: {topName}{(top.Target.StanceName != "" ? " (" + top.Target.StanceName + ")" : "")}  {Fmt(scan.Rank(top))} XP/h" +
-              (scan.Compare ? (top.SetupKey == scan.SetupKey ? " with A" : " with B") : "");
+        string duration = SimState.Durations.FirstOrDefault(d => Math.Abs(d.Hours - scan.Hours) < 1e-6).Label ?? UiText.Format($"{scan.Hours:0.##} h");
+        string what = (scan.BestMode ? where + "  ·  " : "") + duration + (scan.Unlimited ? "" : UiText.Get(", from bank")) + "  ·  " + setups;
+        string best = top == null ? UiText.Get("Nothing could be fought")
+            : UiText.Format($"Top: {topName}{(top.Target.StanceName != "" ? " (" + top.Target.StanceName + ")" : "")}  {Fmt(scan.Rank(top))} XP/h") +
+              (scan.Compare ? (top.SetupKey == scan.SetupKey ? UiText.Get(" with A") : UiText.Get(" with B")) : "");
         int fights = scan.Fights;
         lines.AddChild(Line(title, GameStyle.TextWhite, 14, GameStyle.SemiBold, Ago(scan.At), GameStyle.TextGrey));
         lines.AddChild(Line(what, GameStyle.TextGrey, 12, null, "", GameStyle.TextGrey));
-        lines.AddChild(Line(best, GameStyle.TextPaper, 12, null, $"{fights} {(fights == 1 ? "fight" : "fights")}{(scan.Stopped ? ", stopped" : "")}", GameStyle.TextDim));
+        lines.AddChild(Line(best, GameStyle.TextPaper, 12, null, $"{fights} {(fights == 1 ? UiText.Get("fight") : UiText.Get("fights"))}{(scan.Stopped ? UiText.Get(", stopped") : "")}", GameStyle.TextDim));
         Grows(row, lines, 66);
         return row;
     }
@@ -961,11 +961,11 @@ sealed partial class SimView
     {
         TimeSpan age = now - utc;
         DateTime local = utc.ToLocalTime(), today = now.ToLocalTime().Date;
-        return age.TotalMinutes < 1 ? "just now"
-            : age.TotalMinutes < 60 ? $"{(int)age.TotalMinutes} min ago"
-            : age.TotalHours < 12 ? $"{(int)age.TotalHours} h ago"
-            : local.Date == today ? $"today {local:HH:mm}"
-            : local.Date == today.AddDays(-1) ? $"yesterday {local:HH:mm}"
+        return age.TotalMinutes < 1 ? UiText.Get("just now")
+            : age.TotalMinutes < 60 ? UiText.Format($"{(int)age.TotalMinutes} min ago")
+            : age.TotalHours < 12 ? UiText.Format($"{(int)age.TotalHours} h ago")
+            : local.Date == today ? UiText.Format($"today {local:HH:mm}")
+            : local.Date == today.AddDays(-1) ? UiText.Format($"yesterday {local:HH:mm}")
             : local.ToString("d MMM, HH:mm");
     }
 
@@ -1106,7 +1106,7 @@ sealed partial class SimView
         return Math.Max(0, widest - Wide(_historyButton.Text));
     }
 
-    static string HistoryWords(int scans) => scans > 0 ? $"History ({scans})" : "History";
+    static string HistoryWords(int scans) => scans > 0 ? UiText.Format($"History ({scans})") : UiText.Get("History");
 
     // A count as wide as a count of as many digits can be in the line's font: every digit the widest of its digits, which
     // need not all be as wide. For the words a line is laid out by while its counts go up (ShownPart.Alike).
@@ -1127,21 +1127,21 @@ sealed partial class SimView
         const float width = 330, height = 470;
         VBoxContainer column = StartPicker("items", slot.SlotName, width, height);
 
-        var search = new LineEdit { PlaceholderText = "Search items...", ClearButtonEnabled = true };
+        var search = new LineEdit { PlaceholderText = UiText.Get("Search items..."), ClearButtonEnabled = true };
         search.AddThemeFontSizeOverride("font_size", _s.Px(14));
         column.AddChild(search);
-        Button ownedOnly = Toggle("Only items I own", null, "Hide items that are neither in your bank nor equipped");
+        Button ownedOnly = Toggle(UiText.Get("Only items I own"), null, UiText.Get("Hide items that are neither in your bank nor equipped"));
         ownedOnly.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         column.AddChild(ownedOnly);
         // Another slot's item fills this one (a two-handed weapon): what is picked here takes it off (SimGear.Put).
         if (slot.FilledFrom != "")
-            column.AddChild(Wrapped($"{slot.ItemName} in the {slot.FilledFromName} slot needs this slot too. Picking an item here takes it off.", width - 30, GameStyle.TextGrey, 12));
+            column.AddChild(Wrapped(UiText.Format($"{slot.ItemName} in the {slot.FilledFromName} slot needs this slot too. Picking an item here takes it off."), width - 30, GameStyle.TextGrey, 12));
 
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 2);
         scroll.AddChild(list);
         column.AddChild(scroll);
-        Label none = _s.Text("No item matches.", GameStyle.TextGrey, 13);
+        Label none = _s.Text(UiText.Get("No item matches."), GameStyle.TextGrey, 13);
         none.HorizontalAlignment = HorizontalAlignment.Center;
         none.Visible = false;
         column.AddChild(none);
@@ -1157,17 +1157,17 @@ sealed partial class SimView
         }
 
         var rows = new List<(Button Row, string Name, bool Owned)>();
-        if (slot.Changed) list.AddChild(PickerRow("Back to the loadout's item", null, "", GameStyle.TextGold, () => Choose(null)));
+        if (slot.Changed) list.AddChild(PickerRow(UiText.Get("Back to the loadout's item"), null, "", GameStyle.TextGold, () => Choose(null)));
         // A slot that another slot's item fills is emptied through that slot (SimGear.TakeOff).
-        if (slot.ItemId != null && slot.FilledFrom == "") list.AddChild(PickerRow("Nothing (leave it empty)", null, "", GameStyle.TextGrey, () => Choose("")));
+        if (slot.ItemId != null && slot.FilledFrom == "") list.AddChild(PickerRow(UiText.Get("Nothing (leave it empty)"), null, "", GameStyle.TextGrey, () => Choose("")));
         // What you own first, then the rest of the game, each by name.
         foreach (GearChoice choice in _lookup.ChoicesFor(slot).OrderByDescending(c => c.Owned > 0).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
         {
             bool worn = choice.ItemId == slot.ItemId;
-            string right = worn ? "worn" : choice.Owned > 0 ? "x" + Fmt(choice.Owned) : "not owned";
+            string right = worn ? UiText.Get("worn") : choice.Owned > 0 ? "x" + Fmt(choice.Owned) : UiText.Get("not owned");
             Color tint = worn ? Good : choice.Owned > 0 ? GameStyle.TextWhite : GameStyle.TextDim;
             Button row = PickerRow(choice.Name, choice.Icon, right, tint, () => Choose(choice.ItemId));
-            if (!choice.CanWear) row.TooltipText = "You do not meet this item's requirements: the simulation will not be able to equip it";
+            if (!choice.CanWear) row.TooltipText = UiText.Get("You do not meet this item's requirements: the simulation will not be able to equip it");
             if (!choice.CanWear) row.Modulate = new Color(1, 0.75f, 0.7f);
             list.AddChild(row);
             rows.Add((row, choice.Name, choice.Owned > 0));
@@ -1246,7 +1246,7 @@ sealed partial class SimView
     Control BuildResults()
     {
         float width = ResultsWidth();
-        Control column = _resultsColumn = _s.Column("Results, per hour", out VBoxContainer body, width);
+        Control column = _resultsColumn = _s.Column(UiText.Get("Results, per hour"), out VBoxContainer body, width);
         column.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 
         // What the table shows, and the way to the earlier scans. The line is whole at every size, its lines laid out by
@@ -1258,13 +1258,13 @@ sealed partial class SimView
         _showing.MouseFilter = Control.MouseFilterEnum.Pass;
         _showing.ThemeChanged += FitShowing;
         top.AddChild(_showing);
-        _back = _s.GameButton("Back to now", "TexturedButton4x", 12);
-        _back.TooltipText = "Leave this earlier scan and show the current results";
+        _back = _s.GameButton(UiText.Get("Back to now"), "TexturedButton4x", 12);
+        _back.TooltipText = UiText.Get("Leave this earlier scan and show the current results");
         _back.Pressed += () => { ShowCurrent(); ClosePicker(); Refresh(); };
         top.AddChild(_back);
         top.AddChild(ColumnsButton());
-        _historyButton = _s.GameButton("History", "TexturedButton4x", 12);
-        _historyButton.TooltipText = "Look at an earlier scan again, without simulating anything";
+        _historyButton = _s.GameButton(UiText.Get("History"), "TexturedButton4x", 12);
+        _historyButton.TooltipText = UiText.Get("Look at an earlier scan again, without simulating anything");
         _historyButton.Pressed += OpenHistory;
         top.AddChild(_historyButton);
         foreach (Button button in new[] { _back, _columnsButton, _historyButton }) button.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
@@ -1275,7 +1275,7 @@ sealed partial class SimView
         headerMargin.AddThemeConstantOverride("margin_left", _s.Px(8));
         headerMargin.AddThemeConstantOverride("margin_right", _s.Px(8 + 12));   // the rows' own padding and the scroll bar
         headerMargin.AddChild(header);
-        header.AddChild(HeaderButton("Enemy", "Sort by name", 0, NameKey));
+        header.AddChild(HeaderButton(UiText.Get("Enemy"), UiText.Get("Sort by name"), 0, NameKey));
         header.AddChild(NumbersStrip(out _headerCells));
         FillHeader();
         body.AddChild(headerMargin);
@@ -1361,25 +1361,25 @@ sealed partial class SimView
         _historyButton.Text = HistoryWords(_state.History.Count);
 
         bool otherSetups = _state.Results.Values.Any(r => r.SetupKey != _state.SetupKey);
-        _empty.Text = _state.Running ? "Simulating..." : _state.Catalog.Count == 0
-            ? "No area is unlocked yet."
-            : otherSetups ? "Nothing simulated with this equipment yet.\n\nPress Simulate to compare it with what you ran before."
-            : _state.BestMode ? "Choose the skill you want to train and where on the left, then press Simulate.\n\nEvery fight is tried in each attack stance of your weapon, and the fights are ranked by what they give that skill."
-            : "Choose where to fight and with which equipment on the left, then press Simulate.\n\nEvery fight is run with the game's own combat, on a hidden copy of your character. Nothing is saved.";
+        _empty.Text = _state.Running ? UiText.Get("Simulating...") : _state.Catalog.Count == 0
+            ? UiText.Get("No area is unlocked yet.")
+            : otherSetups ? UiText.Get("Nothing simulated with this equipment yet.\n\nPress Simulate to compare it with what you ran before.")
+            : _state.BestMode ? UiText.Get("Choose the skill you want to train and where on the left, then press Simulate.\n\nEvery fight is tried in each attack stance of your weapon, and the fights are ranked by what they give that skill.")
+            : UiText.Get("Choose where to fight and with which equipment on the left, then press Simulate.\n\nEvery fight is run with the game's own combat, on a hidden copy of your character. Nothing is saved.");
         // The line above the list, its words made once: for the items tried for a fight (with how far it is), for two
         // setups (the wins of each, and the words when there is nothing), or for one.
         if (_state.ShowingUpgrades) FillUpgradeShowing(ordered);   // SimViewUpgrades.cs
         else if (_state.ShownComparing) FillPairShowing(ordered);   // SimViewCompare.cs
         else if (_state.Viewing is { } scan)
         {
-            string Line(string ago) => $"Earlier scan, {ago}:  {scan.Title}{Dot}{scan.SetupLabel}";
-            string Two(string ago) => $"Earlier scan, {ago}:  {scan.Title}\n{scan.SetupLabel}";
+            string Line(string ago) => UiText.Format($"Earlier scan, {ago}:  {scan.Title}{Dot}{scan.SetupLabel}");
+            string Two(string ago) => UiText.Format($"Earlier scan, {ago}:  {scan.Title}\n{scan.SetupLabel}");
             ShowWords(new ShownPart(Line(Ago(scan.At)), Two(Ago(scan.At)), AgoWords(scan.At).Select(ago => (Line(ago), Two(ago))).ToArray()));
-            _showing.TooltipText = $"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}. These numbers are from then: your levels and equipment may have changed.";
+            _showing.TooltipText = UiText.Format($"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}. These numbers are from then: your levels and equipment may have changed.");
         }
         else
         {
-            ShowWords(new ShownPart(_state.PerStance ? $"Best stance for each fight, with: {_state.SetupLabel}" : "With: " + _state.SetupName));
+            ShowWords(new ShownPart(_state.PerStance ? UiText.Format($"Best stance for each fight, with: {_state.SetupLabel}") : UiText.Get("With: ") + _state.SetupName));
             _showing.TooltipText = "";
         }
         if (_choosingEquipment && !any && _state.Viewing == null) _empty.Text = ChooseFirst;
@@ -1395,7 +1395,7 @@ sealed partial class SimView
             foreach (Node old in _recent.GetChildren()) old.QueueFree();
             if (recent != "")
             {
-                Label caption = _s.Text("Or look at an earlier scan", GameStyle.TextDim, 12);
+                Label caption = _s.Text(UiText.Get("Or look at an earlier scan"), GameStyle.TextDim, 12);
                 caption.HorizontalAlignment = HorizontalAlignment.Center;
                 _recent.AddChild(caption);
                 foreach (Scan earlier in _state.History.Take(3)) _recent.AddChild(ScanRow(earlier));
@@ -1432,7 +1432,7 @@ sealed partial class SimView
             stance.MouseFilter = Control.MouseFilterEnum.Ignore;
             line.AddChild(stance);
         }
-        Label level = _s.Text(result.Target.IsDungeon ? "Dungeon" : "Lv " + result.Target.CombatLevel, GameStyle.TextDim, 12);
+        Label level = _s.Text(result.Target.IsDungeon ? UiText.Get("Dungeon") : UiText.Get("Lv ") + result.Target.CombatLevel, GameStyle.TextDim, 12);
         level.CustomMinimumSize = new Vector2(_s.Px(36), 0);
         level.HorizontalAlignment = HorizontalAlignment.Right;
         level.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -1494,7 +1494,7 @@ sealed partial class SimView
     Control BuildDetails()
     {
         const float width = 290;
-        Control column = _s.Column("Details", out VBoxContainer body, width);
+        Control column = _s.Column(UiText.Get("Details"), out VBoxContainer body, width);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _details = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(_s.Px(width - 30), 0) }, 4);
         scroll.AddChild(_details);
@@ -1506,7 +1506,7 @@ sealed partial class SimView
         _fightNote = Wrapped("", width - 30, GameStyle.TextGrey, 11);
         _fightNote.HorizontalAlignment = HorizontalAlignment.Center;
         body.AddChild(_fightNote);
-        _fightButton = _s.GameButton("Fight", "TexturedButtonCancel8x", 18);
+        _fightButton = _s.GameButton(UiText.Get("Fight"), "TexturedButtonCancel8x", 18);
         _fightButton.CustomMinimumSize = new Vector2(0, _s.Px(46));
         _fightButton.Icon = _fightIcon = GameStyle.Icon("Combat");
         _fightButton.ExpandIcon = true;
@@ -1539,10 +1539,10 @@ sealed partial class SimView
             bool viewing = _state.Viewing != null, worn = !viewing && _state.IsWornSetup;
             _fightNote.Text = string.Join(" ", new[]
             {
-                viewing ? "These numbers are from an earlier scan." : "",
-                worn ? "" : "Starts with what you are wearing now, not the equipment simulated here.",
-                _fightAs.StanceName != "" ? $"Switches to the {_fightAs.StanceName} stance, if your weapon has it." : "",
-                worn && _state.SpellId != "" ? $"Selects {_state.Spells.FirstOrDefault(s => s.Id == _state.SpellId)?.Name ?? "the spell"}." : "",
+                viewing ? UiText.Get("These numbers are from an earlier scan.") : "",
+                worn ? "" : UiText.Get("Starts with what you are wearing now, not the equipment simulated here."),
+                _fightAs.StanceName != "" ? UiText.Format($"Switches to the {_fightAs.StanceName} stance, if your weapon has it.") : "",
+                worn && _state.SpellId != "" ? UiText.Format($"Selects {_state.Spells.FirstOrDefault(s => s.Id == _state.SpellId)?.Name ?? UiText.Get("the spell")}.") : "",
             }.Where(t => t != ""));
             _fightNote.Visible = _fightNote.Text != "";
         }
@@ -1578,8 +1578,8 @@ sealed partial class SimView
         // cuts=long: a long name in the simulator's words only (DevLongOn).
         if (_devFightName is { } standIn) name = standIn;
 #endif
-        string whole = "Fight " + name;
-        string tip = target.IsDungeon ? $"Enter {name} now" : $"Start fighting {name} in {target.AreaName} now";
+        string whole = UiText.Get("Fight ") + name;
+        string tip = target.IsDungeon ? UiText.Format($"Enter {name} now") : UiText.Format($"Start fighting {name} in {target.AreaName} now");
         var (words, picture) = FightFace(whole);
         if (_fightButton.Text != words) _fightButton.Text = words;
         if (_fightButton.Icon != picture) _fightButton.Icon = picture;
@@ -1591,9 +1591,9 @@ sealed partial class SimView
     (string Words, Texture2D? Picture) FightFace(string whole)
     {
         float room = _fightButton.Size.X - Margins(_fightButton);
-        foreach (var face in new (string Words, Texture2D? Picture)[] { (whole, _fightIcon), (whole, null), ("Fight", _fightIcon) })
+        foreach (var face in new (string Words, Texture2D? Picture)[] { (whole, _fightIcon), (whole, null), (UiText.Get("Fight"), _fightIcon) })
             if (_fightButton.Size.X <= 0 || ChoiceWidth(_fightButton, face.Words, face.Picture != null) <= room + 0.5f) return face;
-        return ("Fight", _fightIcon);
+        return (UiText.Get("Fight"), _fightIcon);
     }
 
     void FillDetails()
@@ -1604,7 +1604,7 @@ sealed partial class SimView
         SimResult? r = _state.Selected != null ? shown.GetValueOrDefault(SimResult.MakeKey(_state.ShownSetupKey, _state.Selected)) : null;
         var others = r == null ? new List<SimResult>()
             : shown.Values.Where(o => o.Target.Key == r.Target.Key && o.SetupKey != r.SetupKey && !o.Failed).ToList();
-        string signature = r == null ? "none" : _state.Viewing?.Id + r.Key + r.RealMilliseconds + _state.ShownSkillId + "/" + string.Join(",", others.Select(o => o.Key + o.RealMilliseconds))
+        string signature = r == null ? UiText.Get("none") : _state.Viewing?.Id + r.Key + r.RealMilliseconds + _state.ShownSkillId + "/" + string.Join(",", others.Select(o => o.Key + o.RealMilliseconds))
             + "/" + shown.Values.Count(o => o.SetupKey == r.SetupKey && o.Target.FightKey == r.Target.FightKey && o.Target.StanceId != null);
         FillFight(r);
         if (signature == _detailsSignature) return;
@@ -1612,7 +1612,7 @@ sealed partial class SimView
         foreach (Node old in _details.GetChildren()) old.QueueFree();
         if (r == null)
         {
-            Label hint = Wrapped("Select a fight to see its experience, loot, supplies and how safe it is.", 250, GameStyle.TextGrey, 13);
+            Label hint = Wrapped(UiText.Get("Select a fight to see its experience, loot, supplies and how safe it is."), 250, GameStyle.TextGrey, 13);
             hint.HorizontalAlignment = HorizontalAlignment.Center;
             _details.AddChild(hint);
             return;
@@ -1623,7 +1623,7 @@ sealed partial class SimView
         head.AddChild(HeadPicture(_lookup.TargetIcon(r.Target)));
         var title = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 0);
         title.AddChild(Whole(_s.Text(r.Target.Name, GameStyle.TextWhite, 16, GameStyle.Bold)));
-        title.AddChild(Whole(_s.Text(r.Target.IsDungeon ? r.Target.CategoryName : $"{r.Target.AreaName}  ·  Level {r.Target.CombatLevel}", GameStyle.TextGrey, 12)));
+        title.AddChild(Whole(_s.Text(r.Target.IsDungeon ? r.Target.CategoryName : UiText.Format($"{r.Target.AreaName}  ·  Level {r.Target.CombatLevel}"), GameStyle.TextGrey, 12)));
         title.AddChild(Whole(_s.Text(r.SetupLabel, GameStyle.TextDim, 12)));
         // Under the setup's name, the stance it was fought in (SimViewStance.cs).
         if (StanceLine(r) is { } stance) title.AddChild(stance);
@@ -1638,7 +1638,7 @@ sealed partial class SimView
             : shown.Values.Where(o => o.SetupKey == r.SetupKey && o.Target.FightKey == r.Target.FightKey && o.Target.Key != r.Target.Key && o.Target.StanceId != null && !o.Failed).ToList();
         if (stances.Count > 0)
         {
-            _details.AddChild(_s.Section("Other stances"));
+            _details.AddChild(_s.Section(UiText.Get("Other stances")));
             foreach (SimResult other in stances.OrderByDescending(_state.Xp))
             {
                 // Three skills do not fit on one line, and a line that wraps by itself may part a skill from its
@@ -1652,7 +1652,7 @@ sealed partial class SimView
         // The same fight with other equipment, when it was simulated: this one against each of them.
         if (others.Count > 0)
         {
-            _details.AddChild(_s.Section("Compared with"));
+            _details.AddChild(_s.Section(UiText.Get("Compared with")));
             foreach (SimResult other in others.OrderByDescending(o => o.XpPerHour).Take(4))
             {
                 // The other setup's name on a line of its own: it can be long.
@@ -1667,17 +1667,17 @@ sealed partial class SimView
             }
         }
 
-        _details.AddChild(_s.Section("Per hour"));
-        _details.AddChild(Stat("Kills", Fmt(r.KillsPerHour), null,
-            Notes(Ranged(r, SimRate.PerHour(SimRanges.Kills)), r.Kills > 0 ? $"one every {r.SecondsPerKill:0.#}s" : null)));
-        if (r.Target.IsDungeon) _details.AddChild(Stat("Dungeon runs", Fmt(r.PerHour(r.DungeonRuns)), null, Ranged(r, SimRate.PerHour(SimRanges.Runs))));
-        _details.AddChild(Stat("Combat XP", Fmt(r.XpPerHour), null, Ranged(r, SimRate.PerHour(SimRanges.Xp))));
-        _details.AddChild(Stat("Gold", Fmt(r.GoldPerHour), GameStyle.TextGold,
-            Notes(Ranged(r, SimRate.PerHour(SimRanges.Gold)), $"{Fmt(r.CoinsPerHour)} coins + {Fmt(r.LootValuePerHour)} loot")));
+        _details.AddChild(_s.Section(UiText.Get("Per hour")));
+        _details.AddChild(Stat(UiText.Get("Kills"), Fmt(r.KillsPerHour), null,
+            Notes(Ranged(r, SimRate.PerHour(SimRanges.Kills)), r.Kills > 0 ? UiText.Format($"one every {r.SecondsPerKill:0.#}s") : null)));
+        if (r.Target.IsDungeon) _details.AddChild(Stat(UiText.Get("Dungeon runs"), Fmt(r.PerHour(r.DungeonRuns)), null, Ranged(r, SimRate.PerHour(SimRanges.Runs))));
+        _details.AddChild(Stat(UiText.Get("Combat XP"), Fmt(r.XpPerHour), null, Ranged(r, SimRate.PerHour(SimRanges.Xp))));
+        _details.AddChild(Stat(UiText.Get("Gold"), Fmt(r.GoldPerHour), GameStyle.TextGold,
+            Notes(Ranged(r, SimRate.PerHour(SimRanges.Gold)), UiText.Format($"{Fmt(r.CoinsPerHour)} coins + {Fmt(r.LootValuePerHour)} loot"))));
 
         if (r.Xp.Count > 0)
         {
-            _details.AddChild(_s.Section("Experience"));
+            _details.AddChild(_s.Section(UiText.Get("Experience")));
             foreach (var (id, xp) in r.Xp.OrderByDescending(x => x.Value))
             {
                 var (skill, icon) = _lookup.Skill(id);
@@ -1685,18 +1685,18 @@ sealed partial class SimView
             }
         }
 
-        _details.AddChild(_s.Section("Survival"));
-        _details.AddChild(Stat("Deaths", r.Deaths == 0 ? "none" : Fmt(r.DeathsPerHour), r.Deaths == 0 ? Good : Bad, DeathsNote(r)));
-        _details.AddChild(Stat("Lowest hitpoints", $"{r.LowestHp:N0} / {r.MaxHp:N0}",
-            r.LowestHpFraction < 0.15 ? Bad : r.LowestHpFraction < 0.35 ? GameStyle.TextGold : GameStyle.TextWhite, r.LowestHpFraction.ToString("P0")));
-        _details.AddChild(Stat("Damage taken", Fmt(r.PerHour(r.DamageTaken)), null, Ranged(r, SimRate.PerHour(SimRanges.Damage))));
-        _details.AddChild(Stat("Healed by food", Fmt(r.PerHour(r.Healed)), null,
-            Notes(Ranged(r, SimRate.PerHour(SimRanges.Healed)), $"{Fmt(r.FoodPerHour)} eaten")));
+        _details.AddChild(_s.Section(UiText.Get("Survival")));
+        _details.AddChild(Stat(UiText.Get("Deaths"), r.Deaths == 0 ? UiText.Get("none") : Fmt(r.DeathsPerHour), r.Deaths == 0 ? Good : Bad, DeathsNote(r)));
+        _details.AddChild(Stat(UiText.Get("Lowest hitpoints"), $"{r.LowestHp:N0} / {r.MaxHp:N0}",
+            r.LowestHpFraction < 0.15 ? Bad : r.LowestHpFraction < 0.35 ? GameStyle.TextGold : GameStyle.TextWhite, r.LowestHpFraction.ToString("P0", UiText.Culture)));
+        _details.AddChild(Stat(UiText.Get("Damage taken"), Fmt(r.PerHour(r.DamageTaken)), null, Ranged(r, SimRate.PerHour(SimRanges.Damage))));
+        _details.AddChild(Stat(UiText.Get("Healed by food"), Fmt(r.PerHour(r.Healed)), null,
+            Notes(Ranged(r, SimRate.PerHour(SimRanges.Healed)), UiText.Format($"{Fmt(r.FoodPerHour)} eaten"))));
         if (r.Kills > 0)
         {
             double perKill = r.FoodPerKill;
-            _details.AddChild(Stat("Food per kill", PerKill(perKill), null, Notes(Ranged(r, SimRate.PerKill(SimRanges.Food), PerKill), EveryKills(perKill))));
-            if (r.FoodEaten > 0) _details.AddChild(Stat("Healed per kill", Fmt(r.HealedPerKill), null, Ranged(r, SimRate.PerKill(SimRanges.Healed))));
+            _details.AddChild(Stat(UiText.Get("Food per kill"), PerKill(perKill), null, Notes(Ranged(r, SimRate.PerKill(SimRanges.Food), PerKill), EveryKills(perKill))));
+            if (r.FoodEaten > 0) _details.AddChild(Stat(UiText.Get("Healed per kill"), Fmt(r.HealedPerKill), null, Ranged(r, SimRate.PerKill(SimRanges.Healed))));
             // How far the food in the bank goes here; only known for the loadout the character wears.
             // An earlier scan is of another day's fight; today's bank says nothing about it. A fight that
             // ate the bank empty has counted it instead: see below.
@@ -1704,19 +1704,19 @@ sealed partial class SimView
             {
                 // Whole kills: the piece that is left over does not finish another one.
                 double kills = Math.Floor(_state.FoodInBank / perKill);
-                _details.AddChild(Stat("Your food lasts", kills >= 1 || _state.FoodInBank == 0 ? $"{Fmt(kills)} {(kills == 1 ? "kill" : "kills")}" : "less than 1 kill",
-                    null, LastsNote(r, _state.FoodInBank, $"{_state.FoodInBank:N0} {_state.FoodName} in the bank")));
+                _details.AddChild(Stat(UiText.Get("Your food lasts"), kills >= 1 || _state.FoodInBank == 0 ? $"{Fmt(kills)} {(kills == 1 ? UiText.Get("kill") : UiText.Get("kills"))}" : UiText.Get("less than 1 kill"),
+                    null, LastsNote(r, _state.FoodInBank, UiText.Format($"{_state.FoodInBank:N0} {_state.FoodName} in the bank"))));
             }
         }
-        else if (r.FoodEaten > 0) _details.AddChild(Stat("Food per kill", "-", GameStyle.TextDim, "nothing was killed"));
+        else if (r.FoodEaten > 0) _details.AddChild(Stat(UiText.Get("Food per kill"), "-", GameStyle.TextDim, UiText.Get("nothing was killed")));
         // From the bank, and the food ran out: the kills until then were counted, no estimate is needed.
         if (r.FoodGoneSeconds >= 0)
-            _details.AddChild(Stat("Your food lasts", $"{Fmt(r.FoodGoneKills)} {(r.FoodGoneKills == 1 ? "kill" : "kills")}", Bad,
-                $"ran out after {Clock(r.FoodGoneSeconds)}"));
+            _details.AddChild(Stat(UiText.Get("Your food lasts"), $"{Fmt(r.FoodGoneKills)} {(r.FoodGoneKills == 1 ? UiText.Get("kill") : UiText.Get("kills"))}", Bad,
+                UiText.Format($"ran out after {Clock(r.FoodGoneSeconds)}")));
 
         if (r.Used.Count > 0)
         {
-            _details.AddChild(_s.Section("Used"));
+            _details.AddChild(_s.Section(UiText.Get("Used")));
             foreach (Amount used in r.Used.Take(8))
                 _details.AddChild(Stat(used.Name, "-" + Fmt(r.PerHour(used.Quantity)), Bad, Ranged(r, used), _lookup.AmountIcon(used)));
         }
@@ -1724,14 +1724,14 @@ sealed partial class SimView
         var drops = r.Loot.Where(l => !l.IsCurrency || l.Id != SimEngine.Gold).ToList();
         if (drops.Count > 0)
         {
-            _details.AddChild(_s.Section("Loot"));
+            _details.AddChild(_s.Section(UiText.Get("Loot")));
             foreach (Amount drop in drops.Take(12))
                 _details.AddChild(Stat(drop.Name, "+" + Fmt(r.PerHour(drop.Quantity)), null,
-                    Notes(Ranged(r, drop), drop.SellsFor > 0 ? $"{Fmt(r.PerHour(drop.Quantity * drop.SellsFor))} gold" : null), _lookup.AmountIcon(drop)));
-            if (drops.Count > 12) _details.AddChild(_s.Text($"and {drops.Count - 12} more", GameStyle.TextDim, 12));
+                    Notes(Ranged(r, drop), drop.SellsFor > 0 ? UiText.Format($"{Fmt(r.PerHour(drop.Quantity * drop.SellsFor))} gold") : null), _lookup.AmountIcon(drop)));
+            if (drops.Count > 12) _details.AddChild(_s.Text(UiText.Format($"and {drops.Count - 12} more"), GameStyle.TextDim, 12));
         }
 
-        Label foot = Wrapped($"{Clock(r.Hours * 3600)} of fighting simulated in {r.RealMilliseconds / 1000:0.0}s.{RangesFoot(r)}", 250, GameStyle.TextDim, 11);
+        Label foot = Wrapped(UiText.Format($"{Clock(r.Hours * 3600)} of fighting simulated in {r.RealMilliseconds / 1000:0.0}s.{RangesFoot(r)}"), 250, GameStyle.TextDim, 11);
         foot.HorizontalAlignment = HorizontalAlignment.Center;
         _details.AddChild(new Control { CustomMinimumSize = new Vector2(0, _s.Px(4)), MouseFilter = Control.MouseFilterEnum.Ignore });
         _details.AddChild(foot);
@@ -1740,9 +1740,9 @@ sealed partial class SimView
     // "+12%" when this is more than that.
     static string Change(double mine, double theirs)
     {
-        if (theirs <= 0) return mine > 0 ? "new" : "same";
+        if (theirs <= 0) return mine > 0 ? UiText.Get("new") : UiText.Get("same");
         double change = mine / theirs - 1;
-        return Math.Abs(change) < 0.005 ? "same" : change.ToString("+0%;-0%");
+        return Math.Abs(change) < 0.005 ? UiText.Get("same") : change.ToString("+0%;-0%");
     }
 
     // "[icon] Name                          value"
@@ -1833,22 +1833,22 @@ sealed partial class SimView
         int fights = _state.ToSimulate().Count;
 
         _supplyHint.Text = _state.Unlimited
-            ? "Never runs out: what a fight gives and uses while you keep it supplied."
-            : "Uses your bank: how far your food, ammo and runes get you.";
+            ? UiText.Get("Never runs out: what a fight gives and uses while you keep it supplied.")
+            : UiText.Get("Uses your bank: how far your food, ammo and runes get you.");
         // With the stances the line is about as wide as the column and broke inside the time ("about 2" | "min"): the
         // time goes on a line of its own. Not with the Spell box too: Best for with the Train and the Spell box is the
         // Setup column at its tallest, and a second line there would make it higher than the window's size rule allows
         // (CombatSimMod.FullHeight, issue #44). There the line is one line, as Compare's is (RefreshPair), and the stances
         // are in its tooltip.
-        string count = $"{fights} {(fights == 1 ? "fight" : "fights")}", stances = $" ({_state.Stances.Count} stances each)";
+        string count = $"{fights} {(fights == 1 ? UiText.Get("fight") : UiText.Get("fights"))}", stances = UiText.Format($" ({_state.Stances.Count} stances each)");
         bool oneLine = _state.PerStance && _state.Spells.Count > 0;
-        _estimate.Text = fights == 0 ? "Nothing to simulate here"
+        _estimate.Text = fights == 0 ? UiText.Get("Nothing to simulate here")
             : _state.PerStance && !oneLine ? $"{count}{stances}\n{Estimate(fights, hours)}"
             : $"{count}  ·  {Estimate(fights, hours)}";
         _estimate.TooltipText = oneLine && fights > 0 && !_state.Compare ? $"{count}{stances}\n{Estimate(fights, hours)}" : "";
         _estimate.MouseFilter = _estimate.TooltipText == "" ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Pass;
 
-        _go.Text = _state.Running ? "Cancel" : "Simulate";
+        _go.Text = _state.Running ? UiText.Get("Cancel") : UiText.Get("Simulate");
         _go.ThemeTypeVariation = _state.Running ? "TexturedButtonCancel8x" : "TexturedActionButtonGreen8x";
         _go.Disabled = !_state.Running && fights == 0;
         _modeFights.Disabled = _modeBest.Disabled = _where.Disabled = _duration.Disabled = _loadout.Disabled = _unlimited.Disabled = _fromBank.Disabled = _reset.Disabled = _state.Running;
@@ -2052,12 +2052,12 @@ sealed partial class SimView
 
     public static string Fmt(double value) => Math.Abs(value) switch
     {
-        >= 999_950 => (value / 1_000_000).ToString("0.##") + "M",   // from where "0.#K" would round up to 1000K
-        >= 100_000 => (value / 1000).ToString("0.#") + "K",
-        >= 100 => value.ToString("N0"),
-        >= 10 => value.ToString("0.#"),
+        >= 999_950 => (value / 1_000_000).ToString("0.##", UiText.Culture) + UiText.Get("M"),   // from where "0.#K" would round up to 1000K
+        >= 100_000 => (value / 1000).ToString("0.#", UiText.Culture) + UiText.Get("K"),
+        >= 100 => value.ToString("N0", UiText.Culture),
+        >= 10 => value.ToString("0.#", UiText.Culture),
         0 => "0",
-        _ => value.ToString("0.##"),
+        _ => value.ToString("0.##", UiText.Culture),
     };
 
     // Food per kill is mostly a small fraction: three decimals where Fmt would round it to 0.
@@ -2065,7 +2065,7 @@ sealed partial class SimView
     {
         0 => "0",
         >= 1 => Fmt(value),
-        >= 0.001 => value.ToString("0.###"),
+        >= 0.001 => value.ToString("0.###", UiText.Culture),
         _ => "<0.001",
     };
 
@@ -2073,7 +2073,7 @@ sealed partial class SimView
     static string? EveryKills(double perKill)
     {
         double kills = perKill > 0 ? 1 / perKill : 0;
-        return kills >= 9.95 ? $"one piece every {kills:N0} kills" : kills >= 1.05 ? $"one piece every {kills:0.#} kills" : null;
+        return kills >= 9.95 ? UiText.Format($"one piece every {kills:N0} kills") : kills >= 1.05 ? UiText.Format($"one piece every {kills:0.#} kills") : null;
     }
 
     static string Clock(double seconds) => SimText.Clock(seconds);

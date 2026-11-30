@@ -31,15 +31,15 @@ sealed partial class SimView
     const string Versus = "@vs", WithA = "@a", WithB = "@b";
     const int PairCellCount = 3;
     // What tells B from A, in the words of the tab on show: Best for has no Stance box, and tries every stance (issue #51).
-    string WhatChanges => _state.BestMode ? "its loadout, an item or its spell" : "its loadout, an item, its stance or its spell";
+    string WhatChanges => _state.BestMode ? UiText.Get("its loadout, an item or its spell") : UiText.Get("its loadout, an item, its stance or its spell");
     // What the same dice do (issue #57), in no more words than the verdicts beside them bear out: luck both meet alike
     // cannot put one ahead, so the bar for green and red is lowered by it, the more the more alike the two fight.
-    string CompareTip => "Compare two setups, A and B. Simulate runs every fight with both, from the same moment of your\n" +
-                         "character and with the same dice: the more alike the two fight, the smaller the difference\n" +
-                         "that can be told from luck. The list shows each fight with which one is better, A's number and B's.\n" +
-                         $"The first time, B starts as a copy of A: press B, then change {WhatChanges}.";
-    string SideTip => (_state.BestMode ? "The loadout, the slots and the spell below" : "The loadout, the slots, the stance and the spell below") +
-                      " show and change the setup whose button is down.\nFight is for that setup too.";
+    string CompareTip => UiText.Get("Compare two setups, A and B. Simulate runs every fight with both, from the same moment of your\n") +
+                         UiText.Get("character and with the same dice: the more alike the two fight, the smaller the difference\n") +
+                         UiText.Get("that can be told from luck. The list shows each fight with which one is better, A's number and B's.\n") +
+                         UiText.Format($"The first time, B starts as a copy of A: press B, then change {WhatChanges}.");
+    string SideTip => (_state.BestMode ? UiText.Get("The loadout, the slots and the spell below") : UiText.Get("The loadout, the slots, the stance and the spell below")) +
+                      UiText.Get(" show and change the setup whose button is down.\nFight is for that setup too.");
 
     Button _compareBox = null!;
     Button? _sideA, _sideB;
@@ -54,8 +54,8 @@ sealed partial class SimView
     // words at every size (the box asked one pixel more at size 0.6, check-1).
     Control EquipmentHeading()
     {
-        Control heading = _s.Section("Equipment");
-        Button box = _compareBox = _s.TickBox("Compare", _state.Compare);
+        Control heading = _s.Section(UiText.Get("Equipment"));
+        Button box = _compareBox = _s.TickBox(UiText.Get("Compare"), _state.Compare);
         // Margins at the sides only, read from the box's own style.
         foreach (string look in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
             if (box.GetThemeStylebox(look) is { } style)
@@ -163,12 +163,12 @@ sealed partial class SimView
         if (!_state.Compare || _sideA == null || _sideB == null) return;
         SimSetup a = _state.A, b = _state.B;
         _sideA.Disabled = _sideB.Disabled = _state.Running;
-        _sideA.TooltipText = $"Setup A: {_state.NameOf(a)}\n{SideTip}";
-        _sideB.TooltipText = $"Setup B: {_state.NameOf(b)}\n{SideTip}";
+        _sideA.TooltipText = UiText.Format($"Setup A: {_state.NameOf(a)}\n{SideTip}");
+        _sideB.TooltipText = UiText.Format($"Setup B: {_state.NameOf(b)}\n{SideTip}");
         int withA = _state.ToSimulate(a).Count, fights = withA + _state.ToSimulate(b).Count;
-        _estimate.Text = withA == 0 ? "Nothing to simulate here"
-            : _state.SameSetups ? "A and B are the same setup"
-            : $"{fights} fights, A and B  ·  {Estimate(fights, hours)}";
+        _estimate.Text = withA == 0 ? UiText.Get("Nothing to simulate here")
+            : _state.SameSetups ? UiText.Get("A and B are the same setup")
+            : UiText.Format($"{fights} fights, A and B  ·  {Estimate(fights, hours)}");
         _go.Disabled = !_state.Running && (withA == 0 || _state.SameSetups);
     }
 
@@ -201,12 +201,12 @@ sealed partial class SimView
         {
             Key = c.Key + (b ? WithB : WithA),
             Title = side,
-            Name = c.Name + " with " + side,
-            Tip = $"{c.Tip}, with setup {side}\nGreen where it is better than with {other}, red where it is worse, grey where that could be luck",
+            Name = c.Name + UiText.Get(" with ") + side,
+            Tip = UiText.Format($"{c.Tip}, with setup {side}\nGreen where it is better than with {other}, red where it is worse, grey where that could be luck"),
             Value = line => Of(line) is { } r ? c.Value(r) : null,
             Text = line => Of(line) is { } r ? c.Text(r) : "-",
             Tint = line => Of(line) is { } r ? SideTint(c, _state.Pair(line), b) ?? c.Tint(r) : GameStyle.TextDim,
-            Dash = (c.Dash == "" ? "" : c.Dash + ", and ") + $"when setup {side} has no result for the fight",
+            Dash = (c.Dash == "" ? "" : c.Dash + UiText.Get(", and ")) + UiText.Format($"when setup {side} has no result for the fight"),
         };
     }
 
@@ -215,13 +215,13 @@ sealed partial class SimView
     SimColumn BetterCell(SimColumn c)
     {
         string how = !c.Percent ? ""
-            : c.Better == Better.Less ? ", and by how much. \"A by 23%\": 23% less with A than with B"
-            : c.Better == Better.More ? ", and by how much. \"A by 23%\": 23% more with A than with B; \"A ×4\": four times as much"
-            : ", and by how much. \"A +12%\": 12% more with A than with B; \"A ×4\": four times as much";
+            : c.Better == Better.Less ? UiText.Get(", and by how much. \"A by 23%\": 23% less with A than with B")
+            : c.Better == Better.More ? UiText.Get(", and by how much. \"A by 23%\": 23% more with A than with B; \"A ×4\": four times as much")
+            : UiText.Get(", and by how much. \"A +12%\": 12% more with A than with B; \"A ×4\": four times as much");
         return c with
         {
             Key = c.Key + Versus,
-            Tip = $"{c.Name}: which setup {(c.Better == Better.Neither ? "has more" : "is better")}{how}\nGrey where that could be luck",
+            Tip = UiText.Format($"{c.Name}: which setup {(c.Better == Better.Neither ? UiText.Get("has more") : UiText.Get("is better"))}{how}\nGrey where that could be luck"),
             // As wide as the column, or as its widest words, whichever is wider: never cut.
             Width = Math.Max(c.Width, BetterWidth),
             Value = line => Matters(c, _state.Pair(line)),
@@ -230,17 +230,17 @@ sealed partial class SimView
             Better = Better.Neither,
             Percent = false,
             Trim = true,
-            Dash = "when one of the two setups has no result or no number for the fight",
+            Dash = UiText.Get("when one of the two setups has no result or no number for the fight"),
             Rate = null,
             Format = null,
-            Way = "The first click puts the fights where the choice matters most on top: clear wins by how far apart, then those that could be luck, then the same",
+            Way = UiText.Get("The first click puts the fights where the choice matters most on top: clear wins by how far apart, then those that could be luck, then the same"),
         };
     }
 
     // Every word a first cell can show at its widest (Lead, Times), measured in the list's own font at this window's own
     // font size, which is rounded on its own at every size, a pixel to spare; given at full size, as SimColumn.Width
     // is. So no first cell is cut at any size, whatever the two numbers are (review of turn 1: "A by 60733%").
-    static readonly string[] LeadWords = { "B by 100%", "B by 9.9%", "B ×999+", "B ×9.9", "B +100%", "B +9.9%", "the same" };
+    static readonly string[] LeadWords = { UiText.Get("B by 100%"), UiText.Get("B by 9.9%"), "B ×999+", UiText.Get("B ×9.9"), UiText.Get("B +100%"), UiText.Get("B +9.9%"), UiText.Get("the same") };
     float? _betterWidth;
     float BetterWidth => _betterWidth ??= (MathF.Ceiling(Widest(GameStyle.SemiBold, _s.Px(14), LeadWords)) + 1) / _s.Scale;
 
@@ -289,20 +289,20 @@ sealed partial class SimView
     {
         if (Values(c, pair) is not { } v) return ("-", GameStyle.TextDim, null);
         Verdict verdict = PairVerdict(c, v.A, v.B, v.VA, v.VB);
-        if (verdict == Verdict.Same) return ("the same", GameStyle.TextDim, verdict);
+        if (verdict == Verdict.Same) return (UiText.Get("the same"), GameStyle.TextDim, verdict);
         bool aAhead = verdict == Verdict.Better || (verdict != Verdict.Worse && Ahead(c.Better, v.VA, v.VB));
         string side = aAhead ? "A" : "B", text = side;
         if (Share(c, v.VA, v.VB) is { } share)
         {
             percent ??= SimRanges.Percent(share);
-            text = share >= 1 ? $"{side} ×{Times(1 + share)}" : c.Better == Better.Neither ? $"{side} +{percent}" : $"{side} by {percent}";
+            text = share >= 1 ? $"{side} ×{Times(1 + share)}" : c.Better == Better.Neither ? $"{side} +{percent}" : UiText.Format($"{side} by {percent}");
         }
         return (text, verdict == Verdict.Luck ? GameStyle.TextGrey : GameStyle.TextWhite, verdict);
     }
 
     // "×4", "×2.5", "×12": how many times as much, as the percents are written (SimRanges.Percent: a decimal under 10);
     // "×999+" past that, a number against a handful (the Magic XP of a sword), so the words never outgrow their cell.
-    static string Times(double ratio) => ratio < 9.95 ? ratio.ToString("0.#") : ratio < 999.5 ? ratio.ToString("0") : "999+";
+    static string Times(double ratio) => ratio < 9.95 ? ratio.ToString("0.#", UiText.Culture) : ratio < 999.5 ? ratio.ToString("0", UiText.Culture) : "999+";
 
     static bool Ahead(Better better, double va, double vb) => better == Better.Less ? va < vb : va > vb;
 
@@ -337,10 +337,10 @@ sealed partial class SimView
         if (reach == null)
         {
             Func<double, string> format = c.Format ?? Fmt;
-            lead = $"{lead} by {format(Math.Abs(v.VA - v.VB))}";
+            lead = UiText.Format($"{lead} by {format(Math.Abs(v.VA - v.VB))}");
             reach = format(luck.Reach);
         }
-        return $"{lead} ± {reach}{(verdict == Verdict.Luck ? ", could be luck" : "")}";
+        return $"{lead} ± {reach}{(verdict == Verdict.Luck ? UiText.Get(", could be luck") : "")}";
     }
 
     // How far apart the two are, as Share has it, or the plain difference where there is no percent; infinity against
@@ -420,20 +420,20 @@ sealed partial class SimView
     string PairTip(SimResult line)
     {
         var (a, b) = _state.Pair(line);
-        string Stance(SimResult? r) => r == null ? "no result" : r.StanceShown == "" ? AsGame : StanceWords(r);
+        string Stance(SimResult? r) => r == null ? UiText.Get("no result") : r.StanceShown == "" ? AsGame : StanceWords(r);
         var lines = new List<string>();
         if (a?.StanceShown is { Length: > 0 } || b?.StanceShown is { Length: > 0 })
         {
-            if (Stance(a) == Stance(b)) lines.Add($"Stance with A and B: {Stance(a)}");
-            else lines.AddRange(new[] { $"Stance with A: {Stance(a)}", $"Stance with B: {Stance(b)}" });
+            if (Stance(a) == Stance(b)) lines.Add(UiText.Format($"Stance with A and B: {Stance(a)}"));
+            else lines.AddRange(new[] { UiText.Format($"Stance with A: {Stance(a)}"), UiText.Format($"Stance with B: {Stance(b)}") });
         }
         foreach (var (side, r) in new[] { ("A", a), ("B", b) })
-            if (r != null) lines.AddRange(RangeLines(r, "95% ranges with " + side));
+            if (r != null) lines.AddRange(RangeLines(r, UiText.Get("95% ranges with ") + side));
         // Without ", could be luck": the grey of the line says it, and the ± shows it.
-        var leads = BaseShown().Select(c => SameDiceLead(c, (a, b)) is { } same ? $"{TitleOf(c)} {same.Replace(", could be luck", "")}" : null).OfType<string>().ToList();
+        var leads = BaseShown().Select(c => SameDiceLead(c, (a, b)) is { } same ? $"{TitleOf(c)} {same.Replace(UiText.Get(", could be luck"), "")}" : null).OfType<string>().ToList();
         if (leads.Count > 0)
         {
-            lines.Add("The lead ± luck, with the same dice");
+            lines.Add(UiText.Get("The lead ± luck, with the same dice"));
             lines.AddRange(leads.Chunk(3).Select(three => string.Join("  ·  ", three)));
         }
         foreach (var (side, r) in new[] { ("A", a), ("B", b) })
@@ -462,9 +462,9 @@ sealed partial class SimView
         string setups = $"A: {_state.ShownLabelA}\nB: {_state.ShownLabelB}" + (_state.ShownBest ? BestWords(lines) : "");
         if (_state.Viewing is { } scan)
         {
-            string Line(string ago) => $"Earlier scan, {ago}:  {scan.Title}";
+            string Line(string ago) => UiText.Format($"Earlier scan, {ago}:  {scan.Title}");
             ShowWords(new ShownPart(Line(Ago(scan.At)), Line(Ago(scan.At)), AgoWords(scan.At).Select(ago => (Line(ago), Line(ago))).ToArray()), what);
-            _showing.TooltipText = $"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}. These numbers are from then: your levels and equipment may have changed.\n{setups}";
+            _showing.TooltipText = UiText.Format($"{scan.At.ToLocalTime():d MMM yyyy, HH:mm}. These numbers are from then: your levels and equipment may have changed.\n{setups}");
         }
         else
         {
@@ -474,8 +474,8 @@ sealed partial class SimView
         }
         if (lines.Count > 0 || _state.Running || _state.Catalog.Count == 0) return;
         _empty.Text = _state.SameSetups
-            ? $"A and B are the same setup.\n\nPress B on the left, change {WhatChanges}, then press Simulate."
-            : "Nothing simulated with these two setups yet.\n\nPress Simulate: every fight is run with A and with B, from the same moment of your character and with the same dice.";
+            ? UiText.Format($"A and B are the same setup.\n\nPress B on the left, change {WhatChanges}, then press Simulate.")
+            : UiText.Get("Nothing simulated with these two setups yet.\n\nPress Simulate: every fight is run with A and with B, from the same moment of your character and with the same dice.");
     }
 
     // "XP: A is better in 7 of 12 fights, B in 4, the same in 1", by the name over the column; null when no fight has a
@@ -511,10 +511,10 @@ sealed partial class SimView
     (string One, string Parted) CountWords(SimColumn c, string a, string b, string? same, string? luck, string n, bool fights)
     {
         bool neither = c.Better == Better.Neither;
-        string first = TitleOf(c) + ": " + (neither ? $"more with A in {a} of {n} {(fights ? "fights" : "fight")}" : $"A is better in {a} of {n} {(fights ? "fights" : "fight")}");
-        var rest = new List<string> { neither ? $"with B in {b}" : $"B in {b}" };
-        if (same != null) rest.Add($"the same in {same}");
-        if (luck != null) rest.Add($"could be luck in {luck}");
+        string first = TitleOf(c) + ": " + (neither ? UiText.Format($"more with A in {a} of {n} {(fights ? UiText.Get("fights") : UiText.Get("fight"))}") : UiText.Format($"A is better in {a} of {n} {(fights ? UiText.Get("fights") : UiText.Get("fight"))}"));
+        var rest = new List<string> { neither ? UiText.Format($"with B in {b}") : UiText.Format($"B in {b}") };
+        if (same != null) rest.Add(UiText.Format($"the same in {same}"));
+        if (luck != null) rest.Add(UiText.Format($"could be luck in {luck}"));
         return ($"{first}, {string.Join(", ", rest)}", $"{first},\n{string.Join(", ", rest)}");
     }
 
@@ -530,8 +530,8 @@ sealed partial class SimView
         string name = WidestName(lines), lead = WidestLead();
         (string, string)[] alike =
         {
-            ($"Best with A: {name}{lead}{Dot}Best with B: {name}{lead}", $"Best with A: {name}{lead}\nBest with B: {name}{lead}"),
-            ($"Best with A and B: {name}{lead}", $"Best with A and B:\n{name}{lead}"),
+            (UiText.Format($"Best with A: {name}{lead}{Dot}Best with B: {name}{lead}"), UiText.Format($"Best with A: {name}{lead}\nBest with B: {name}{lead}")),
+            (UiText.Format($"Best with A and B: {name}{lead}"), UiText.Format($"Best with A and B:\n{name}{lead}")),
         };
         string? There(string? fight)
         {
@@ -540,17 +540,17 @@ sealed partial class SimView
             string said = verdict switch
             {
                 null => "",
-                Verdict.Same => ", the same",
-                _ => ", " + (lead.Length == 1 ? lead + " is better" : lead) + (verdict == Verdict.Luck ? ", could be luck" : ""),
+                Verdict.Same => UiText.Get(", the same"),
+                _ => ", " + (lead.Length == 1 ? lead + UiText.Get(" is better") : lead) + (verdict == Verdict.Luck ? UiText.Get(", could be luck") : ""),
             };
             return line.Target.Name + said;
         }
         if (_bestA != null && _bestA == _bestB)
-            return There(_bestA) is { } both ? new ShownPart("Best with A and B: " + both, "Best with A and B:\n" + both, alike) : null;
+            return There(_bestA) is { } both ? new ShownPart(UiText.Get("Best with A and B: ") + both, UiText.Get("Best with A and B:\n") + both, alike) : null;
         var sides = new[] { ("A", There(_bestA)), ("B", There(_bestB)) }.Where(s => s.Item2 != null).Select(s => (Side: s.Item1, Words: s.Item2!)).ToList();
         if (sides.Count == 0) return null;
-        if (sides.Count == 1) return new ShownPart($"Best with {sides[0].Side}: {sides[0].Words}", $"Best with {sides[0].Side}:\n{sides[0].Words}", alike);
-        var each = sides.Select(s => $"Best with {s.Side}: {s.Words}").ToList();
+        if (sides.Count == 1) return new ShownPart(UiText.Format($"Best with {sides[0].Side}: {sides[0].Words}"), UiText.Format($"Best with {sides[0].Side}:\n{sides[0].Words}"), alike);
+        var each = sides.Select(s => UiText.Format($"Best with {s.Side}: {s.Words}")).ToList();
         return new ShownPart(string.Join(Dot, each), string.Join("\n", each), alike);
     }
 
@@ -581,11 +581,11 @@ sealed partial class SimView
     {
         if (_widestLead.Scale == _s.Scale && _widestLead.Words != "") return _widestLead.Words;
         string d = WidestCount(1), dd = WidestCount(10), ddd = WidestCount(100);
-        var leads = new List<string> { ", the same" };
+        var leads = new List<string> { UiText.Get(", the same") };
         foreach (string side in new[] { "A", "B" })
-            foreach (string lead in new[] { side + " is better", $"{side} ×{d}.{d}", $"{side} ×{ddd}", $"{side} ×999+", $"{side} by {ddd}%", $"{side} by {d}.{d}%",
-                                            $"{side} by {d}.{dd}%", $"{side} by <0.01%", $"{side} +{ddd}%", $"{side} +{d}.{d}%", $"{side} +{d}.{dd}%", $"{side} +<0.01%" })
-                foreach (string luck in new[] { "", ", could be luck" })
+            foreach (string lead in new[] { side + UiText.Get(" is better"), $"{side} ×{d}.{d}", $"{side} ×{ddd}", $"{side} ×999+", UiText.Format($"{side} by {ddd}%"), UiText.Format($"{side} by {d}.{d}%"),
+                                            UiText.Format($"{side} by {d}.{dd}%"), UiText.Format($"{side} by <0.01%"), UiText.Format($"{side} +{ddd}%"), UiText.Format($"{side} +{d}.{d}%"), UiText.Format($"{side} +{d}.{dd}%"), UiText.Format($"{side} +<0.01%") })
+                foreach (string luck in new[] { "", UiText.Get(", could be luck") })
                     leads.Add($", {lead}{luck}");
         Font font = _showing.GetThemeFont("font");
         int size = _showing.GetThemeFontSize("font_size");
@@ -599,7 +599,7 @@ sealed partial class SimView
     string BestWords(List<SimResult> lines)
     {
         if (ColumnOf("xp") is not { } xp) return "";
-        string skill = _state.ShownSkillName != "" ? _state.ShownSkillName + " XP" : "combat XP";
+        string skill = _state.ShownSkillName != "" ? _state.ShownSkillName + " XP" : UiText.Get("combat XP");
         var said = new List<string>();
         foreach (var (side, fight) in new[] { ("A", _bestA), ("B", _bestB) })
         {
@@ -608,7 +608,7 @@ sealed partial class SimView
             if (Usable(side == "A" ? pair.A : pair.B) is not { } r) continue;
             var (lead, _, verdict) = Lead(xp, pair);
             string stance = r.Target.StanceName != "" ? $" ({r.Target.StanceName})" : "";
-            said.Add($"Best with {side}: {r.Target.Name}{stance}, {Fmt(_state.Xp(r))} {skill} an hour. There: {lead}{(verdict == Verdict.Luck ? ", could be luck" : "")}");
+            said.Add(UiText.Format($"Best with {side}: {r.Target.Name}{stance}, {Fmt(_state.Xp(r))} {skill} an hour. There: {lead}{(verdict == Verdict.Luck ? UiText.Get(", could be luck") : "")}"));
         }
         return said.Count == 0 ? "" : "\n" + string.Join("\n", said);
     }
@@ -616,7 +616,7 @@ sealed partial class SimView
     // ---- right: the selected fight with both setups ----------------------------------------------------------
 
     // All combat XP together, as Details has it ("xp" is the trained skill's in Best for).
-    static readonly SimColumn CombatXp = new("combatXp", SimColumns.Experience, "Combat XP", "Combat XP", "Combat XP per hour", 0,
+    static readonly SimColumn CombatXp = new("combatXp", SimColumns.Experience, UiText.Get("Combat XP"), UiText.Get("Combat XP"), UiText.Get("Combat XP per hour"), 0,
         r => r.XpPerHour, r => Fmt(r.XpPerHour), _ => GameStyle.TextWhite, Better.More, Rate: () => SimRate.PerHour(SimRanges.Xp));
 
     void FillPairDetails()
@@ -628,7 +628,7 @@ sealed partial class SimView
         bool forB = viewing ? Usable(a) == null && Usable(b) != null : _state.ShowingB;
         string side = forB ? "B" : "A";
         FillFight(forB ? b : a);
-        string lead = viewing ? $"Fight is for setup {side} of that scan." : $"Fight is for setup {side}, the one on the left.";
+        string lead = viewing ? UiText.Format($"Fight is for setup {side} of that scan.") : UiText.Format($"Fight is for setup {side}, the one on the left.");
         if (_fightTarget != null)
         {
             _fightNote.Text = _fightNote.Text == "" ? lead : lead + " " + _fightNote.Text;
@@ -637,8 +637,8 @@ sealed partial class SimView
         // The other setup has a result for this fight and the one on the left none: say so, rather than no Fight at all.
         else if (!viewing && (Usable(a) ?? Usable(b)) != null)
         {
-            _fightNote.Text = lead + ((forB ? b : a) == null ? $" Setup {side} has no result for this fight yet: press Simulate."
-                : $" Setup {side} could not be simulated here.");
+            _fightNote.Text = lead + ((forB ? b : a) == null ? UiText.Format($" Setup {side} has no result for this fight yet: press Simulate.")
+                : UiText.Format($" Setup {side} could not be simulated here."));
             _fightNote.Visible = true;
         }
 
@@ -648,7 +648,7 @@ sealed partial class SimView
         foreach (Node old in _details.GetChildren()) old.QueueFree();
         if ((a ?? b) is not { } any)
         {
-            Label hint = Wrapped("Select a fight to see setup A and setup B side by side.", 250, GameStyle.TextGrey, 13);
+            Label hint = Wrapped(UiText.Get("Select a fight to see setup A and setup B side by side."), 250, GameStyle.TextGrey, 13);
             hint.HorizontalAlignment = HorizontalAlignment.Center;
             _details.AddChild(hint);
             return;
@@ -664,7 +664,7 @@ sealed partial class SimView
         head.AddChild(HeadPicture(_lookup.TargetIcon(any.Target)));
         var title = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 0);
         title.AddChild(Whole(_s.Text(any.Target.Name, GameStyle.TextWhite, 16, GameStyle.Bold)));
-        title.AddChild(Whole(_s.Text(any.Target.IsDungeon ? any.Target.CategoryName : $"{any.Target.AreaName}  ·  Level {any.Target.CombatLevel}", GameStyle.TextGrey, 12)));
+        title.AddChild(Whole(_s.Text(any.Target.IsDungeon ? any.Target.CategoryName : UiText.Format($"{any.Target.AreaName}  ·  Level {any.Target.CombatLevel}"), GameStyle.TextGrey, 12)));
         foreach (var (letter, r, other, label) in new[] { ("A", a, b, _state.ShownLabelA), ("B", b, a, _state.ShownLabelB) })
         {
             Label with = Whole(_s.Text($"{letter}: {r?.SetupLabel ?? label}", GameStyle.TextDim, 12));
@@ -693,7 +693,7 @@ sealed partial class SimView
             judged.Add((c, name ?? c.Name));
         }
 
-        _details.AddChild(_s.Section("Per hour"));
+        _details.AddChild(_s.Section(UiText.Get("Per hour")));
         _details.AddChild(PairCaption());
         foreach (string column in new[] { "kills", "runs" })
             if (ColumnOf(column) is { } c && (column != "runs" || any.Target.IsDungeon)) Row(c);
@@ -704,7 +704,7 @@ sealed partial class SimView
             .OrderByDescending(id => new[] { ra, rb }.OfType<SimResult>().Max(r => r.PerHour(r.Xp.GetValueOrDefault(id)))).ToList();
         if (skills.Count > 0)
         {
-            _details.AddChild(_s.Section("Experience"));
+            _details.AddChild(_s.Section(UiText.Get("Experience")));
             foreach (string id in skills)
             {
                 if (ColumnOf(SimColumns.SkillPrefix + id) is not { } c) continue;
@@ -713,20 +713,20 @@ sealed partial class SimView
             }
         }
 
-        _details.AddChild(_s.Section("Survival"));
+        _details.AddChild(_s.Section(UiText.Get("Survival")));
         foreach (string column in new[] { "deaths", "lowHp", "damageTaken", "healed", "foodPerKill" })
             if (ColumnOf(column) is { } c) Row(column == "deaths" ? DeathsAsDetails(c) : c);
 
         var used = new[] { ra, rb }.OfType<SimResult>().SelectMany(r => r.Used).DistinctBy(u => u.Id).ToList();
         if (used.Count > 0)
         {
-            _details.AddChild(_s.Section("Used"));
+            _details.AddChild(_s.Section(UiText.Get("Used")));
             foreach (Amount item in used.OrderByDescending(u => new[] { ra, rb }.OfType<SimResult>().Max(r => UsedPerHour(r, u.Id))).Take(8))
                 _details.AddChild(PairRow(UsedColumn(item), ra, rb, item.Name, _lookup.AmountIcon(item), judged: false));
         }
 
-        string time = ra != null && rb != null && Math.Abs(ra.Hours - rb.Hours) < 1e-9 ? $"{Clock(ra.Hours * 3600)} of fighting simulated with each setup"
-            : string.Join(", ", new[] { ("A", ra), ("B", rb) }.Where(s => s.Item2 != null).Select(s => $"{Clock(s.Item2!.Hours * 3600)} with {s.Item1}")) + " of fighting simulated";
+        string time = ra != null && rb != null && Math.Abs(ra.Hours - rb.Hours) < 1e-9 ? UiText.Format($"{Clock(ra.Hours * 3600)} of fighting simulated with each setup")
+            : string.Join(", ", new[] { ("A", ra), ("B", rb) }.Where(s => s.Item2 != null).Select(s => UiText.Format($"{Clock(s.Item2!.Hours * 3600)} with {s.Item1}"))) + UiText.Get(" of fighting simulated");
         bool ranged = ra?.Spread != null && rb?.Spread != null;
         // Both ways a number is judged (SimRanges.Judged), the second only where A and B met the same dice (issue #57); and
         // where a line above is green beside red by anything else (issue #67: the deaths, the kills, the runs, the game's own
@@ -740,10 +740,10 @@ sealed partial class SimView
         bool lineSays = ra != null && rb != null && judged.Any(j => PairJudged(j.Column, (ra, rb)) is { Verdict: Verdict.Better or Verdict.Worse } v
                                                                     && Reason(v.By) != null);
         string rule = ra != null && rb != null
-            ? ranged ? ColourFoot("Green beside red", "the lead", SimRanges.SameDice(ra, rb), lineSays)
-                : "Made before the ranges were counted, so judged without them: simulate again for them."
-            : (ra ?? rb)?.Spread == null ? "Made before the ranges were counted: simulate again for them." : "";
-        Label foot = Wrapped($"{time}." + (rule != "" ? " " + rule : "") + (viewing ? "" : " Untick Compare for the loot of the setup on the left, item by item."),
+            ? ranged ? ColourFoot(UiText.Get("Green beside red"), UiText.Get("the lead"), SimRanges.SameDice(ra, rb), lineSays)
+                : UiText.Get("Made before the ranges were counted, so judged without them: simulate again for them.")
+            : (ra ?? rb)?.Spread == null ? UiText.Get("Made before the ranges were counted: simulate again for them.") : "";
+        Label foot = Wrapped($"{time}." + (rule != "" ? " " + rule : "") + (viewing ? "" : UiText.Get(" Untick Compare for the loot of the setup on the left, item by item.")),
             250, GameStyle.TextDim, 11);
 #if DEVTOOLS
         _devFoot = foot;
@@ -760,7 +760,7 @@ sealed partial class SimView
     // Deaths in Details' own words, as with one setup: "none" in green, a number in red.
     static SimColumn DeathsAsDetails(SimColumn deaths) => deaths with
     {
-        Text = r => r.Deaths == 0 ? "none" : Fmt(r.DeathsPerHour),
+        Text = r => r.Deaths == 0 ? UiText.Get("none") : Fmt(r.DeathsPerHour),
         Tint = r => r.Deaths == 0 ? Good : Bad,
     };
 
@@ -822,7 +822,7 @@ sealed partial class SimView
     // The widest number a Details line of two setups shows (Fmt, PerKill, the lowest hitpoints, "none"), measured in
     // Details' own font at this window's font size, in its pixels, a pixel to spare.
     float? _pairNumber;
-    float PairNumber => _pairNumber ??= MathF.Ceiling(Widest(GameStyle.Bold, _s.Px(14), "99,999", "999.9K", "99.99M", "<0.001", "-1,200", "none", "100%")) + 1;
+    float PairNumber => _pairNumber ??= MathF.Ceiling(Widest(GameStyle.Bold, _s.Px(14), "99,999", UiText.Get("999.9K"), UiText.Get("99.99M"), "<0.001", "-1,200", UiText.Get("none"), UiText.Get("100%"))) + 1;
 
     // A name, and the two numbers right-aligned in cells as wide as the widest number.
     HBoxContainer PairLine(string name, Texture2D? icon, (string Text, Color Tint) a, (string Text, Color Tint) b, int size, Font? font)

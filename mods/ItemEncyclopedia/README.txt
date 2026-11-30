@@ -1,5 +1,6 @@
 ITEM ENCYCLOPEDIA {version}
 for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
+Turkish player guide: README.tr.md
 
 Every item of the game in one window. F9, or the round button with the book in the strip of
 round buttons on the right edge of the screen, opens it. (The game hides that strip in the bank

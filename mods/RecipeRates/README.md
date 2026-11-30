@@ -1,5 +1,7 @@
 <h1 align="center"><img src="../../docs/img/art/h-recipe-rates.svg" alt="Recipe Rates" width="720"></h1>
 
+[Türkçe oyuncu kılavuzu](README.tr.md)
+
 <p align="center">
   <a href="../../README.md"><img src="../../docs/img/art/btn-all-mods.svg" alt="All mods" height="46"></a>
   &nbsp;

@@ -76,7 +76,7 @@ public partial class CombatSimMod
         /// each piece once, as it is counted (Own).</summary>
         public readonly List<Held> Off = new();
 
-        public string Name => Item == null ? "an item" : Kind == WearKind.On ? new Held(Item, Quantity, Many).Words
+        public string Name => Item == null ? UiText.Get("an item") : Kind == WearKind.On ? new Held(Item, Quantity, Many).Words
             : Item.DisplayName.GetPluralText(Many ? 2 : 1);
 
         public WearStep Skip(string why)
@@ -156,12 +156,12 @@ public partial class CombatSimMod
         catch (Exception e)
         {
             if (_reported.Add("wear " + e.GetType().Name + e.Message)) _ctx.Log("Wear this setup first could not work out what to put on: " + e);
-            return new WearForecast("Fight could not work out what to put on, so it puts nothing on.",
-                "Fight could not work out what to put on. MelvorModLoader.log says why.");
+            return new WearForecast(UiText.Get("Fight could not work out what to put on, so it puts nothing on."),
+                UiText.Get("Fight could not work out what to put on. MelvorModLoader.log says why."));
         }
     }
 
-    WearForecast OffForecast() => new("Wear this setup first does not work with this game version, so Fight puts nothing on.", _wearOff);
+    WearForecast OffForecast() => new(UiText.Get("Wear this setup first does not work with this game version, so Fight puts nothing on."), _wearOff);
 
     // Its own method, never inlined: a game member that is gone fails when this is called, inside the try above.
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -175,8 +175,8 @@ public partial class CombatSimMod
         }
         WearPlan? plan = PlanWear(target);
         if (GearUnread()) return OffForecast();
-        if (plan == null) return new WearForecast("", "Open the simulator again once your character is loaded.");
-        if (plan.Problem != "") return new WearForecast(plan.Problem + ", so Fight puts nothing on.", plan.Problem + ".");
+        if (plan == null) return new WearForecast("", UiText.Get("Open the simulator again once your character is loaded."));
+        if (plan.Problem != "") return new WearForecast(plan.Problem + UiText.Get(", so Fight puts nothing on."), plan.Problem + ".");
 #if DEVTOOLS
         if (plan.Words != _devWearWords)
         {
@@ -211,7 +211,7 @@ public partial class CombatSimMod
         _ctx.Log($"Dev: the game's equip action takes pieces from a {stock.GetType().Name}, which is {(banks ? "the bank's own inventory" : $"NOT the bank's inventory (a {bank.Inventory.GetType().Name})")}.");
 #endif
         if (!banks)
-            WearOff("This game version takes equipment from somewhere else than your bank: for now Fight starts with what you are wearing.",
+            WearOff(UiText.Get("This game version takes equipment from somewhere else than your bank: for now Fight starts with what you are wearing."),
                 ": the game's equip action does not take pieces from the bank's inventory.");
     }
 
@@ -235,7 +235,7 @@ public partial class CombatSimMod
             ActiveLoadoutSlot? shown = _combat.Loadouts.LoadoutDisplayOrder.FirstOrDefault(l => l.Data.Id == _state.LoadoutId);
             if (plan.Loadout == null || shown is not { IsUnlocked: true })
             {
-                plan.Problem = "That loadout is no longer there";
+                plan.Problem = UiText.Get("That loadout is no longer there");
                 return plan;
             }
             // As BuildGear names it.
@@ -250,7 +250,7 @@ public partial class CombatSimMod
                 .Select(w => w.Value).DistinctBy(h => h.Item.Id));
             if (back.Count > 0 && Room(back) != TransactionResult.Success)
             {
-                plan.Problem = $"Your bank has no room for what {plan.LoadoutName} takes off ({List(back.Select(h => h.Words))})";
+                plan.Problem = UiText.Format($"Your bank has no room for what {plan.LoadoutName} takes off ({List(back.Select(h => h.Words))})");
                 return plan;
             }
         }
@@ -313,7 +313,7 @@ public partial class CombatSimMod
         var step = new WearStep(slot, itemId);
         if (worn.TryGetValue(slot.Id, out Held there)) step.There = there;
         if (!_game!.Data.GetDataRegistryOutput<Item>().TryGetObjectById(itemId, out Item? item) || !item.Capabilities.TryGet(out EquipmentCapability? wearable))
-            return step.Skip("no longer in the game");
+            return step.Skip(UiText.Get("no longer in the game"));
         step.Item = item;
         step.Many = wearable.CanEquipQuantity;
         if (step.There?.Item.Id == item.Id)
@@ -323,10 +323,10 @@ public partial class CombatSimMod
             return step;
         }
         // The game keeps one slot per piece: a piece worn elsewhere is never moved by this box.
-        if (worn.Any(w => w.Key != slot.Id && w.Value.Item.Id == item.Id)) return step.Skip("worn in another slot");
+        if (worn.Any(w => w.Key != slot.Id && w.Value.Item.Id == item.Id)) return step.Skip(UiText.Get("worn in another slot"));
         // The bank's count as the item picker reads it (ChoicesFor), in the inventory the equip action takes it from.
         int inBank = Stock.GetQuantity(item) + bank.GetValueOrDefault(item.Id);
-        if (inBank <= 0) return step.Skip("not in your bank");
+        if (inBank <= 0) return step.Skip(UiText.Get("not in your bank"));
         step.Quantity = step.Many ? inBank : 1;
         if (wearable.Requirements is { AreMet: false } needs) return step.Skip(Unmet(needs));
         IEnumerable<string> cleared;
@@ -336,14 +336,14 @@ public partial class CombatSimMod
             // off is only what can be known: what that loadout keeps in this slot, and in the slots the item fills too
             // (its own data, SimGear.FillsToo: a two-handed weapon fills the shield's). If the game wants more at the
             // click, it stays off.
-            if (wearable.Type?.Id != slot.FitsType?.Id) return step.Skip("it does not go in that slot");
+            if (wearable.Type?.Id != slot.FitsType?.Id) return step.Skip(UiText.Get("it does not go in that slot"));
             cleared = SimGear.FillsToo(item, slot.Id).Prepend(slot.Id);
         }
         else
         {
             // The game's own list of where the item can go, and what it clears there.
             AvailableEquipmentSlot? place = _combat!.Equipment.GetAvailableSlotsForItem(item).FirstOrDefault(a => a.Slot?.Slot?.Id == slot.Id);
-            if (place == null) return step.Skip("the game does not put it there now");
+            if (place == null) return step.Skip(UiText.Get("the game does not put it there now"));
             cleared = (place.Replaces ?? new List<IActiveEquipmentSlot>()).Concat(_combat.Equipment.GetSlotsBlockingEquip(item, slot) ?? new List<IActiveEquipmentSlot>())
                 .Select(s => s.Slot?.Id).OfType<string>().Prepend(slot.Id);
         }
@@ -358,11 +358,11 @@ public partial class CombatSimMod
         if (undone.Count > 0)
         {
             step.Off.Clear();
-            return step.Skip("it would take off " + List(undone.Select(u => u.Words)));
+            return step.Skip(UiText.Get("it would take off ") + List(undone.Select(u => u.Words)));
         }
         // What comes off goes back to the bank: the game says whether there is room, before anything is done.
         if (step.Off.Count > 0 && Room(back.Concat(step.Off)) != TransactionResult.Success)
-            return step.Skip("your bank has no room for " + List(step.Off.Select(o => o.Words)));
+            return step.Skip(UiText.Get("your bank has no room for ") + List(step.Off.Select(o => o.Words)));
         step.Kind = WearKind.On;
         return step;
     }
@@ -410,23 +410,23 @@ public partial class CombatSimMod
         var on = plan.Steps.Where(s => s.Kind == WearKind.On).ToList();
         var skip = plan.Steps.Where(s => s.Kind == WearKind.Skip).ToList();
         var keep = plan.Steps.Where(s => s.Kind == WearKind.Keep).Select(s => s.There!.Value).DistinctBy(h => h.Item.Id).ToList();
-        string? putOn = on.Count > 0 ? PutOn(on.Select(s => new Held(s.Item!, s.Quantity, s.Many)).ToList(), on.SelectMany(s => s.Off).ToList(), "puts on ") : null;
-        string? skips = skip.Count > 0 ? "skips " + List(skip.Select(s => $"{s.Name} ({s.Why})")) : null;
-        string? keeps = keep.Count > 0 ? $"keeps {List(keep.Select(h => h.Words))} on (simulated without {(keep.Count > 1 || keep[0] is { Many: true, Quantity: not 1 } ? "them" : "it")})" : null;
-        string? select = plan.Spell != null ? "selects " + plan.SpellName : plan.FightSpell != "" ? "selects " + plan.FightSpell : null;
-        string? stance = target.StanceName != "" ? $"switches to the {target.StanceName} stance, if your weapon has it" : null;
+        string? putOn = on.Count > 0 ? PutOn(on.Select(s => new Held(s.Item!, s.Quantity, s.Many)).ToList(), on.SelectMany(s => s.Off).ToList(), UiText.Get("puts on ")) : null;
+        string? skips = skip.Count > 0 ? UiText.Get("skips ") + List(skip.Select(s => $"{s.Name} ({s.Why})")) : null;
+        string? keeps = keep.Count > 0 ? UiText.Format($"keeps {List(keep.Select(h => h.Words))} on (simulated without {(keep.Count > 1 || keep[0] is { Many: true, Quantity: not 1 } ? UiText.Get("them") : UiText.Get("it"))})") : null;
+        string? select = plan.Spell != null ? UiText.Get("selects ") + plan.SpellName : plan.FightSpell != "" ? UiText.Get("selects ") + plan.FightSpell : null;
+        string? stance = target.StanceName != "" ? UiText.Format($"switches to the {target.StanceName} stance, if your weapon has it") : null;
         if (plan.Acts)
         {
-            var parts = new[] { plan.Loadout != null ? "wears " + plan.LoadoutName : null, putOn, skips, keeps, select, stance }.OfType<string>().ToList();
-            parts.Add((target.IsDungeon ? "then enters " : "then fights ") + target.Name);
+            var parts = new[] { plan.Loadout != null ? UiText.Get("wears ") + plan.LoadoutName : null, putOn, skips, keeps, select, stance }.OfType<string>().ToList();
+            parts.Add((target.IsDungeon ? UiText.Get("then enters ") : UiText.Get("then fights ")) + target.Name);
             plan.Lead = "";
             plan.Words = Capital(string.Join(", ", parts)) + ".";
             return;
         }
         var stays = new[] { skips, keeps }.OfType<string>().ToList();
-        plan.Lead = stays.Count > 0 ? "Puts nothing on: " + string.Join(", ", stays) + "."
-            : _state.Overrides.Count == 0 ? "Nothing to put on: you are wearing this loadout."
-            : "Nothing to put on: you are wearing this loadout and the items swapped in here.";
+        plan.Lead = stays.Count > 0 ? UiText.Get("Puts nothing on: ") + string.Join(", ", stays) + "."
+            : _state.Overrides.Count == 0 ? UiText.Get("Nothing to put on: you are wearing this loadout.")
+            : UiText.Get("Nothing to put on: you are wearing this loadout and the items swapped in here.");
         plan.Words = string.Join(" ", new[] { stance, select }.OfType<string>().Select(t => Capital(t) + ".").Prepend(plan.Lead));
     }
 
@@ -435,12 +435,12 @@ public partial class CombatSimMod
     static string PutOn(List<Held> on, List<Held> off, string verb)
     {
         var back = off.Where(o => on.All(p => p.Item.Id != o.Item.Id)).DistinctBy(o => o.Item.Id).ToList();
-        return verb + List(on.Select(p => p.Words)) + (back.Count > 0 ? " in place of " + List(back.Select(o => o.Words)) : "");
+        return verb + List(on.Select(p => p.Words)) + (back.Count > 0 ? UiText.Get(" in place of ") + List(back.Select(o => o.Words)) : "");
     }
 
     // The game's own words for the requirements that are not met ("Level 40 Attack"), as the item tooltips show them.
     // Find upgrades (SimUpgrades.cs) asks for "" in place of the plain words, and says the rest of its sentence itself.
-    static string Unmet(ConditionGroup needs, string otherwise = "you do not meet its requirements")
+    static string Unmet(ConditionGroup needs, string? otherwise = null)
     {
         try
         {
@@ -449,7 +449,7 @@ public partial class CombatSimMod
             if (words.Count > 0) return string.Join(", ", words);
         }
         catch (Exception) { }   // the plain words below
-        return otherwise;
+        return otherwise ?? UiText.Get("you do not meet its requirements");
     }
 
     // Whether the bank takes all of these back, as the game itself checks a change to it before making it. The
@@ -541,9 +541,9 @@ public partial class CombatSimMod
 
     // An error on the way: whether the equipment changed is known from whether a game action was called.
     WearOutcome Stopped(Exception e) => Outcome(_wearRun, _wearRun.Acted
-        ? "Putting on the setup stopped half way: look at your equipment before you fight. MelvorModLoader.log says why"
-        : e is MissingMemberException or TypeLoadException ? "Nothing was changed: this game version puts on equipment differently, so Wear this setup first is off for now"
-        : "Nothing was changed: Fight could not put the setup on. MelvorModLoader.log says why", fight: false);
+        ? UiText.Get("Putting on the setup stopped half way: look at your equipment before you fight. MelvorModLoader.log says why")
+        : e is MissingMemberException or TypeLoadException ? UiText.Get("Nothing was changed: this game version puts on equipment differently, so Wear this setup first is off for now")
+        : UiText.Get("Nothing was changed: Fight could not put the setup on. MelvorModLoader.log says why"), fight: false);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     WearOutcome Wear(WearPlan shown, SimTarget target)
@@ -553,10 +553,10 @@ public partial class CombatSimMod
         // The words the player read are the promise. If what they were made from changed since (an item sold, a slot
         // changed by hand), nothing is done and the words are written again.
         WearPlan? now = PlanWear(target);
-        if (GearUnread()) return Outcome(run, "Nothing was changed: this game version puts on equipment differently, so Wear this setup first is off for now", fight: false);
+        if (GearUnread()) return Outcome(run, UiText.Get("Nothing was changed: this game version puts on equipment differently, so Wear this setup first is off for now"), fight: false);
         if (now == null || !SamePlan(shown, now))
-            return Outcome(run, "Your equipment or bank changed after the words above Fight were written, so nothing was put on. " +
-                               "Read them again, then press Fight", fight: false);
+            return Outcome(run, UiText.Get("Your equipment or bank changed after the words above Fight were written, so nothing was put on. ") +
+                               UiText.Get("Read them again, then press Fight"), fight: false);
         _ctx.Log($"Wear this setup first, for {target.Name}: {shown.Words}");
         // Every piece the click may move, counted before anything is done.
         run.Pieces = MayMove(now.Stored, shown.Steps);
@@ -571,17 +571,17 @@ public partial class CombatSimMod
             combat.Loadouts.SwapToLoadout(shown.Loadout);
             if (combat.Loadouts.CurrentLoadout?.Data.Id != shown.Loadout.Id)
                 // The items swapped in were changes to that loadout: on another one they would be another setup.
-                return Outcome(run, $"The game had not changed to {shown.LoadoutName} when Fight went on, so nothing else was put on: look at your equipment", fight: false);
+                return Outcome(run, UiText.Format($"The game had not changed to {shown.LoadoutName} when Fight went on, so nothing else was put on: look at your equipment"), fight: false);
             // The steps below are decided on the slots: they must hold what the loadout keeps, as the words were made from.
             string missing = NotAsStored(now.Stored ?? new Dictionary<string, Held>(), WornNow());
             if (missing != "")
             {
                 _ctx.Log($"Wear this setup first: after the change to {shown.LoadoutName} the slots do not hold what it keeps: {missing}.");
-                return Outcome(run, $"The game had not finished changing to {shown.LoadoutName} when Fight went on ({missing}), so nothing else was put on: " +
-                                    "look at your equipment", fight: false);
+                return Outcome(run, UiText.Format($"The game had not finished changing to {shown.LoadoutName} when Fight went on ({missing}), so nothing else was put on: ") +
+                                    UiText.Get("look at your equipment"), fight: false);
             }
             string lost = Lost(run.Pieces, run.Before.Value, Sums(run.Pieces));
-            if (lost != "") return Outcome(run, $"After the change to {shown.LoadoutName} the game counts {lost}: look at your bank and equipment. MelvorModLoader.log has the counts", fight: false);
+            if (lost != "") return Outcome(run, UiText.Format($"After the change to {shown.LoadoutName} the game counts {lost}: look at your bank and equipment. MelvorModLoader.log has the counts"), fight: false);
             run.Wore = shown.LoadoutName;
 #if DEVTOOLS
             DevWear("after the loadout change", shown);
@@ -594,9 +594,9 @@ public partial class CombatSimMod
         {
             foreach (Item piece in new[] { promised.Item, promised.There?.Item }.Concat(promised.Off.Select(o => (Item?)o.Item)).OfType<Item>()) named.Add(piece.Id);
             // The slots the words said would stay as they are: the report says so too.
-            if (promised.Kind == WearKind.Skip) run.Stayed.Add($"{promised.Name} did not go on: {promised.Why}");
+            if (promised.Kind == WearKind.Skip) run.Stayed.Add(UiText.Format($"{promised.Name} did not go on: {promised.Why}"));
             if (promised.Kind == WearKind.Keep && promised.There is { } kept)
-                run.Stayed.Add($"{kept.Words} stayed on: simulated without {(kept is { Many: true, Quantity: not 1 } ? "them" : "it")}");
+                run.Stayed.Add(UiText.Format($"{kept.Words} stayed on: simulated without {(kept is { Many: true, Quantity: not 1 } ? UiText.Get("them") : UiText.Get("it"))}"));
             if (promised.Kind != WearKind.On) continue;
             // Asked again of the game, on what is really there now.
             Dictionary<string, Held> worn = WornNow();
@@ -606,7 +606,7 @@ public partial class CombatSimMod
             if (why != "")
             {
                 // Less than the words said, never more: this piece stays off.
-                run.Notes.Add($"{promised.Item!.DisplayName.GetPluralText(promised.Many ? 2 : 1)} did not go on: {why}");
+                run.Notes.Add(UiText.Format($"{promised.Item!.DisplayName.GetPluralText(promised.Many ? 2 : 1)} did not go on: {why}"));
                 continue;
             }
             Item item = live.Item!;
@@ -616,9 +616,9 @@ public partial class CombatSimMod
             combat.ItemEquipping.EquipItem(item, Math.Min(promised.Quantity, live.Quantity), promised.Slot);
             Dictionary<string, Held> after = WornNow();
             string lost = Lost(pieces, before, Sums(pieces));
-            if (lost != "") return Outcome(run, $"After {item.DisplayName.GetPluralText(1)} the game counts {lost}: look at your bank and equipment. MelvorModLoader.log has the counts", fight: false);
+            if (lost != "") return Outcome(run, UiText.Format($"After {item.DisplayName.GetPluralText(1)} the game counts {lost}: look at your bank and equipment. MelvorModLoader.log has the counts"), fight: false);
             if (!after.TryGetValue(promised.Slot.Id, out Held on) || on.Item.Id != item.Id)
-                return Outcome(run, $"The game did not put {promised.Name} on, so nothing else was put on", fight: false);
+                return Outcome(run, UiText.Format($"The game did not put {promised.Name} on, so nothing else was put on"), fight: false);
             run.On.Add(on);
             // What came off, read from the slots: into the bank, as the counts above say.
             var unsaid = new List<Held>();
@@ -629,8 +629,8 @@ public partial class CombatSimMod
                 if (promised.Off.All(o => o.Item.Id != was.Item.Id)) unsaid.Add(was);
             }
             if (unsaid.Count > 0)
-                return Outcome(run, $"The game also took off {List(unsaid.Select(u => u.Words))} for it, which the words above Fight did not say, " +
-                                    "so nothing else was put on. It is in your bank", fight: false);
+                return Outcome(run, UiText.Format($"The game also took off {List(unsaid.Select(u => u.Words))} for it, which the words above Fight did not say, ") +
+                                    UiText.Get("so nothing else was put on. It is in your bank"), fight: false);
         }
 
         if (shown.Spell != null && combat.MagicSpells.SelectedSpell?.Data.Id != shown.Spell.Id)
@@ -639,7 +639,7 @@ public partial class CombatSimMod
             run.Acted = true;
             combat.MagicSpells.SelectSpell(shown.Spell);
             if (combat.MagicSpells.SelectedSpell?.Data.Id != shown.Spell.Id)
-                return Outcome(run, $"The game did not select {shown.SpellName}", fight: false);
+                return Outcome(run, UiText.Format($"The game did not select {shown.SpellName}"), fight: false);
             run.Selected = shown.SpellName;
         }
 
@@ -647,10 +647,10 @@ public partial class CombatSimMod
         var onNow = WornNow().Values.Select(h => h.Item).DistinctBy(i => i.Id).ToList();
         var simulated = _state.Gear.Where(g => g.ItemId != null).ToList();
         foreach (GearSlot gear in simulated.DistinctBy(g => g.ItemId))
-            if (!named.Contains(gear.ItemId!) && onNow.All(i => i.Id != gear.ItemId)) run.Notes.Add($"{gear.ItemName} is not on");
+            if (!named.Contains(gear.ItemId!) && onNow.All(i => i.Id != gear.ItemId)) run.Notes.Add(UiText.Format($"{gear.ItemName} is not on"));
         foreach (Item piece in onNow)
             if (!named.Contains(piece.Id) && simulated.All(g => g.ItemId != piece.Id))
-                run.Notes.Add($"{piece.DisplayName.GetPluralText(1)} is on, the simulation was without it");
+                run.Notes.Add(UiText.Format($"{piece.DisplayName.GetPluralText(1)} is on, the simulation was without it"));
         return Outcome(run, "", fight: true);
     }
 
@@ -668,18 +668,18 @@ public partial class CombatSimMod
     // Why the step the game would take now is not the one the words promised; "" when it is (or does less).
     static string Differs(WearStep promised, WearStep live)
     {
-        if (live.Kind != WearKind.On) return live.Why != "" ? live.Why : "it is no longer as the words above Fight said";
+        if (live.Kind != WearKind.On) return live.Why != "" ? live.Why : UiText.Get("it is no longer as the words above Fight said");
         var more = live.Off.Where(o => promised.Off.All(p => p.Item.Id != o.Item.Id)).ToList();
-        return more.Count == 0 ? "" : $"it would also take off {List(more.Select(m => m.Words))}, which the words above Fight did not say";
+        return more.Count == 0 ? "" : UiText.Format($"it would also take off {List(more.Select(m => m.Words))}, which the words above Fight did not say");
     }
 
     // "" when every slot holds what the loadout keeps there; else what differs, in words ("Adamant 2H Sword is not on").
     static string NotAsStored(Dictionary<string, Held> stored, Dictionary<string, Held> worn)
     {
-        var missing = stored.Values.Where(s => worn.Values.All(w => w.Item.Id != s.Item.Id)).DistinctBy(s => s.Item.Id).Select(s => s.Item.DisplayName.GetPluralText(1) + " is not on");
-        var extra = worn.Values.Where(w => stored.Values.All(s => s.Item.Id != w.Item.Id)).DistinctBy(w => w.Item.Id).Select(w => w.Item.DisplayName.GetPluralText(1) + " is still on");
+        var missing = stored.Values.Where(s => worn.Values.All(w => w.Item.Id != s.Item.Id)).DistinctBy(s => s.Item.Id).Select(s => s.Item.DisplayName.GetPluralText(1) + UiText.Get(" is not on"));
+        var extra = worn.Values.Where(w => stored.Values.All(s => s.Item.Id != w.Item.Id)).DistinctBy(w => w.Item.Id).Select(w => w.Item.DisplayName.GetPluralText(1) + UiText.Get(" is still on"));
         var moved = stored.Where(s => worn.TryGetValue(s.Key, out Held w) && w.Item.Id != s.Value.Item.Id && worn.Values.Any(o => o.Item.Id == s.Value.Item.Id))
-            .Select(s => s.Value.Item.DisplayName.GetPluralText(1) + " is in another slot");
+            .Select(s => s.Value.Item.DisplayName.GetPluralText(1) + UiText.Get(" is in another slot"));
         return List(missing.Concat(extra).Concat(moved));
     }
 
@@ -758,7 +758,7 @@ public partial class CombatSimMod
         if (Same(before.Worn, after.Worn) || Same(before.Kept, after.Kept)) return "";
         var changed = pieces.Where(p => before.Worn[p.Id] != after.Worn[p.Id]).ToList();
         _ctx.Log("Wear this setup first: a count changed. " + Counts(pieces, before, after));
-        return List(changed.Select(p => $"{p.DisplayName.GetPluralText(2)}: {after.Worn[p.Id]:N0}, was {before.Worn[p.Id]:N0}"));
+        return List(changed.Select(p => UiText.Format($"{p.DisplayName.GetPluralText(2)}: {after.Worn[p.Id]:N0}, was {before.Worn[p.Id]:N0}")));
     }
 
     static string Counts(List<Item> pieces, (Dictionary<string, int> Worn, Dictionary<string, int>? Kept) before, (Dictionary<string, int> Worn, Dictionary<string, int>? Kept) after) =>
@@ -782,14 +782,14 @@ public partial class CombatSimMod
     static WearOutcome Outcome(WearRun run, string stop, bool fight)
     {
         var parts = new List<string>();
-        if (run.Wore != "") parts.Add("wore " + run.Wore);
-        if (run.On.Count > 0) parts.Add(PutOn(run.On, run.Off, "put on "));
-        if (run.Selected != "") parts.Add("selected " + run.Selected);
+        if (run.Wore != "") parts.Add(UiText.Get("wore ") + run.Wore);
+        if (run.On.Count > 0) parts.Add(PutOn(run.On, run.Off, UiText.Get("put on ")));
+        if (run.Selected != "") parts.Add(UiText.Get("selected ") + run.Selected);
         var text = new List<string>();
         if (parts.Count > 0) text.Add(Capital(string.Join(", ", parts)) + ".");
         text.AddRange(run.Stayed.Concat(run.Notes).Select(n => Capital(n) + "."));
         if (stop != "") text.Add(Capital(stop) + ".");
-        if (!fight) text.Add("The fight was not started.");
+        if (!fight) text.Add(UiText.Get("The fight was not started."));
         return new WearOutcome { Report = string.Join(" ", text), Fight = fight, Read = !fight || run.Stayed.Count > 0 || run.Notes.Count > 0 };
     }
 
@@ -799,20 +799,20 @@ public partial class CombatSimMod
     {
         bool on = outcome.Fight && _combat != null && _combat.Action.IsStarted && (target.EnemyId != null
             ? _combat.Areas.SelectedEnemy?.Id == target.EnemyId : _combat.Areas.CurrentArea?.Area?.Id == target.AreaId);
-        _state.FightReport = string.Join(" ", new[] { on ? (target.IsDungeon ? "Fighting in " : "Fighting ") + target.Name + "." : "", outcome.Report }.Where(t => t != ""));
+        _state.FightReport = string.Join(" ", new[] { on ? (target.IsDungeon ? UiText.Get("Fighting in ") : UiText.Get("Fighting ")) + target.Name + "." : "", outcome.Report }.Where(t => t != ""));
         _state.FightReportKey = SimView.ReportKey(_state, target);
         _view?.Refresh();
     }
 
     void SwitchWearOff(Exception e) =>
-        WearOff("This game version puts on equipment differently: for now Fight starts with what you are wearing.", " (the game was updated?): " + e.Message);
+        WearOff(UiText.Get("This game version puts on equipment differently: for now Fight starts with what you are wearing."), " (the game was updated?): " + e.Message);
 
     // The plan reads the second hand of a two-handed weapon as the slots on the left do (SimGear). Without the game's data
     // for it, the counts that guard the click would count such a weapon twice in a saved loadout: the box is off then.
     bool GearUnread()
     {
         if (!SimGear.Off) return false;
-        WearOff("This game version puts on equipment differently: for now Fight starts with what you are wearing.",
+        WearOff(UiText.Get("This game version puts on equipment differently: for now Fight starts with what you are wearing."),
             ": two-handed weapons cannot be read in this game version.");
         return true;
     }
@@ -832,7 +832,7 @@ public partial class CombatSimMod
     static string List(IEnumerable<string> names)
     {
         var all = names.ToList();
-        return all.Count <= 1 ? string.Concat(all) : string.Join(", ", all.Take(all.Count - 1)) + " and " + all[^1];
+        return all.Count <= 1 ? string.Concat(all) : string.Join(", ", all.Take(all.Count - 1)) + UiText.Get(" and ") + all[^1];
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_IsSwappingLoadout")]

@@ -1,0 +1,16 @@
+{
+  "Astrology Overview": "Takımyıldızlar",
+  "Astrology Overview: which constellation is closest to its next unlock": "Takımyıldızlar — hangisinde yeni bir seçim yapmaya en yakınsın?",
+  "Constellations": "Takımyıldızlar",
+  "No constellations revealed yet.": "Henüz bir takımyıldız keşfetmedin.",
+  "Minor": "Küçük düğümler",
+  "Major": "Büyük düğümler",
+  "Enemy": "Düşman",
+  "Every minor node gives ": "Her küçük düğümün katkısı: ",
+  "Open ": "Aç: ",
+  "{0:N0} available to unlock": "{0:N0} düğüm açabilirsin",
+  "Minor nodes until the next major node: {0:N0}": "Sonraki büyük düğüm için {0:N0} küçük düğüm daha aç.",
+  "Knowledge needed for the next unlock: {0:N0}": "Sonraki düğüm için gereken bilgi: {0:N0}",
+  "All nodes unlocked": "Bütün düğümleri açtın.",
+  "Requirements": "Gerekenler"
+}

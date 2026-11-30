@@ -16,7 +16,7 @@ namespace AstrologyOverview;
 /// </summary>
 internal sealed record GameWords(string Minor, string Major, string? BonusHeading, string Enemy, Texture2D? Star)
 {
-    public static readonly GameWords Plain = new("Minor", "Major", null, "Enemy", null);
+    public static readonly GameWords Plain = new(UiText.Get("Minor"), UiText.Get("Major"), null, UiText.Get("Enemy"), null);
 
     /// <summary>"Heading: text", without a second colon when the game's heading already ends in one.</summary>
     public static string Lead(string heading, string text) => heading + (heading.EndsWith(':') ? " " : ": ") + text;
@@ -83,6 +83,7 @@ internal static class Native
     internal static GameWords ReadWords(CurrentConstellationView view)
     {
         var plain = GameWords.Plain;
+        if (UiText.Turkish) return plain with { Star = MajorStar(view) ?? MinorStar(view) };
         var bonuses = MinorBonuses(view);
         return new GameWords(
             Words(FirstWords(view.MinorNodeButton)) ?? plain.Minor,

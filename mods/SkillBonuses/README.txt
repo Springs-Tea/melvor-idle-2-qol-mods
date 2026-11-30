@@ -1,5 +1,6 @@
 SKILL BONUSES {version}
 for Melvor Idle 2 (made for 0.11.6-alpha.1), needs Melvor Mod Loader
+Turkish player guide: README.tr.md
 
 Where a skill's bonuses come from. On a skill page with a stats panel, the round button on
 the right edge of the screen opens a window with every stat of that panel (the chance to

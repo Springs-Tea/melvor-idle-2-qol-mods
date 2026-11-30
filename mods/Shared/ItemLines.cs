@@ -46,7 +46,7 @@ sealed class ItemLines(Game game)
                 string where = areas.Count == 0 ? "" : "  ·  " + areas[0] + (areas.Count > 1 ? $" +{areas.Count - 1}" : "");
                 return new ItemLine("Combat", enemy.DisplayName.Text + where, ((IDescribedObject)enemy).Icon, quantity, r.Chance, r);
             case Dungeon dungeon:
-                return new ItemLine("Combat", dungeon.DisplayName.Text + "  ·  dungeon reward", dungeon.Icon, quantity, r.Chance, r);
+                return new ItemLine("Combat", dungeon.DisplayName.Text + UiText.Get("  ·  dungeon reward"), dungeon.Icon, quantity, r.Chance, r);
             case Item holder:
                 string kind = r.Path.Contains("Openable", StringComparison.OrdinalIgnoreCase) || r.Path.Contains("DropTable", StringComparison.OrdinalIgnoreCase) ? "Opening"
                             : r.Path.Contains("Upgrad", StringComparison.OrdinalIgnoreCase) ? "Upgrading" : "Items";
@@ -77,14 +77,14 @@ sealed class ItemLines(Game game)
     /// </summary>
     public static readonly SourceKind[] Kinds =
     {
-        new("combat", "Enemy drop", "Dropped by an enemy, or the reward of a dungeon", "Combat"),
-        new("skill", "Skill", "Made, gathered, grown or caught with a skill", "SkillIcon"),
-        new("shop", "Shop", "Bought in the shop", "Shop"),
-        new("chest", "Chest", "Found by opening another item", "OpenChest256"),
-        new("thieving", "Thieving", "Stolen with Thieving", "Thieving"),
-        new("quest", "Quest", "The reward of a quest", "Quests"),
-        new("upgrade", "Upgrade", "Made by upgrading another item", "upgrade"),
-        new("none", "No source", "Nothing in the game's data gives this item", "question"),
+        new("combat", UiText.Get("Enemy drop"), UiText.Get("Dropped by an enemy, or the reward of a dungeon"), "Combat"),
+        new("skill", UiText.Get("Skill"), UiText.Get("Made, gathered, grown or caught with a skill"), "SkillIcon"),
+        new("shop", UiText.Get("Shop"), UiText.Get("Bought in the shop"), "Shop"),
+        new("chest", UiText.Get("Chest"), UiText.Get("Found by opening another item"), "OpenChest256"),
+        new("thieving", UiText.Get("Thieving"), UiText.Get("Stolen with Thieving"), "Thieving"),
+        new("quest", UiText.Get("Quest"), UiText.Get("The reward of a quest"), "Quests"),
+        new("upgrade", UiText.Get("Upgrade"), UiText.Get("Made by upgrading another item"), "upgrade"),
+        new("none", UiText.Get("No source"), UiText.Get("Nothing in the game's data gives this item"), "question"),
     };
 
     /// <summary>
@@ -107,8 +107,8 @@ sealed class ItemLines(Game game)
     };
 
     public static string Percent(double chance) =>
-        chance >= 0.9995 ? "always" : chance >= 0.1 ? chance.ToString("0.#%") : chance >= 0.001 ? chance.ToString("0.##%")
-        : chance > 0 ? $"1 in {1 / chance:N0}" : "-";
+        chance >= 0.9995 ? UiText.Get("always") : chance >= 0.1 ? chance.ToString(UiText.Get("0.#%"), UiText.Culture) : chance >= 0.001 ? chance.ToString(UiText.Get("0.##%"), UiText.Culture)
+        : chance > 0 ? UiText.Format($"1 in {1 / chance:N0}") : "-";
 
     // A guaranteed drop takes one try. Zero means no count fits: the target is unreachable or too large.
     public static int Tries(double chance, double share)
@@ -130,9 +130,9 @@ sealed class ItemLines(Game game)
 
     public static string? Luck(ItemLine line) => line.Ref.Owner switch
     {
-        Enemy => Luck(line.Chance, "kill", "kills"),
-        Dungeon => Luck(line.Chance, "run", "runs"),
-        _ => Luck(line.Chance, "try", "tries"),
+        Enemy => Luck(line.Chance, UiText.Get("kill"), UiText.Get("kills")),
+        Dungeon => Luck(line.Chance, UiText.Get("run"), UiText.Get("runs")),
+        _ => Luck(line.Chance, UiText.Get("try"), UiText.Get("tries")),
     };
 
     /// <summary>
@@ -146,8 +146,8 @@ sealed class ItemLines(Game game)
         if (half == 0 || nineInTen == 0) return null;
         string Count(int n) => n == 1 ? $"1 {one}" : $"{n:N0} {many}";
         // A coin toss or better: "half the time within 1 try" would say less than the chance itself.
-        return half == 1 ? $"9 times in 10 within {Count(nineInTen)}."
-            : $"Half the time within {Count(half)}. 9 times in 10 within {nineInTen:N0}.";
+        return half == 1 ? UiText.Format($"9 times in 10 within {Count(nineInTen)}.")
+            : UiText.Format($"Half the time within {Count(half)}. 9 times in 10 within {nineInTen:N0}.");
     }
 
     public static string NameOf(object owner)

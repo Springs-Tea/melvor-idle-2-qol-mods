@@ -31,8 +31,8 @@ public partial class CombatSimMod
     Worn? _lastWorn;
     const int WaitMilliseconds = 5000;
     (string Loadout, SimTarget Target, ulong Until)? _fightSwap;
-    const string WaitingForLoadout = "The game is still changing loadouts. Wait for the new setup.";
-    const string LoadoutTimedOut = "\"Wear this setup first\" timed out waiting for the loadout change. Check your equipment.";
+    static readonly string WaitingForLoadout = UiText.Get("The game is still changing loadouts. Wait for the new setup.");
+    static readonly string LoadoutTimedOut = UiText.Get("\"Wear this setup first\" timed out waiting for the loadout change. Check your equipment.");
     // Until the player answers, reapply the original picks to each new worn setup.
     (SimSetup Left, SimSetup Other, string WornLoadout)? _pendingEquipment;
     bool _chooseGear => _pendingEquipment.HasValue;
@@ -63,7 +63,7 @@ public partial class CombatSimMod
     string DescribeWorn()
     {
         var loadout = _combat!.Loadouts.CurrentLoadout;
-        string name = string.IsNullOrWhiteSpace(loadout?.Name) ? loadout?.Data.DisplayName.Text ?? "Current equipment" : loadout.Name;
+        string name = string.IsNullOrWhiteSpace(loadout?.Name) ? loadout?.Data.DisplayName.Text ?? UiText.Get("Current equipment") : loadout.Name;
         var weapon = _combat.Equipment.CurrentWeapon ?? _combat.Equipment.DefaultWeapon;
         return string.Join(", ", new[] { name, weapon?.Item?.DisplayName.GetPluralText(1),
             weapon?.Weapon?.Type is { } type ? SelectedStance(_combat, type)?.DisplayName.Text : null }
@@ -140,7 +140,7 @@ public partial class CombatSimMod
         if (_chooseGear && _state.Compare)
         {
             string a = _state.ShowingB ? theirs : mine, b = _state.ShowingB ? mine : theirs;
-            _keepDescription = $"A: {(a == "" ? "worn setup" : a)}\nB: {(b == "" ? "worn setup" : b)}";
+            _keepDescription = $"A: {(a == "" ? UiText.Get("worn setup") : a)}\nB: {(b == "" ? UiText.Get("worn setup") : b)}";
         }
         else _keepDescription = mine;
         if ((_run != null || _state.Results.Count != 0 || _state.Upgrades != null) &&
@@ -162,16 +162,16 @@ public partial class CombatSimMod
         if (side.LoadoutId != now.Loadout)
             words.Add(_state.Loadouts.FirstOrDefault(l => l.Id == side.LoadoutId).Name ?? side.LoadoutId);
         var items = _game!.Data.GetDataRegistryOutput<Item>();
-        string NameOf(string? id) => id == null ? "empty"
+        string NameOf(string? id) => id == null ? UiText.Get("empty")
             : items.TryGetObjectById(id, out Item? item) ? item.DisplayName.GetPluralText(1) : id;
         foreach (var slot in _gearSlots)
         {
             string? before = worn.GetValueOrDefault(slot.Id);
             string? after = side.Shown?.GetValueOrDefault(slot.Id);
-            if (before != after) words.Add($"{slot.DisplayName.Text}: {NameOf(before)} to {NameOf(after)}");
+            if (before != after) words.Add(UiText.Format($"{slot.DisplayName.Text}: {NameOf(before)} to {NameOf(after)}"));
         }
         if (side.StanceId != "" && side.StanceId != now.Stance)
-            words.Add(side.Stances.First(s => s.Id == side.StanceId).Name + " stance");
+            words.Add(side.Stances.First(s => s.Id == side.StanceId).Name + UiText.Get(" stance"));
         if (side.SpellId != "" && side.SpellId != now.Spell)
             words.Add(_combat!.MagicSpells.ActiveSpells.Keys.FirstOrDefault(s => s.Id == side.SpellId)?.DisplayName.Text ?? side.SpellId);
         return string.Join("\n", words);
@@ -203,8 +203,8 @@ public partial class CombatSimMod
     }
 
     string EquipmentNotice(bool showedUpgrades) => showedUpgrades && !_state.ShowingUpgrades
-        ? "The upgrade search used the previous setup."
-        : "Setup changed. Earlier scans are in History.";
+        ? UiText.Get("The upgrade search used the previous setup.")
+        : UiText.Get("Setup changed. Earlier scans are in History.");
 
     void RebuildVisible()
     {
@@ -227,7 +227,7 @@ public partial class CombatSimMod
             return false;
         }
         if (changed && action != null)
-            _state.Message = $"Setup was refreshed. Check the equipment before you press {action} again.";
+            _state.Message = UiText.Format($"Setup was refreshed. Check the equipment before you press {action} again.");
         if (changed) RebuildVisible();
         return !_chooseGear && !(action != null && changed);
     }
@@ -391,7 +391,7 @@ public partial class CombatSimMod
         static Color? FromScene(out string scene)
         {
             scene = CombatActiveView.ScenePath;
-            SceneData.Spot grid = SceneData.Follow(SceneData.Root(scene), "Equipment");
+            SceneData.Spot grid = SceneData.Follow(SceneData.Root(scene), UiText.Get("Equipment"));
             SceneData.Spot view = SceneData.Scene(grid, "EquipmentSlotViewScene");
             return SceneData.TryProperty(view, "OccupiedColor", out Variant value) && value.VariantType == Variant.Type.Color ? value.AsColor() : null;
         }

@@ -33,7 +33,7 @@ sealed partial class SimView
     // it comes from.
     const string Gain = "@up", FromKey = "from";
     /// <summary>What an item goes on in place of when its slot is empty (UpgradeTry.InPlaceOf).</summary>
-    internal const string EmptySlot = "in an empty slot";
+    internal static readonly string EmptySlot = UiText.Get("in an empty slot");
 
     // What the item does to a column's number: its words and colour, the verdict, and where it goes in the list's order.
     // Where the same dice decided the verdict (issue #63): the change as Details writes it beside its ± (Change, in percent
@@ -72,7 +72,7 @@ sealed partial class SimView
 
     Control BuildUpgradeButton()
     {
-        _upgradeButton = _s.GameButton("Find upgrades", "TexturedButton4x", 13);
+        _upgradeButton = _s.GameButton(UiText.Get("Find upgrades"), "TexturedButton4x", 13);
         _upgradeButton.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _upgradeButton.FocusMode = Control.FocusModeEnum.None;
         _upgradeButton.Visible = false;
@@ -91,14 +91,14 @@ sealed partial class SimView
             _upgradeButton.Disabled = false;
             if (_state.ShowingUpgrades)
             {
-                _upgradeButton.Text = "Stop";
-                _upgradeButton.TooltipText = "Stop trying items: the ones tried so far stay in the list. Cancel on the left stops it too.";
+                _upgradeButton.Text = UiText.Get("Stop");
+                _upgradeButton.TooltipText = UiText.Get("Stop trying items: the ones tried so far stay in the list. Cancel on the left stops it too.");
                 _upgradeAction = finder.StopUpgrades;
             }
             else
             {
-                _upgradeButton.Text = "Show upgrades";
-                _upgradeButton.TooltipText = $"Back to the items being tried for {search.Target.Name}";
+                _upgradeButton.Text = UiText.Get("Show upgrades");
+                _upgradeButton.TooltipText = UiText.Format($"Back to the items being tried for {search.Target.Name}");
                 _upgradeAction = ShowUpgrades;
             }
             return;
@@ -115,22 +115,22 @@ sealed partial class SimView
         if (search != null && !_state.ShowingUpgrades && _state.Viewing == null && search.Target.Key == target.Key
             && search.BestMode == _state.BestMode && search.Matches(_state))
         {
-            _upgradeButton.Text = "Show upgrades";
+            _upgradeButton.Text = UiText.Get("Show upgrades");
             _upgradeButton.Disabled = false;
-            _upgradeButton.TooltipText = $"Back to the {search.Answered} items tried for {target.Name}, {Ago(search.At)}.\n" +
-                                         "Over them, Find upgrades chooses other items to try.";
+            _upgradeButton.TooltipText = UiText.Format($"Back to the {search.Answered} items tried for {target.Name}, {Ago(search.At)}.\n") +
+                                         UiText.Get("Over them, Find upgrades chooses other items to try.");
             _upgradeAction = ShowUpgrades;
             return;
         }
-        _upgradeButton.Text = "Find upgrades";
-        string off = _state.Viewing != null ? "An earlier scan is on show: the equipment on the left is not the one it was made with. Press Back to now first."
-            : _state.Running ? "A scan is running: Find upgrades waits until it has ended."
+        _upgradeButton.Text = UiText.Get("Find upgrades");
+        string off = _state.Viewing != null ? UiText.Get("An earlier scan is on show: the equipment on the left is not the one it was made with. Press Back to now first.")
+            : _state.Running ? UiText.Get("A scan is running: Find upgrades waits until it has ended.")
             : "";
         _upgradeButton.Disabled = off != "";
-        string stance = target.StanceName != "" ? $" in the {target.StanceName} stance" : "";
-        string what = $"Choose items to try against {target.Name}{stance}, on top of {_state.SetupName}:\n" +
-                      "by slot, by where they come from, or by name. Each is one fight; the panel says how many\n" +
-                      $"and about how long before anything runs. At most {UpgradeSearch.MaxItems} a search. Nothing is put on.";
+        string stance = target.StanceName != "" ? UiText.Format($" in the {target.StanceName} stance") : "";
+        string what = UiText.Format($"Choose items to try against {target.Name}{stance}, on top of {_state.SetupName}:\n") +
+                      UiText.Get("by slot, by where they come from, or by name. Each is one fight; the panel says how many\n") +
+                      UiText.Format($"and about how long before anything runs. At most {UpgradeSearch.MaxItems} a search. Nothing is put on.");
         _upgradeButton.TooltipText = off != "" ? TipLines(off) + "\n\n" + what : what;
         _upgradeAction = () => OpenUpgradeChoice(target);
         SyncUpgradeChoice();   // a scan that started or ended meanwhile, when the panel is open
@@ -171,33 +171,33 @@ sealed partial class SimView
         shown.Select(c => ColumnOf(c.Key + Gain)).OfType<SimColumn>().Append(ColumnOf(FromKey + Gain)!).ToList();
 
     // Every word a cell can show at its widest, measured as Compare measures its first cells (BetterWidth).
-    static readonly string[] GainWords = { "no better", "the same", "+100%", "-100%", "+9.9%", "×999+", "×9.9", "+99.99M", "+999.9K" };
+    static readonly string[] GainWords = { UiText.Get("no better"), UiText.Get("the same"), UiText.Get("+100%"), UiText.Get("-100%"), UiText.Get("+9.9%"), "×999+", "×9.9", UiText.Get("+99.99M"), UiText.Get("+999.9K") };
     float? _gainWidth;
     float GainWidth => _gainWidth ??= (MathF.Ceiling(Widest(GameStyle.SemiBold, _s.Px(14), GainWords)) + 1) / _s.Scale;
 
-    const string ChangeWords = "\"+14%\": 14% more with it; \"-23%\": 23% less; \"×2.5\": two and a half times as much; \"+7,300\": that much where there was none";
+    static readonly string ChangeWords = UiText.Get("\"+14%\": 14% more with it; \"-23%\": 23% less; \"×2.5\": two and a half times as much; \"+7,300\": that much where there was none");
 
     // What the header of an item's cell says it is: a change for every number, the item's own words where the column has
     // words (Safe, a drop's name, a first death against none). How a number without a range is coloured follows in the
     // cell's tooltip from its column (SimColumn.NoRangeTip, issue #67).
     static string GainTip(SimColumn c) => c.Key switch
     {
-        "safe" => "Safe or risky with the item: its own words, not a change",
-        "bestDrop" => "The most valuable drop with the item: its name, not a change",
-        "firstDeath" => "First death: what the item changes. \"+20%\": a first death 20% later with it. \"none\": with it you never die; " +
-                        "a time: you die then with it, and never did without",
-        "lowHp" => $"Lowest hitpoints: what the item changes, against the setup as it is. {ChangeWords}. " +
-                   "Where you fell to 0 without it, the lowest share with it, as a number of its own",
-        "netGold" => "Gold after supplies: how much more or less with the item, per hour. \"+1,200\": that much more; \"-300\": that much less",
-        _ => $"{c.Name}: what the item changes, against the setup as it is. {ChangeWords}",
+        "safe" => UiText.Get("Safe or risky with the item: its own words, not a change"),
+        "bestDrop" => UiText.Get("The most valuable drop with the item: its name, not a change"),
+        "firstDeath" => UiText.Get("First death: what the item changes. \"+20%\": a first death 20% later with it. \"none\": with it you never die; ") +
+                        UiText.Get("a time: you die then with it, and never did without"),
+        "lowHp" => UiText.Format($"Lowest hitpoints: what the item changes, against the setup as it is. {ChangeWords}. ") +
+                   UiText.Get("Where you fell to 0 without it, the lowest share with it, as a number of its own"),
+        "netGold" => UiText.Get("Gold after supplies: how much more or less with the item, per hour. \"+1,200\": that much more; \"-300\": that much less"),
+        _ => UiText.Format($"{c.Name}: what the item changes, against the setup as it is. {ChangeWords}"),
     };
 
     // What the item changes in a column, under the column's own name; the list sorts by it with what adds most on top.
     SimColumn GainCell(SimColumn c) => c with
     {
         Key = c.Key + Gain,
-        Tip = GainTip(c) + (c.Better == Better.Neither ? "\nNo colour: neither more nor less is better"
-            : "\nGreen where it is better, red where it is worse, grey where that could be luck; \"no better\" where it is the same"),
+        Tip = GainTip(c) + (c.Better == Better.Neither ? UiText.Get("\nNo colour: neither more nor less is better")
+            : UiText.Get("\nGreen where it is better, red where it is worse, grey where that could be luck; \"no better\" where it is the same")),
         Width = Math.Max(c.Width, GainWidth),
         Value = line => GainOf(c, line)?.Sort,
         // A line without numbers says why beside the item's name (BuildUpgradeRow), its cells stay empty.
@@ -206,16 +206,16 @@ sealed partial class SimView
         Better = Better.More,
         Percent = false,
         Trim = true,
-        Dash = "when the item or the setup as it is has no number for the fight",
-        Way = "The first click puts what adds most on top: clear gains by how much, then gains that could be luck, then no better, " +
-              "then losses that could be luck, then what makes it worse",
+        Dash = UiText.Get("when the item or the setup as it is has no number for the fight"),
+        Way = UiText.Get("The first click puts what adds most on top: clear gains by how much, then gains that could be luck, then no better, ") +
+              UiText.Get("then losses that could be luck, then what makes it worse"),
     };
 
-    SimColumn FromCell() => new(FromKey + Gain, "", "Comes from", "Where it comes from",
-        "Where it comes from, as Item Sources says it: put the pointer on it for its headings, click the line for every place. " +
-        "In your bank, or Worn now, when you have one", 110,
+    SimColumn FromCell() => new(FromKey + Gain, "", UiText.Get("Comes from"), UiText.Get("Where it comes from"),
+        UiText.Get("Where it comes from, as Item Sources says it: put the pointer on it for its headings, click the line for every place. ") +
+        UiText.Get("In your bank, or Worn now, when you have one"), 110,
         FromRank, line => FromOf(line).Text, line => FromOf(line).Tint, Better.More, Percent: false, Trim: true,
-        Way: "The first click puts what you have on top");
+        Way: UiText.Get("The first click puts what you have on top"));
 
     Gained? GainOf(SimColumn c, SimResult line)
     {
@@ -251,7 +251,7 @@ sealed partial class SimView
     {
         if (c.Value(trial) is not { } t || c.Value(now) is not { } n) return new Gained("-", GameStyle.TextDim, null, null);
         var (verdict, by) = PairJudged(c, trial, now, t, n);
-        if (verdict == Verdict.Same) return new Gained(c.Better == Better.Neither ? "the same" : "no better", GameStyle.TextDim, verdict, 0);
+        if (verdict == Verdict.Same) return new Gained(c.Better == Better.Neither ? UiText.Get("the same") : UiText.Get("no better"), GameStyle.TextDim, verdict, 0);
         Color tint = verdict switch
         {
             Verdict.Better => Good,
@@ -325,15 +325,15 @@ sealed partial class SimView
     string LineName(SimResult line) => _state.ShowingUpgrades && _state.TryOf(line) is { } t ? t.ItemName : line.Target.Name;
 
     UpgradeSource Source(string itemId) =>
-        Finder?.SourceOf(itemId) ?? new UpgradeSource("-", "", Array.Empty<ItemLine>(), "Where it comes from could not be read.");
+        Finder?.SourceOf(itemId) ?? new UpgradeSource("-", "", Array.Empty<ItemLine>(), UiText.Get("Where it comes from could not be read."));
 
     // "In your bank" for what you have, as the issue says it, in the warm colour of "x3" beside the name: a fact, not a
     // verdict. Else the headings of Item Sources' list ("Combat, Smithing").
     (string Text, Color Tint) FromOf(SimResult line)
     {
         if (_state.TryOf(line) is not { } t) return ("-", GameStyle.TextDim);
-        if (t.InBank > 0) return ("In your bank", GameStyle.TextPaper);
-        if (t.Worn > 0) return ("Worn now", GameStyle.TextPaper);
+        if (t.InBank > 0) return (UiText.Get("In your bank"), GameStyle.TextPaper);
+        if (t.Worn > 0) return (UiText.Get("Worn now"), GameStyle.TextPaper);
         UpgradeSource from = Source(t.ItemId);
         return (from.Short, from.Lines.Count > 0 ? GameStyle.TextGrey : GameStyle.TextDim);
     }
@@ -347,8 +347,8 @@ sealed partial class SimView
     {
         UpgradeSource from = Source(t.ItemId);
         var said = new List<string>();
-        if (t.InBank > 0) said.Add($"{Fmt(t.InBank)} in your bank");
-        else if (t.Worn > 0) said.Add("You wear it now");
+        if (t.InBank > 0) said.Add(UiText.Format($"{Fmt(t.InBank)} in your bank"));
+        else if (t.Worn > 0) said.Add(UiText.Get("You wear it now"));
         said.Add(from.Tip != "" ? from.Tip : from.Say);
         return string.Join("\n\n", said.Where(s => s != ""));
     }
@@ -369,10 +369,10 @@ sealed partial class SimView
             _tableSignature = "";
         }
         if (_headers.FirstOrDefault(h => GodotObject.IsInstanceValid(h) && h.GetMeta("column").AsString() == NameKey) is { } name)
-            name.Text = on ? "Item" : "Enemy";
-        _back.Text = on ? "Back to the fights" : "Back to now";
-        _back.TooltipText = on ? "Leave the items tried and show the fights again. Show upgrades, under Details, brings them back."
-            : "Leave this earlier scan and show the current results";
+            name.Text = on ? UiText.Get("Item") : UiText.Get("Enemy");
+        _back.Text = on ? UiText.Get("Back to the fights") : UiText.Get("Back to now");
+        _back.TooltipText = on ? UiText.Get("Leave the items tried and show the fights again. Show upgrades, under Details, brings them back.")
+            : UiText.Get("Leave this earlier scan and show the current results");
         _upgradeOrdered = on ? lines : new List<SimResult>();
         if (!on) return;
         // Details follows the top line until a line is clicked, as with the fights (SimState.Pinned).
@@ -396,28 +396,28 @@ sealed partial class SimView
     {
         UpgradeSearch u = _state.Upgrades!;
         string stance = u.Target.StanceName != "" ? $" ({u.Target.StanceName})" : "";
-        static string Trying(string answered, string asked) => $"{answered} of {asked} items tried";
-        static string Stopped(string answered, string asked) => "Stopped: " + Trying(answered, asked);
-        static string Tried(string asked, string ago) => $"{asked} items tried, {ago}";
+        static string Trying(string answered, string asked) => UiText.Format($"{answered} of {asked} items tried");
+        static string Stopped(string answered, string asked) => UiText.Get("Stopped: ") + Trying(answered, asked);
+        static string Tried(string asked, string ago) => UiText.Format($"{asked} items tried, {ago}");
         string how = u.Running ? Trying($"{u.Answered}", $"{u.Asked}") : u.Stopped ? Stopped($"{u.Answered}", $"{u.Asked}") : Tried($"{u.Asked}", Ago(u.At));
-        string what = $"Upgrades for {u.Target.Name}{stance}, with: {u.SetupLabel}", most = WidestCount(u.Asked);
+        string what = UiText.Format($"Upgrades for {u.Target.Name}{stance}, with: {u.SetupLabel}"), most = WidestCount(u.Asked);
         var widest = new[] { Trying(most, most), Stopped(most, most) }
             .Concat(AgoWords(u.Running ? DateTime.UtcNow : u.At).Select(ago => Tried(most, ago)));
         ShowWords(new ShownPart(what + Dot + how, what + "\n" + how, widest.Select(words => (what + Dot + words, what + "\n" + words)).ToArray()));
         // What is left, by the estimate the panel gave: "About 1 min left."
-        string left = u.Running ? $"\n{Capital(SearchEstimate(Math.Max(1, u.Asked - u.Answered + (u.Baseline == null ? 1 : 0)), u.Options.Hours))} left." : "";
-        string now = u.Baseline is not { } b ? "The setup as it is: not simulated yet."
-            : b.Failed || b.WearNote != "" ? "The setup as it is could not be simulated here: " + b.Note
-            : $"The setup as it is, per hour: {Fmt(b.KillsPerHour)} kills, {Fmt(_state.Xp(b))} {(_state.ShownBest && _state.ShownSkillName != "" ? _state.ShownSkillName + " XP" : "XP")}, " +
-              $"{Fmt(b.GoldPerHour)} gold, {(b.Deaths == 0 ? "no deaths" : Fmt(b.DeathsPerHour) + " deaths")}.";
+        string left = u.Running ? UiText.Format($"\n{Capital(SearchEstimate(Math.Max(1, u.Asked - u.Answered + (u.Baseline == null ? 1 : 0)), u.Options.Hours))} left.") : "";
+        string now = u.Baseline is not { } b ? UiText.Get("The setup as it is: not simulated yet.")
+            : b.Failed || b.WearNote != "" ? UiText.Get("The setup as it is could not be simulated here: ") + b.Note
+            : UiText.Format($"The setup as it is, per hour: {Fmt(b.KillsPerHour)} kills, {Fmt(_state.Xp(b))} {(_state.ShownBest && _state.ShownSkillName != "" ? _state.ShownSkillName + " XP" : "XP")}, ") +
+              UiText.Format($"{Fmt(b.GoldPerHour)} gold, {(b.Deaths == 0 ? UiText.Get("no deaths") : Fmt(b.DeathsPerHour) + UiText.Get(" deaths"))}.");
         int cannot = u.Tries.Count(t => !t.Tried);
-        _showing.TooltipText = $"Tried: {u.Chosen}, one item at a time on top of {u.SetupLabel}, against {u.Target.Name}{stance},\n" +
-                               $"each from the same moment of your character and with the same luck as the setup as it is.\n" +
-                               (cannot > 0 ? $"Also listed: {cannot} you cannot wear yet, which are not tried.\n" : "") + now + left;
+        _showing.TooltipText = UiText.Format($"Tried: {u.Chosen}, one item at a time on top of {u.SetupLabel}, against {u.Target.Name}{stance},\n") +
+                               UiText.Format($"each from the same moment of your character and with the same luck as the setup as it is.\n") +
+                               (cannot > 0 ? UiText.Format($"Also listed: {cannot} you cannot wear yet, which are not tried.\n") : "") + now + left;
         if (lines.Count > 0) return;
-        _empty.Text = u.Running ? "Trying the setup as it is, then each item you chose, one at a time..."
-            : u.Stopped && u.Answered == 0 ? "Stopped before the first item was tried: nothing to list.\n\nFind upgrades, under Details, starts again."
-            : "Nothing to list.";
+        _empty.Text = u.Running ? UiText.Get("Trying the setup as it is, then each item you chose, one at a time...")
+            : u.Stopped && u.Answered == 0 ? UiText.Get("Stopped before the first item was tried: nothing to list.\n\nFind upgrades, under Details, starts again.")
+            : UiText.Get("Nothing to list.");
     }
 
     // A line of the items, as BuildRow makes a fight's: its picture and name, how many you have ("x3", as the item picker
@@ -485,7 +485,7 @@ sealed partial class SimView
 
     // Why a line has no numbers, and its colour; null when it has them.
     (string Words, Color Tint)? WhyNoNumbers(UpgradeTry? t, SimResult line) => t == null ? null
-        : !t.Tried ? (t.Needs != "" ? Capital(t.Needs) : "Requirements not met", GameStyle.TextDim)
+        : !t.Tried ? (t.Needs != "" ? Capital(t.Needs) : UiText.Get("Requirements not met"), GameStyle.TextDim)
         : line.Failed ? (line.Note, Bad)
         : line.WearNote != "" ? (line.WearNote, GameStyle.TextGold)
         : null;
@@ -533,7 +533,7 @@ sealed partial class SimView
 
     // "You do not meet its requirements: Level 40 Attack." with the game's words, the sentence alone without them.
     static string NotMet(UpgradeTry t, string its) =>
-        t.Needs != "" ? $"You do not meet {its} requirements: {t.Needs}." : $"You do not meet {its} requirements.";
+        t.Needs != "" ? UiText.Format($"You do not meet {its} requirements: {t.Needs}.") : UiText.Format($"You do not meet {its} requirements.");
 
     // The tooltip of a line: the item, its slot and what it goes on in place of, what you have of it, the stance it fought
     // in when that is not the one of the setup as it is, then why it has no numbers or the note of its fight, the 95%
@@ -545,22 +545,22 @@ sealed partial class SimView
     {
         var said = new List<string>
         {
-            !t.Tried ? $"{t.ItemName}, for the {t.SlotName} slot"
-            : t.InPlaceOf == EmptySlot ? $"{t.ItemName} in the empty {t.SlotName} slot" : $"{t.ItemName} in the {t.SlotName} slot, {t.InPlaceOf}",
+            !t.Tried ? UiText.Format($"{t.ItemName}, for the {t.SlotName} slot")
+            : t.InPlaceOf == EmptySlot ? UiText.Format($"{t.ItemName} in the empty {t.SlotName} slot") : UiText.Format($"{t.ItemName} in the {t.SlotName} slot, {t.InPlaceOf}"),
         };
-        if (t.InBank > 0) said.Add($"{Fmt(t.InBank)} in your bank");
-        else if (t.Worn > 0) said.Add("You wear it now");
-        if (!t.Tried) said.Add(TipLines(NotMet(t, "its") + " The game does not let the copy wear it, so it is not tried."));
+        if (t.InBank > 0) said.Add(UiText.Format($"{Fmt(t.InBank)} in your bank"));
+        else if (t.Worn > 0) said.Add(UiText.Get("You wear it now"));
+        if (!t.Tried) said.Add(TipLines(NotMet(t, UiText.Get("its")) + UiText.Get(" The game does not let the copy wear it, so it is not tried.")));
         else
         {
             if (OtherStance(line, _state.Upgrades?.Baseline) is { } stance) said.Add(stance);
             if (line.Note != "") said.Add(TipLines(line.Note));
-            if (UsableTry(line) is { } r) said.AddRange(RangeLines(r, "95% ranges with it"));
+            if (UsableTry(line) is { } r) said.AddRange(RangeLines(r, UiText.Get("95% ranges with it")));
             var changes = BaseShown().Select(c => GainOf(c, line) is { Plus: { } plus } g ? $"{TitleOf(c)} {(g.Change != null ? g.Change + " " : "")}{plus}" : null)
                 .OfType<string>().ToList();
             if (changes.Count > 0)
             {
-                said.Add("The change ± luck, with the same dice");
+                said.Add(UiText.Get("The change ± luck, with the same dice"));
                 said.AddRange(changes.Chunk(3).Select(three => string.Join("  ·  ", three)));
             }
         }
@@ -572,7 +572,7 @@ sealed partial class SimView
     // result does not know its stance.
     static string? OtherStance(SimResult line, SimResult? now) =>
         now == null || line.StanceShown == "" || SameStance(line, now) ? null
-        : StanceTipLine(line) + (now.StanceShown != "" ? $"\nThe setup as it is: {StanceWords(now)}" : "");
+        : StanceTipLine(line) + (now.StanceShown != "" ? UiText.Format($"\nThe setup as it is: {StanceWords(now)}") : "");
 
     // ---- right: the line clicked ----------------------------------------------------------------------------
 
@@ -607,7 +607,7 @@ sealed partial class SimView
                      (u.Target.Name, stance + u.SetupLabel, GameStyle.TextDim),
                  })
         {
-            string words = then == "" ? $"{first} slot" : $"{first}  ·  {then}";
+            string words = then == "" ? UiText.Format($"{first} slot") : $"{first}  ·  {then}";
             Label small = then == "" ? Whole(_s.Text(words, tint, 12)) : OneOrTwo(_s.Text("", tint, 12), words, $"{first}\n{then}");
             small.TooltipText = words;
             small.MouseFilter = Control.MouseFilterEnum.Pass;
@@ -622,9 +622,9 @@ sealed partial class SimView
         SimResult? trial = UsableTry(line), now = u.Baseline is { Failed: false, WearNote: "" } b ? b : null;
         // Why it has no numbers, or the note of its fight: as a fight's note under its name; what it needs in grey, as in
         // the list.
-        if (!t.Tried) _details.AddChild(Wrapped(NotMet(t, "this item's") + " The game does not let the copy wear it, so it is not tried.", 250, GameStyle.TextGrey, 12));
+        if (!t.Tried) _details.AddChild(Wrapped(NotMet(t, UiText.Get("this item's")) + UiText.Get(" The game does not let the copy wear it, so it is not tried."), 250, GameStyle.TextGrey, 12));
         else if (line.Note != "") _details.AddChild(Wrapped(line.Note, 250, line.Failed ? Bad : GameStyle.TextGold, 12));
-        if (t.Tried && now == null && u.Baseline != null) _details.AddChild(Wrapped("The setup as it is could not be simulated here: " + u.Baseline.Note, 250, Bad, 12));
+        if (t.Tried && now == null && u.Baseline != null) _details.AddChild(Wrapped(UiText.Get("The setup as it is could not be simulated here: ") + u.Baseline.Note, 250, Bad, 12));
 
         // Column by column, as the line says it, with the two numbers under it.
 #if DEVTOOLS
@@ -632,12 +632,12 @@ sealed partial class SimView
 #endif
         if (trial != null && now != null)
         {
-            _details.AddChild(_s.Section("Compared with"));
+            _details.AddChild(_s.Section(UiText.Get("Compared with")));
             // Its name, with its stance, under the words when the two do not fit on one line (OneOrTwo).
-            Label versus = OneOrTwo(_s.Text("", GameStyle.TextGrey, 12), $"The setup as it is: {u.SetupLabel}", $"The setup as it is:\n{u.SetupLabel}");
+            Label versus = OneOrTwo(_s.Text("", GameStyle.TextGrey, 12), UiText.Format($"The setup as it is: {u.SetupLabel}"), UiText.Format($"The setup as it is:\n{u.SetupLabel}"));
             // Its numbers here are the search's own fight of it, not its line in the list of fights.
-            versus.TooltipText = versus.Text + "\nFought again for this search, with the same luck as every item: its numbers can differ\n" +
-                                 "a little from its line in the list of fights, which had dice of its own.";
+            versus.TooltipText = versus.Text + UiText.Get("\nFought again for this search, with the same luck as every item: its numbers can differ\n") +
+                                 UiText.Get("a little from its line in the list of fights, which had dice of its own.");
             versus.MouseFilter = Control.MouseFilterEnum.Pass;
             _details.AddChild(versus);
             // Its stance under its name, as the item's is under the item's, when the two fought in different ones.
@@ -652,7 +652,7 @@ sealed partial class SimView
                 // line does not fit, the two numbers over what decided (SmallLine parts it at its dot).
                 string? said = g.Verdict is { } v ? Decided(v, g.By) : null;
                 string? judged = g.Plus is { } plus ? (said != null ? $"{said}, {plus}" : plus) : said;
-                string note = $"{c.Text(trial)} with it, {c.Text(now)} now" + (judged != null ? Dot + judged : "");
+                string note = UiText.Format($"{c.Text(trial)} with it, {c.Text(now)} now") + (judged != null ? Dot + judged : "");
                 _details.AddChild(Stat(NameOf(c), g.Change ?? g.Text, g.Tint, note));
 #if DEVTOOLS
                 _devRowNotes[NameOf(c)] = note;
@@ -661,9 +661,9 @@ sealed partial class SimView
         }
 
         // "Found in", as the Item Encyclopedia's Details and Item Sources' tooltip call it.
-        _details.AddChild(_s.Section("Found in"));
-        if (t.InBank > 0) _details.AddChild(Stat("In your bank", "x" + Fmt(t.InBank), GameStyle.TextPaper));
-        else if (t.Worn > 0) _details.AddChild(Stat("You wear it now", "x" + Fmt(t.Worn), GameStyle.TextPaper));
+        _details.AddChild(_s.Section(UiText.Get("Found in")));
+        if (t.InBank > 0) _details.AddChild(Stat(UiText.Get("In your bank"), "x" + Fmt(t.InBank), GameStyle.TextPaper));
+        else if (t.Worn > 0) _details.AddChild(Stat(UiText.Get("You wear it now"), "x" + Fmt(t.Worn), GameStyle.TextPaper));
         if (from.Lines.Count == 0)
         {
             Label say = Wrapped(from.Say, 250, GameStyle.TextGrey, 13);
@@ -682,9 +682,9 @@ sealed partial class SimView
             // where they have no range.
             bool lineSays = BaseShown().Any(c => GainOf(c, line) is { Verdict: Verdict.Better or Verdict.Worse } g && Reason(g.By) != null);
             string rule = now is { Spread: not null } && trial.Spread != null
-                ? " " + ColourFoot("Green and red", "the change", SimRanges.SameDice(trial, now), lineSays)
+                ? " " + ColourFoot(UiText.Get("Green and red"), UiText.Get("the change"), SimRanges.SameDice(trial, now), lineSays)
                 : "";
-            Label foot = Wrapped($"{Clock(trial.Hours * 3600)} of fighting simulated with it, from the same moment and with the same luck as the setup as it is, put on as a pick in the {t.SlotName} slot puts it on.{rule}",
+            Label foot = Wrapped(UiText.Format($"{Clock(trial.Hours * 3600)} of fighting simulated with it, from the same moment and with the same luck as the setup as it is, put on as a pick in the {t.SlotName} slot puts it on.{rule}"),
                 250, GameStyle.TextDim, 11);
             foot.HorizontalAlignment = HorizontalAlignment.Center;
             _details.AddChild(new Control { CustomMinimumSize = new Vector2(0, _s.Px(4)), MouseFilter = Control.MouseFilterEnum.Ignore });
@@ -713,7 +713,7 @@ sealed partial class SimView
             Texture2D? icon = GameStyle.Icon(plain) ?? (GroupIcons.TryGetValue(plain, out string? borrowed) ? GameStyle.Icon(borrowed) : null);
             var heading = _s.Spaced(new HBoxContainer { CustomMinimumSize = new Vector2(0, _s.Px(24)) }, 6);
             if (icon != null) heading.AddChild(_s.Picture(icon, 16));
-            heading.AddChild(_s.Text(members.Count > 1 ? $"{group.Key}  ({members.Count})" : group.Key, GameStyle.TextDim, 14, GameStyle.Bold));
+            heading.AddChild(_s.Text(members.Count > 1 ? $"{UiText.Get(group.Key)}  ({members.Count})" : UiText.Get(group.Key), GameStyle.TextDim, 14, GameStyle.Bold));
             _details.AddChild(heading);
             var box = _s.Spaced(new VBoxContainer(), 2);
             _details.AddChild(box);
@@ -722,9 +722,9 @@ sealed partial class SimView
             var parted = new List<PartedRow>();
             foreach (ItemLine line in members.Take(shown)) box.AddChild(SourceRow(line, chances, icon, parted));
             written += shown;
-            if (members.Count > shown) box.AddChild(_s.Text($"and {members.Count - shown} more", GameStyle.TextDim, 12));
+            if (members.Count > shown) box.AddChild(_s.Text(UiText.Format($"and {members.Count - shown} more"), GameStyle.TextDim, 12));
         }
-        if (leftOut > 0) _details.AddChild(_s.Text($"and {leftOut} more elsewhere", GameStyle.TextDim, 12));
+        if (leftOut > 0) _details.AddChild(_s.Text(UiText.Format($"and {leftOut} more elsewhere"), GameStyle.TextDim, 12));
     }
 
     // The headings that are not skills borrow a fitting picture, as the Item Encyclopedia's do (EncyclopediaView.GroupIcons).

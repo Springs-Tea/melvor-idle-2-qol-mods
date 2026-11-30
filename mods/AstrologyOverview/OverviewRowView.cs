@@ -101,7 +101,7 @@ internal sealed class OverviewRowView
         MajorCost = Text(column, "", GameStyle.TextGrey, 12);
         // What every minor node gives, under the constellation screen's own heading for it.
         string bonus = ConstellationRow.Bonuses(c.PerMinorNodeBonuses, words);
-        _bonus = Text(column, bonus == "" ? "" : words.BonusHeading is { } heading ? GameWords.Lead(heading, bonus) : "Every minor node gives " + bonus,
+        _bonus = Text(column, bonus == "" ? "" : words.BonusHeading is { } heading ? GameWords.Lead(heading, bonus) : UiText.Get("Every minor node gives ") + bonus,
             GameStyle.TextGrey, 12);
         _note = Text(column, "", GameStyle.TextGrey, 12);
         _requirements = style.Spaced(new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }, 2);
@@ -123,7 +123,7 @@ internal sealed class OverviewRowView
         }
         Button.Disabled = !canOpen;
         Button.MouseDefaultCursorShape = canOpen ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
-        Button.TooltipText = canOpen ? "Open " + _displayName : "";
+        Button.TooltipText = canOpen ? UiText.Get("Open ") + _displayName : "";
 
         bool locked = row.Status == UnlockStatus.Locked, complete = row.Status == UnlockStatus.Complete;
         Color name = locked ? GameStyle.TextGrey : best ? GameStyle.Highlight : GameStyle.TextPaper;
@@ -136,10 +136,16 @@ internal sealed class OverviewRowView
         _timeBox.Visible = _time.Visible;
         Set(_ready, row.Ready(_words));
         Cost.Visible = row.KnowledgeGoal.HasValue && !locked && !complete;
-        if (row.KnowledgeGoal is int goal && Cost.Value != goal) Cost.Value = goal;
+        if (row.KnowledgeGoal is int goal && Cost.Value != goal)
+        {
+            Cost.Value = goal;
+            if (UiText.Turkish) Cost.Text = UiText.Format($"Knowledge needed for the next unlock: {goal:N0}");
+        }
         Set(MajorCost, row.MajorCost);
         _bonus.Visible = _bonus.Text.Length > 0 && !locked && !complete;
-        Set(_note, complete ? Native.AllUnlocked(null!).Text : locked ? lockWords ?? "" : "");
+        string completeText = complete ? (UiText.Turkish ? UiText.Get("All nodes unlocked") : Native.AllUnlocked(null!).Text) : "";
+        Set(_note, locked && !string.IsNullOrEmpty(lockWords)
+            ? (UiText.Turkish ? UiText.Get("Requirements") : lockWords) : completeText);
         if (locked || _missing.Length != 0) UpdateRequirements(row);
     }
 
