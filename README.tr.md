@@ -7,16 +7,16 @@ Bu on modda Türkçe menüler, açıklamalar ve ipuçları bulunur. Steam kütü
 
 ## Modunu seç
 
-- [Takımyıldızlar (Astrology Overview)](mods/AstrologyOverview/README.tr.md) (AstrologyOverview)
-- [Sen yokken (Away Summary)](mods/AwaySummary/README.tr.md) (AwaySummary)
-- [Savaş hedefleri (Combat Goals)](mods/CombatGoals/README.tr.md) (CombatGoals)
-- [Savaş simülatörü](mods/CombatSim/README.tr.md) (CombatSim)
-- [Zindan tamamlama sayacı (Dungeon Completions)](mods/DungeonCompletions/README.tr.md) (DungeonCompletions)
-- [Eşya ansiklopedisi](mods/ItemEncyclopedia/README.tr.md) (ItemEncyclopedia)
-- [Eşya kaynakları](mods/ItemSources/README.tr.md) (ItemSources)
-- [Öldürme sayacı (Kills in Combat)](mods/KillsInCombat/README.tr.md) (KillsInCombat)
-- [Saatlik üretim (Recipe Rates)](mods/RecipeRates/README.tr.md) (RecipeRates)
-- [Beceri bonusları (Skill Bonuses)](mods/SkillBonuses/README.tr.md) (SkillBonuses)
+- [Takımyıldızlar (Astrology Overview)](mods/AstrologyOverview/README.tr.md)
+- [Sen yokken (Away Summary)](mods/AwaySummary/README.tr.md)
+- [Savaş hedefleri (Combat Goals)](mods/CombatGoals/README.tr.md)
+- [Savaş simülatörü](mods/CombatSim/README.tr.md)
+- [Zindan tamamlama sayacı (Dungeon Completions)](mods/DungeonCompletions/README.tr.md)
+- [Eşya ansiklopedisi](mods/ItemEncyclopedia/README.tr.md)
+- [Eşya kaynakları](mods/ItemSources/README.tr.md)
+- [Öldürme sayacı (Kills in Combat)](mods/KillsInCombat/README.tr.md)
+- [Saatlik üretim (Recipe Rates)](mods/RecipeRates/README.tr.md)
+- [Beceri bonusları (Skill Bonuses)](mods/SkillBonuses/README.tr.md)
 
 Her kılavuzda kurulum ve kaldırma adımları da yer alır. Türkçe kılavuz modun ZIP dosyasına dahildir.
 Eşya, düşman ve beceri adları ile oyunun kendi pencereleri oyunda seçili dili kullanır.

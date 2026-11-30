@@ -1,6 +1,6 @@
 RECIPE RATES {version}
 for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
-Turkish player guide: README.tr.md
+Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 Which recipe gives more XP per hour: the one that takes 60 seconds for 10 XP, or the one that
 takes 20 seconds for 3? This shows it before you make anything.

@@ -48,6 +48,49 @@ Bir başlığa tıkladığında en iyi sonuç üste çıkar. Yeniden tıklarsan 
 - En düşük can, ilk ölüm, en ağır darbe, güvenlik ve en değerli ganimet için güven aralığı verilmez.
   Bunların bir bölümü tek bir olaya bağlıdır. Daha uzun bir savaş, canın düşmesi için daha fazla fırsat verir.
 
+### Sütun başvurusu
+
+| Sütun | Gösterdiği değer |
+| --- | --- |
+| **Öldürme** | Saatte öldürülen düşman sayısı. |
+| **Öldürme süresi** | Sonraki düşmanı beklediğin süre dahil, bir düşmanı öldürmek için geçen oyun süresi (saniye). |
+| **Ölüm** | Saatte kaç kez öldüğün. |
+| **İlk ölüm** | Savaş başladıktan ne kadar sonra ilk kez öldüğün. Hiç ölmediysen «yok» yazar. |
+| **En az can** | Canının düştüğü en düşük değer, azami canının yüzdesi olarak gösterilir. |
+| **Güvenli** | Düşmanın en ağır darbesi ve otomatik yeme eşiğine göre savaşın riski. Zindanda gösterilmez. |
+| **En ağır darbe** | Oyunun bildirdiği en yüksek darbe hasarı. Savaşta tek seferde daha fazla can kaybettiysen o değer gösterilir. |
+| **Alınan hasar** | Saatte kaybettiğin can. |
+| **Hasar/düşman** | Öldürdüğün her düşman için kaybettiğin can. |
+| **İyileşme** | Yiyeceklerin saatte yenilediği can. |
+| **Yiyecek** | Saatte yenen yiyecek miktarı. |
+| **Yiy./düşman** | Bir düşmanı öldürmek için yediğin yiyecek. Ne kadar az harcarsan yiyeceğin o kadar uzun süre yeter. |
+| **Rün** | Büyülerinin saatte harcadığı rün. |
+| **Rün/düşman** | Öldürdüğün her düşman için büyülerinin harcadığı rün. |
+| **Mühimmat** | Saatte harcanan ok, arbalet oku ve benzeri mühimmat. |
+| **Müh./düşman** | Öldürdüğün her düşman için harcadığın ok, arbalet oku ve benzeri mühimmat. |
+| **Dua puanı** | Dualarının saatte harcadığı puan. |
+| **Puan/düşman** | Öldürdüğün her düşman için dualarının harcadığı puan. |
+| **Maliyet** | Bir saatte harcanan yiyecek, rün, mühimmat ve iksirlerin satış değeri. Dua puanlarının satış değeri yoktur. |
+| **Altın** | Bir saatte düşen sikkeler ile düşen eşyaların satış değerinin toplamı. |
+| **Altın/düşman** | Öldürdüğün her düşman için düşen sikkeler ve eşyaların satış değeri. |
+| **Sikke** | Saatte düşen sikke. |
+| **Ganimet** | Bir saatte düşen eşyaların satış değeri. |
+| **Ganimet/düşman** | Öldürdüğün her düşmandan düşen eşyaların satış değeri. |
+| **Net altın** | Bir saatte kazandığın altından kullandığın erzağın satış değeri çıkarılır. |
+| **En iyi ganimet** | Düşen eşyalar arasında satış fiyatı en yüksek olan. |
+| **Eşyalar** | Simülasyon boyunca kaç farklı eşya düştüğü. Bunlar için bankanda o kadar yuva gerekir. |
+| **XP** | Bir saatte kazanılan deneyim. Seçimine göre tüm savaş becerilerinin toplamı veya tek becerinin XP’si. |
+| **XP/düşman** | XP sütunundaki deneyimin öldürülen düşman başına düşen miktarı. |
+| **8 beceri sütunu** | Saldırı, Güç, Savunma, Can, Menzilli Savaş, Büyü, Dua ve Canavar Avcılığı (Slayer) için ayrı ayrı saatlik XP. |
+| **Tur** | Saatte tamamlanan zindan turu. |
+| **Tur süresi** | Ölümler dahil bir zindan turunda geçen oyun süresi. |
+| **Ölüm/tur** | Her zindan turunda kaç kez öldüğün. |
+| **Altın/tur** | Her zindan turunda düşen sikkeler ve eşyaların satış değeri. |
+| **Savaş süresi** | Bu savaşta simüle edilen oyun süresi. Savaş erken durduysa seçtiğin süreden kısa olabilir. |
+| **Hesaplama** | Bu savaşın bilgisayarda kaç saniyede simüle edildiği. |
+
+Bir düşman bile ölmediyse düşman başına, zindan tamamlanmadıysa tur başına değerler boş kalır. En düşük can %35’in altındaysa altın renginde, %15’in altındaysa veya öldüysen kırmızı görünür.
+
 ## İki düzeni karşılaştırma
 
 **Karşılaştır** seçeneğini aç. Başlangıçta B, A’nın kopyasıdır. **A** ve **B** düğmeleriyle düzeni seçip
@@ -90,9 +133,15 @@ sığmıyorsa yuva olduğu gibi kalır. Denemede boş bıraktığın yuva da üz
 savaş başlamadan önce seçimleri yeniden görürsün.
 
 Simülasyonda tarım ve hayvancılık duraklatılır. Karakterin kopyalandığı anda geçerli olan XP, iksirler
-ve avcı görevi hesaba katılır. Sonradan yaptığın taramalarda rakamlar bu yüzden değişebilir.
+ve canavar avı görevi hesaba katılır. Sonradan yaptığın taramalarda rakamlar bu yüzden değişebilir.
 Tarama sırasında oyun takılırsa mod klasöründeki `settings.json` dosyasında `Workers` değerini 1 veya 2
 yapabilirsin. 0, iş parçacığı sayısını moda bırakır. Eski taramalar aynı klasördeki `history` altında saklanır.
+
+## Sonuç beklediğin gibi çıkmadığında
+
+- Taramayı yarıda kestiysen yalnızca bitmiş savaşlar kalır. Yayla menzilli XP kazanmadıysan duruşa, oklara ve ayrıntılardaki mühimmat tüketimine bak.
+- **Daha iyi eşya bul** kapalıysa güncel sonuçlara dön, savaş seç ve açık taramanın bitmesini bekle. **Savaş** öncesinde bir yuva beklediğinden farklı kaldıysa düğmenin üstündeki açıklamayı ve `MelvorModLoader.log` dosyasındaki `[CombatSim]` satırlarını kontrol et.
+- Geçmişi temizlemek için **Geçmiş** içindeki temizleme düğmesini kullan. `settings.json` dosyasındaki `Sure` hedef sapmadır. 0, süre dolunca durur. `Columns` sütun seçimidir. `Workers` elle 1–8 arasında ayarlanabilir. 0 seçeneğinde mod en fazla dört savaşı aynı anda hesaplar.
 
 ## Kurulum ve Türkçe seçeneği
 

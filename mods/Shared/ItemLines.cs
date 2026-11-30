@@ -144,7 +144,7 @@ sealed class ItemLines(Game game)
         if (chance is not (> 0 and < 0.9995)) return null;
         int half = Tries(chance, 0.5), nineInTen = Tries(chance, 0.9);
         if (half == 0 || nineInTen == 0) return null;
-        string Count(int n) => n == 1 ? $"1 {one}" : $"{n:N0} {many}";
+        string Count(int n) => n.ToString("N0", UiText.Culture) + " " + (n == 1 ? one : many);
         // A coin toss or better: "half the time within 1 try" would say less than the chance itself.
         return half == 1 ? UiText.Format($"9 times in 10 within {Count(nineInTen)}.")
             : UiText.Format($"Half the time within {Count(half)}. 9 times in 10 within {nineInTen:N0}.");

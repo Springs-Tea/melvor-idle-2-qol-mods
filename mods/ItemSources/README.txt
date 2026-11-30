@@ -1,6 +1,6 @@
 ITEM SOURCES {version}
 for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
-Turkish player guide: README.tr.md
+Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 The game's item panel says "Found in" and "Used in" with a few skill icons. Hover either row and
 this lists what is behind them:

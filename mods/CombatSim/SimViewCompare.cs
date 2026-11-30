@@ -329,7 +329,7 @@ sealed partial class SimView
         if (Share(c, v.VA, v.VB) is { } share)
         {
             double of = luck.Reach / (c.Better == Better.Less ? Math.Max(v.VA, v.VB) : Math.Min(v.VA, v.VB));
-            if (share >= 1) reach = of.ToString(of < 0.095 ? "0.##" : of < 9.95 ? "0.#" : "0");
+            if (share >= 1) reach = of.ToString(of < 0.095 ? "0.##" : of < 9.95 ? "0.#" : "0", UiText.Culture);
             else (percent, reach) = SimRanges.Percents(share, of);
         }
         var (lead, _, verdict) = Lead(c, pair, percent);
@@ -822,7 +822,7 @@ sealed partial class SimView
     // The widest number a Details line of two setups shows (Fmt, PerKill, the lowest hitpoints, "none"), measured in
     // Details' own font at this window's font size, in its pixels, a pixel to spare.
     float? _pairNumber;
-    float PairNumber => _pairNumber ??= MathF.Ceiling(Widest(GameStyle.Bold, _s.Px(14), "99,999", UiText.Get("999.9K"), UiText.Get("99.99M"), "<0.001", "-1,200", UiText.Get("none"), UiText.Get("100%"))) + 1;
+    float PairNumber => _pairNumber ??= MathF.Ceiling(Widest(GameStyle.Bold, _s.Px(14), "99,999", UiText.Get("999.9K"), UiText.Get("99.99M"), UiText.Get("<0.001"), "-1,200", UiText.Get("none"), UiText.Get("100%"))) + 1;
 
     // A name, and the two numbers right-aligned in cells as wide as the widest number.
     HBoxContainer PairLine(string name, Texture2D? icon, (string Text, Color Tint) a, (string Text, Color Tint) b, int size, Font? font)

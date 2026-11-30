@@ -88,7 +88,7 @@ internal sealed record ConstellationRow(AstrologyConstellation Constellation, Un
     public string Ready(GameWords words)
     {
         var lines = new List<string>();
-        string Available(int count) => UiText.Turkish
+        string Available(int count) => UiText.IsLocalized
             ? UiText.Format($"{count:N0} available to unlock")
             : Native.Available(null!).Format(count, count);
         if (MinorChoices > 0) lines.Add(GameWords.Lead(words.Minor, Available(MinorChoices)));
@@ -97,7 +97,7 @@ internal sealed record ConstellationRow(AstrologyConstellation Constellation, Un
     }
 
     public string MajorCost => MinorNodesToMajor is int n && Status is not (UnlockStatus.Locked or UnlockStatus.Complete)
-        ? (UiText.Turkish ? UiText.Format($"Minor nodes until the next major node: {n:N0}")
+        ? (UiText.IsLocalized ? UiText.Format($"Minor nodes until the next major node: {n:N0}")
             : StringUtils.StripBBCode(Native.MajorCostWords(null!).Format(n, n))) : "";
 
     /// <summary>The game's descriptions of a set of bonuses, on one line.</summary>

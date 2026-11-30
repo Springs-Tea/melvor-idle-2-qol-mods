@@ -1742,7 +1742,7 @@ sealed partial class SimView
     {
         if (theirs <= 0) return mine > 0 ? UiText.Get("new") : UiText.Get("same");
         double change = mine / theirs - 1;
-        return Math.Abs(change) < 0.005 ? UiText.Get("same") : change.ToString("+0%;-0%");
+        return Math.Abs(change) < 0.005 ? UiText.Get("same") : change.ToString(UiText.Get("+0%;-0%"), UiText.Culture);
     }
 
     // "[icon] Name                          value"
@@ -2066,7 +2066,7 @@ sealed partial class SimView
         0 => "0",
         >= 1 => Fmt(value),
         >= 0.001 => value.ToString("0.###", UiText.Culture),
-        _ => "<0.001",
+        _ => UiText.Get("<0.001"),
     };
 
     // "one piece every 125 kills" is easier to picture than 0.008. Nothing to add from one piece per kill up.

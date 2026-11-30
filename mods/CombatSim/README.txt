@@ -1,6 +1,6 @@
 COMBAT SIMULATOR {version}
 for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
-Turkish player guide: README.tr.md
+Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 What does an hour of fighting this enemy give me, what does it cost, and will I die? This answers
 it without fighting.

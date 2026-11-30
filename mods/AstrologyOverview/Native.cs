@@ -83,7 +83,7 @@ internal static class Native
     internal static GameWords ReadWords(CurrentConstellationView view)
     {
         var plain = GameWords.Plain;
-        if (UiText.Turkish) return plain with { Star = MajorStar(view) ?? MinorStar(view) };
+        if (UiText.IsLocalized) return plain with { Star = MajorStar(view) ?? MinorStar(view) };
         var bonuses = MinorBonuses(view);
         return new GameWords(
             Words(FirstWords(view.MinorNodeButton)) ?? plain.Minor,

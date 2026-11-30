@@ -1,0 +1,16 @@
+{
+  "Astrology Overview": "Resumen de astrología",
+  "Astrology Overview: which constellation is closest to its next unlock": "Resumen de astrología: en qué constelación falta menos para desbloquear un nodo",
+  "Constellations": "Constelaciones",
+  "No constellations revealed yet.": "Aún no has descubierto ninguna constelación.",
+  "Minor": "Nodos menores",
+  "Major": "Nodos mayores",
+  "Enemy": "Enemigo",
+  "Every minor node gives ": "Cada nodo menor otorga ",
+  "Open ": "Abrir ",
+  "{0:N0} available to unlock": "Nodos que puedes desbloquear: {0:N0}",
+  "Minor nodes until the next major node: {0:N0}": "Nodos menores que faltan para el próximo nodo mayor: {0:N0}",
+  "Knowledge needed for the next unlock: {0:N0}": "Conocimiento necesario para el próximo nodo: {0:N0}",
+  "All nodes unlocked": "Has desbloqueado todos los nodos",
+  "Requirements": "Requisitos"
+}

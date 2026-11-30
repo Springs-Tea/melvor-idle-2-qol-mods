@@ -1,0 +1,17 @@
+{
+  "M": " M",
+  "K": " mil",
+  "[color=#b5b5b5]Per hour (estimate)": "[color=#b5b5b5]Por hora (estimación)",
+  "/hr": "/h",
+  "\nSkill XP: [color={0}]{1}[/color]": "\nXP de habilidad: [color={0}]{1}[/color]",
+  "\nSell value: [color={0}]{1} {2}[/color]": "\nValor de venta: [color={0}]{1} {2}[/color]",
+  "\n\n[color={0}]One every {1:0.##}s": "\n\n[color={0}]Una acción cada {1:0.##} s",
+  ", {0:P0} success": ", {0:P0} de probabilidad de éxito",
+  "\n[color={0}]Not enough materials[/color]": "\n[color={0}]Faltan materiales[/color]",
+  "\n[color={0}]Materials for less than a minute[/color]": "\n[color={0}]Materiales para menos de un minuto[/color]",
+  "\n[color={0}]Materials for {1}[/color]": "\n[color={0}]Materiales para {1}[/color]",
+  "\n[color={0}]Most XP per hour in this list[/color]": "\n[color={0}]La receta que más XP da por hora en esta lista[/color]",
+  "{0:N0}h": "{0:N0} h",
+  "{0}h {1}m": "{0} h {1} min",
+  "{0}m": "{0} min"
+}

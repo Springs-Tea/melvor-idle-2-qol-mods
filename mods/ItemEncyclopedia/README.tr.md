@@ -35,6 +35,11 @@ Pencereyi boş bir yerinden sürükle. Boyutunu sağ alt köşeden değiştirebi
 yanındaki düğme yalnızca başlığı bırakır. Aynı düğme ya da **F9** pencereyi yeniden açar.
 Konum, boyut ve filtreler mod klasöründeki `settings.json` dosyasında saklanır.
 
+## Listede aradığını bulamazsan
+
+**Sıfırla** ile aramayı ve filtreleri temizle. Oyunun kendi tamamlama kaydına almadığı nesneler listede görünmez. Savaş tarzı silahta duruşlardan, mühimmatta onu kullanan silahtan alınır. Diğer donanımlarda seviye koşuluna, sonra isabet bonuslarına ve cezalarına bakılır.
+Kaynakların yüklenmesi kısa sürebilir. Yuvarlak düğme kaybolursa **F9** kullan. Eşya kartı sade görünüyorsa veya özellikleri karşılaştırma düğmesi eksikse günlükte `[ItemEncyclopedia]` satırlarını ara.
+
 ## Kurulum ve Türkçe seçeneği
 
 1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.

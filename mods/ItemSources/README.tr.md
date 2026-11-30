@@ -42,6 +42,11 @@ ve adım atlama olasılıkları süreyi veya gereken malzemeyi azaltabilir.
 
 Planı kapatmak için **Üretim planı** düğmesine yeniden bas. Listeyi incelemek üretim başlatmaz ve altın harcatmaz.
 
+## Liste görünmüyorsa
+
+Karakteri açtıktan hemen sonra oyun verileri okunuyor olabilir. İmleci satırdan çekip yeniden üzerine getir. Bir eşyanın kaynağı boşsa başlangıç eşyası olabilir ya da oyuna henüz elde edileceği bir yol eklenmemiştir.
+**Alt** tuşunu bırakırken eşya kartı görünür olmalı. Sabitleme ya da üretim planı çalışmıyorsa günlükte `Keeping a tooltip open with Alt is switched off` veya `Make is switched off` satırını ara. Bankadaki listeyi ayrıca kullanabilirsin. Ganimet penceresindeki sayaca yer kalmazsa etiket gizlenir.
+
 ## Kurulum ve Türkçe seçeneği
 
 1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.

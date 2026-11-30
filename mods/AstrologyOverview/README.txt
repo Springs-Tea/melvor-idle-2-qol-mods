@@ -1,6 +1,6 @@
 ASTROLOGY OVERVIEW {version}
 for Melvor Idle 2, requires Melvor Mod Loader 0.1.3 or newer
-Turkish player guide: README.tr.md
+Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 Which constellation is closest to its next unlock? Open Astrology and press the round button with the
 star in the strip on the right edge of the screen. It is there only on the Astrology page, and it is lit

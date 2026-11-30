@@ -9,37 +9,47 @@ using Godot;
 
 namespace MelvorMods.Shared;
 
-/// <summary>Mod-owned text. Each translated mod embeds its own catalog and the shared window strings.</summary>
+/// <summary>Each translated mod carries its own text and a copy of the shared window text in its DLL.</summary>
 internal static class LocalizedText
 {
-    static readonly Dictionary<string, string>? Messages = LoadTurkish();
-    internal static bool Turkish => Messages != null;
-    internal static CultureInfo Culture => Turkish ? CultureInfo.GetCultureInfo("tr-TR") : CultureInfo.CurrentCulture;
+    sealed record Catalog(CultureInfo Culture, Dictionary<string, string> Messages);
+
+    static readonly Catalog? Selected = Load();
+    internal static bool IsLocalized => Selected != null;
+    internal static CultureInfo Culture => Selected?.Culture ?? CultureInfo.CurrentCulture;
 
     internal static string Get(string english) =>
-        Messages != null && Messages.TryGetValue(english, out string? text) ? text : english;
+        Selected != null && Selected.Messages.TryGetValue(english, out string? text) ? text : english;
 
     internal static string Format(FormattableString message) =>
         string.Format(Culture, Get(message.Format), message.GetArguments());
 
-    static Dictionary<string, string>? LoadTurkish()
+    static Catalog? Load()
     {
-        if (!OS.GetCmdlineUserArgs().Contains("--qol-language=tr", StringComparer.OrdinalIgnoreCase)) return null;
+        const string option = "--qol-language=";
+        var arg = OS.GetCmdlineUserArgs().LastOrDefault(s => s.StartsWith(option, StringComparison.OrdinalIgnoreCase));
+        var (resource, culture) = arg?[option.Length..].ToLowerInvariant() switch
+        {
+            "tr" => ("Turkish", "tr-TR"),
+            "es" => ("Spanish", "es-ES"),
+            _ => ("", ""),
+        };
+        if (resource.Length == 0) return null;
         var assembly = typeof(LocalizedText).Assembly;
-        using var local = assembly.GetManifestResourceStream("QoL.Turkish.json");
+        using var local = assembly.GetManifestResourceStream($"QoL.{resource}.json");
         if (local == null) return null;
         try
         {
-            using var shared = assembly.GetManifestResourceStream("QoL.Shared.Turkish.json");
-            var result = shared == null ? new Dictionary<string, string>() :
+            using var shared = assembly.GetManifestResourceStream($"QoL.Shared.{resource}.json");
+            var messages = shared == null ? new Dictionary<string, string>() :
                 JsonSerializer.Deserialize<Dictionary<string, string>>(shared) ?? new();
             foreach (var entry in JsonSerializer.Deserialize<Dictionary<string, string>>(local) ?? new())
-                result[entry.Key] = entry.Value;
-            return result;
+                messages[entry.Key] = entry.Value;
+            return new Catalog(CultureInfo.GetCultureInfo(culture), messages);
         }
         catch (JsonException error)
         {
-            GD.PushWarning($"Could not read the Turkish text for {assembly.GetName().Name}: {error.Message}");
+            GD.PushWarning($"Could not read the {resource} text for {assembly.GetName().Name}: {error.Message}");
             return null;
         }
     }

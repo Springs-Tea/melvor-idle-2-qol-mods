@@ -4,7 +4,8 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 ## Unreleased
 
-- Ten mods now have optional Turkish text and Turkish player guides. Add `-- --qol-language=tr` to the Steam launch options.
+- Ten mods now include Turkish and Spanish text and player guides. To use them, set the Steam launch options to
+  `-- --qol-language=tr` or `-- --qol-language=es`.
 
 - **Combat Simulator**: the simulator follows the loadout, equipment and stance you wear. When your choices on the
   left differ from what you now wear, Setup shows both and asks: **Use worn equipment** or **Keep my choices**.

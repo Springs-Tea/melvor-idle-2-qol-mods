@@ -724,5 +724,7 @@
   "{0} of fighting simulated with it, from the same moment and with the same luck as the setup as it is, put on as a pick in the {1} slot puts it on.{2}": "{1} yuvasına bu eşya takılarak {0} savaş simüle edildi. Her deneme mevcut düzenle aynı andan ve aynı zarlarla başladı.{2}",
   "and {0} more elsewhere": "ve başka yerlerde {0} kaynak daha",
   "<0.01%": "<%0,01",
-  "{0}%": "%{0}"
+  "{0}%": "%{0}",
+  "<0.001": "<0,001",
+  "+0%;-0%": "+%0;-%0"
 }

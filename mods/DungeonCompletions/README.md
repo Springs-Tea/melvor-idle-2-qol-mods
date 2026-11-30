@@ -1,6 +1,6 @@
 <h1 align="center"><img src="../../docs/img/art/h-dungeon-completions.svg" alt="Dungeon Completions" width="720"></h1>
 
-[Türkçe oyuncu kılavuzu](README.tr.md)
+[Türkçe oyuncu kılavuzu](README.tr.md) · [Guía en español](README.es.md)
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/img/art/btn-all-mods.svg" alt="All mods" height="46"></a>

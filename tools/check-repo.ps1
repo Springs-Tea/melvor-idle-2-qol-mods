@@ -81,6 +81,29 @@ try {
         if ($readme -notmatch [regex]::Escape("mods/$name")) { Fail "README.md does not link mods/$name." }
     }
 
+    # A missing argument or formatting tag can break a tooltip even when the DLL builds.
+    $catalogs = $files | Where-Object { $_ -match '^mods/[^/]+/(Spanish|Turkish)\.json$' }
+    $markup = '\{[0-9]+(?:[^{}]*)\}|\[/?(?:b|center|color(?:=[^\]]+)?)\]'
+    foreach ($group in $catalogs | Group-Object { Split-Path $_ -Parent }) {
+        $firstKeys = $null
+        foreach ($path in $group.Group) {
+            $messages = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable
+            $keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($entry in $messages.GetEnumerator()) {
+                $null = $keys.Add($entry.Key)
+                if ($entry.Value -isnot [string] -or [string]::IsNullOrWhiteSpace($entry.Value)) {
+                    Fail "$path : empty translation for '$($entry.Key)'."
+                    continue
+                }
+                $source = [regex]::Matches($entry.Key, $markup).Value | Sort-Object -CaseSensitive
+                $translated = [regex]::Matches($entry.Value, $markup).Value | Sort-Object -CaseSensitive
+                if (($source -join '|') -cne ($translated -join '|')) { Fail "$path : formatting differs for '$($entry.Key)'." }
+            }
+            if ($null -eq $firstKeys) { $firstKeys = $keys }
+            elseif (-not $keys.SetEquals($firstKeys)) { Fail "$path : languages in this folder have different message keys." }
+        }
+    }
+
     # 6. Development helpers are behind DEVTOOLS, which only tools/dev-cycle.ps1 switches on: a plain build,
     #    Debug or Release, must be the mod as players get it.
     foreach ($file in $files | Where-Object { $_ -match '^mods/.*\.cs$' }) {

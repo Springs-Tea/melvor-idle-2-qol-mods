@@ -139,13 +139,13 @@ internal sealed class OverviewRowView
         if (row.KnowledgeGoal is int goal && Cost.Value != goal)
         {
             Cost.Value = goal;
-            if (UiText.Turkish) Cost.Text = UiText.Format($"Knowledge needed for the next unlock: {goal:N0}");
+            if (UiText.IsLocalized) Cost.Text = UiText.Format($"Knowledge needed for the next unlock: {goal:N0}");
         }
         Set(MajorCost, row.MajorCost);
         _bonus.Visible = _bonus.Text.Length > 0 && !locked && !complete;
-        string completeText = complete ? (UiText.Turkish ? UiText.Get("All nodes unlocked") : Native.AllUnlocked(null!).Text) : "";
+        string completeText = complete ? (UiText.IsLocalized ? UiText.Get("All nodes unlocked") : Native.AllUnlocked(null!).Text) : "";
         Set(_note, locked && !string.IsNullOrEmpty(lockWords)
-            ? (UiText.Turkish ? UiText.Get("Requirements") : lockWords) : completeText);
+            ? (UiText.IsLocalized ? UiText.Get("Requirements") : lockWords) : completeText);
         if (locked || _missing.Length != 0) UpdateRequirements(row);
     }
 
