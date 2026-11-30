@@ -30,7 +30,7 @@ sealed partial class SimView
     bool _choiceSyncing;
 
     /// <summary>How long a search of that many fights takes, by the rule of the line above Simulate, at the search's own pace.</summary>
-    string SearchEstimate(int fights, double hours) => "about " + Took(fights, hours, UpgradeSearch.Workers);
+    string SearchEstimate(int fights, double hours) => UiText.Get("about ") + Took(fights, hours, UpgradeSearch.Workers);
 
     void OpenUpgradeChoice(SimTarget target)
     {
@@ -39,7 +39,7 @@ sealed partial class SimView
         ClosePicker();
         if (wasOpen || Finder is not { } finder) return;   // the button is a switch, as History's is
         const float width = 340, height = 560;
-        VBoxContainer column = StartPicker(UpgradePanel, "Find upgrades", width, height);
+        VBoxContainer column = StartPicker(UpgradePanel, UiText.Get("Find upgrades"), width, height);
         _choiceTarget = target;
         _choiceTicks.Clear();
         // Asking starts reading where items come from, once a character.
@@ -49,12 +49,12 @@ sealed partial class SimView
 
         string stance = target.StanceName != "" ? $" ({target.StanceName})" : "";
         string length = SimState.Durations[Math.Clamp(_state.Duration, 0, SimState.Durations.Length - 1)].Label;
-        column.AddChild(Wrapped($"For {target.Name}{stance}, on top of {_state.SetupName}. Each item is one fight of {length}, " +
-                                "from the same moment of your character and with the same luck as the setup as it is.", width - 30, GameStyle.TextGrey, 12));
+        column.AddChild(Wrapped(UiText.Format($"For {target.Name}{stance}, on top of {_state.SetupName}. Each item is one fight of {length}, ") +
+                                UiText.Get("from the same moment of your character and with the same luck as the setup as it is."), width - 30, GameStyle.TextGrey, 12));
 
-        var search = _choiceSearch = new LineEdit { PlaceholderText = "Search items...", ClearButtonEnabled = true, Text = choice.Search };
+        var search = _choiceSearch = new LineEdit { PlaceholderText = UiText.Get("Search items..."), ClearButtonEnabled = true, Text = choice.Search };
         search.AddThemeFontSizeOverride("font_size", _s.Px(14));
-        search.TooltipText = "Only the items with these words in their name";
+        search.TooltipText = UiText.Get("Only the items with these words in their name");
         column.AddChild(search);
 
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -63,24 +63,24 @@ sealed partial class SimView
         column.AddChild(scroll);
 
         // The slots of the setup on the left, in the game's order; none ticked is every slot.
-        list.AddChild(ChoiceHeading("Slots", "Untick every slot: with none ticked, every slot is tried", choice.Slots));
+        list.AddChild(ChoiceHeading(UiText.Get("Slots"), UiText.Get("Untick every slot: with none ticked, every slot is tried"), choice.Slots));
         foreach (GearSlot slot in _state.Gear.GroupBy(g => g.SlotId).Select(g => g.First()))
         {
-            string holds = slot.ItemId == null ? "it is empty now" : slot.FilledFrom != "" ? $"{slot.FilledFromName}'s {slot.ItemName} fills it now" : $"in place of {slot.ItemName}";
-            AddChoiceTick(list, true, slot.SlotId, slot.SlotName, $"Items for the {slot.SlotName} slot: {holds}");
+            string holds = slot.ItemId == null ? UiText.Get("it is empty now") : slot.FilledFrom != "" ? UiText.Format($"{slot.FilledFromName}'s {slot.ItemName} fills it now") : UiText.Format($"in place of {slot.ItemName}");
+            AddChoiceTick(list, true, slot.SlotId, slot.SlotName, UiText.Format($"Items for the {slot.SlotName} slot: {holds}"));
         }
 
         // Where they come from; none ticked is every item. Until it has been read, only what you have can be told.
-        list.AddChild(ChoiceHeading("Comes from", "Untick every kind: with none ticked, every item is tried, wherever it comes from", choice.Kinds));
+        list.AddChild(ChoiceHeading(UiText.Get("Comes from"), UiText.Get("Untick every kind: with none ticked, every item is tried, wherever it comes from"), choice.Kinds));
         foreach (var (id, name, tip) in pick.Kinds) AddChoiceTick(list, false, id, name, tip);
         if (!pick.Known)
-            list.AddChild(Wrapped(pick.Failed ? "Where items come from could not be read: see MelvorModLoader.log. Only Owned can be chosen."
-                : "Reading where items come from...", width - 40, GameStyle.TextDim, 12));
+            list.AddChild(Wrapped(pick.Failed ? UiText.Get("Where items come from could not be read: see MelvorModLoader.log. Only Owned can be chosen.")
+                : UiText.Get("Reading where items come from..."), width - 40, GameStyle.TextDim, 12));
 
-        _choiceCannot = _s.TickBox("List the items I cannot wear yet", choice.CannotWear);
-        _choiceCannot.TooltipText = "Items whose requirements you do not meet, such as a level, at the end of the list in grey with\n" +
-                                    "what they need. The simulator cannot try them: the game does not let the copy wear them\n" +
-                                    $"either, so they cost no fight. At most {UpgradeSearch.MaxListed} are listed.";
+        _choiceCannot = _s.TickBox(UiText.Get("List the items I cannot wear yet"), choice.CannotWear);
+        _choiceCannot.TooltipText = UiText.Get("Items whose requirements you do not meet, such as a level, at the end of the list in grey with\n") +
+                                    UiText.Get("what they need. The simulator cannot try them: the game does not let the copy wear them\n") +
+                                    UiText.Format($"either, so they cost no fight. At most {UpgradeSearch.MaxListed} are listed.");
         _choiceCannot.Toggled += on =>
         {
             if (_choiceSyncing) return;
@@ -94,7 +94,7 @@ sealed partial class SimView
         _choiceSummary = Wrapped("", width - 130, GameStyle.TextGrey, 12);
         _choiceSummary.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         foot.AddChild(_choiceSummary);
-        _choiceGo = _s.GameButton("Simulate", "TexturedButton4x", 13);
+        _choiceGo = _s.GameButton(UiText.Get("Simulate"), "TexturedButton4x", 13);
         _choiceGo.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         _choiceGo.FocusMode = Control.FocusModeEnum.None;
         _choiceGo.Pressed += () =>
@@ -188,28 +188,28 @@ sealed partial class SimView
         if (_choiceCannot != null && GodotObject.IsInstanceValid(_choiceCannot))
         {
             if (_choiceCannot.ButtonPressed != choice.CannotWear) _choiceCannot.ButtonPressed = choice.CannotWear;
-            _choiceCannot.Text = $"List the items I cannot wear yet ({pick.CannotWear.Count})";
+            _choiceCannot.Text = UiText.Format($"List the items I cannot wear yet ({pick.CannotWear.Count})");
         }
         _choiceSyncing = false;
 
         int n = pick.ToTry.Count;
         double hours = SimState.Durations[Math.Clamp(_state.Duration, 0, SimState.Durations.Length - 1)].Hours;
-        string busy = _state.Running ? "A simulation is running: Find upgrades waits until it has ended." : "";
-        var (words, tint, can) = pick.Waiting ? ("Reading where items come from...", GameStyle.TextGrey, false)
-            : n == 0 ? (pick.CannotWear.Count > 0 ? "You cannot wear any of these yet: nothing to try." : "No item fits this choice.", GameStyle.TextGold, false)
-            : pick.TooMany ? ($"{n} items: at most {UpgradeSearch.MaxItems} a search. Choose fewer: tick a slot, or where they come from.", GameStyle.TextGold, false)
-            : ($"{n} {(n == 1 ? "item" : "items")}  ·  {n + 1} fights  ·  {SearchEstimate(n + 1, hours)}", GameStyle.TextGrey, busy == "");
+        string busy = _state.Running ? UiText.Get("A simulation is running: Find upgrades waits until it has ended.") : "";
+        var (words, tint, can) = pick.Waiting ? (UiText.Get("Reading where items come from..."), GameStyle.TextGrey, false)
+            : n == 0 ? (pick.CannotWear.Count > 0 ? UiText.Get("You cannot wear any of these yet: nothing to try.") : UiText.Get("No item fits this choice."), GameStyle.TextGold, false)
+            : pick.TooMany ? (UiText.Format($"{n} items: at most {UpgradeSearch.MaxItems} a search. Choose fewer: tick a slot, or where they come from."), GameStyle.TextGold, false)
+            : (UiText.Format($"{n} {(n == 1 ? UiText.Get("item") : UiText.Get("items"))}  ·  {n + 1} fights  ·  {SearchEstimate(n + 1, hours)}"), GameStyle.TextGrey, busy == "");
         if (choice.CannotWear && pick.CannotWear.Count > 0)
-            words += pick.TooManyToList ? $"\n{pick.CannotWear.Count} you cannot wear yet: too many to list, at most {UpgradeSearch.MaxListed}."
-                : $"\nand {pick.CannotWear.Count} you cannot wear yet, listed";
+            words += pick.TooManyToList ? UiText.Format($"\n{pick.CannotWear.Count} you cannot wear yet: too many to list, at most {UpgradeSearch.MaxListed}.")
+                : UiText.Format($"\nand {pick.CannotWear.Count} you cannot wear yet, listed");
         _choiceSummary.Text = words;
         _choiceSummary.AddThemeColorOverride("font_color", tint);
         if (_choiceGo != null && GodotObject.IsInstanceValid(_choiceGo))
         {
             _choiceGo.Disabled = !can;
-            string stance = target.StanceName != "" ? $" in the {target.StanceName} stance" : "";
-            _choiceGo.TooltipText = can ? $"Try these {n} items against {target.Name}{stance}, one fight each, one at a time while you play.\n" +
-                                          "The setup as it is is fought once more beside them, with the same luck. Nothing is put on."
+            string stance = target.StanceName != "" ? UiText.Format($" in the {target.StanceName} stance") : "";
+            _choiceGo.TooltipText = can ? UiText.Format($"Try these {n} items against {target.Name}{stance}, one fight each, one at a time while you play.\n") +
+                                          UiText.Get("The setup as it is is fought once more beside them, with the same luck. Nothing is put on.")
                 : TipLines(busy != "" && n > 0 && !pick.TooMany && !pick.Waiting ? busy : words.Replace("\n", " "));
         }
     }

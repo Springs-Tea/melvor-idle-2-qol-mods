@@ -19,13 +19,14 @@ namespace ItemEncyclopedia;
 static class BankButton
 {
     // As the game showed them (0.11.6-alpha.1, the bank's button read at run time): for when the scene cannot be read.
-    const string ShownWord = "View Item Stats", ShownLook = "TexturedButton4x";
+    const string ShownLook = "TexturedButton4x";
+    static readonly string ShownWord = UiText.Get("View Item Stats");
 
     static Dictionary<string, Variant>? s_scene;
     static bool s_read;
 
     /// <summary>What the button says, as the bank's scene writes it (the game translates it when it draws it).</summary>
-    public static string Word => s_scene is { } scene && scene.TryGetValue("text", out Variant text) && text.AsString() is { Length: > 0 } word ? word : ShownWord;
+    public static string Word => s_scene is { } scene && scene.TryGetValue("text", out Variant text) && text.AsString() is { Length: > 0 } word ? UiText.Get(word) : ShownWord;
 
     /// <summary>Reads the bank's scene, once for the whole session. A scene that cannot be read is one line in the log.</summary>
     public static void Read(Action<string> log)
@@ -65,6 +66,7 @@ static class BankButton
             else if (name.StartsWith("theme_override_", StringComparison.Ordinal) || Copied.Contains(name))
                 button.Set(name, value);
         }
+        button.Text = Word;
         return button;
     }
 

@@ -105,21 +105,21 @@ sealed class SimEngine
     public bool Start(Game real, IReadOnlyList<SimJob> jobs, int workers, out string error)
     {
         error = "";
-        if (Running) { error = "A simulation is already running."; return false; }
-        if (!IsSupported) { error = "This game version loads saves differently: the simulator needs an update."; return false; }
+        if (Running) { error = UiText.Get("A simulation is already running."); return false; }
+        if (!IsSupported) { error = UiText.Get("This game version loads saves differently: the simulator needs an update."); return false; }
         byte[] save;
         try
         {
             DateTime asked = DateTime.UtcNow;
             real.LocalSave();
             string? file = NewestSave();
-            if (file == null) { error = "The character's save file was not found."; return false; }
+            if (file == null) { error = UiText.Get("The character's save file was not found."); return false; }
             // Only the save that was just written: an older file is another moment, or another character.
             if (File.GetLastWriteTimeUtc(file) < asked.AddSeconds(-SaveMaxAgeSeconds))
-            { error = "The game did not write a fresh save to simulate from."; return false; }
+            { error = UiText.Get("The game did not write a fresh save to simulate from."); return false; }
             save = File.ReadAllBytes(file);
         }
-        catch (Exception e) { error = "Could not take a snapshot of the character: " + e.Message; return false; }
+        catch (Exception e) { error = UiText.Get("Could not take a snapshot of the character: ") + e.Message; return false; }
 
         while (Finished.TryDequeue(out _)) { }
         Volatile.Write(ref _done, 0);
@@ -168,14 +168,14 @@ sealed class SimEngine
                         // The last line of defence against a game version that keeps the copies alive.
                         if (GC.GetTotalMemory(false) - memoryAtStart > MemoryLimit && GC.GetTotalMemory(true) - memoryAtStart > MemoryLimit)
                         {
-                            Problem = "Stopped: the simulated copies are not being released in this game version. Restart the game to free the memory.";
+                            Problem = UiText.Get("Stopped: the simulated copies are not being released in this game version. Restart the game to free the memory.");
                             _log(Problem);
                             cancel.Cancel();
                         }
                     }
                 })).ToArray());
             }
-            catch (Exception e) { _log("The simulation stopped: " + e); }
+            catch (Exception e) { _log(UiText.Get("The simulation stopped: ") + e); }
             finally
             {
 #if DEVTOOLS
@@ -304,13 +304,13 @@ sealed class SimEngine
         catch (Exception e)
         {
             result.Failed = true;
-            result.Note = "The simulation failed: " + e.Message;
+            result.Note = UiText.Get("The simulation failed: ") + e.Message;
             _log($"{target.Name}: {e}");
         }
         finally
         {
             // The game releases its own Game objects the same way when a character is closed.
-            try { sim?.Dispose(); } catch (Exception e) { _log("Releasing the copy failed: " + e.Message); }
+            try { sim?.Dispose(); } catch (Exception e) { _log(UiText.Get("Releasing the copy failed: ") + e.Message); }
             try
             {
                 if (sim != null && Unhook(sim) == 0)
@@ -597,7 +597,7 @@ sealed class SimEngine
     {
         if (!sim.Entities.TryGetObjectById("MelvorBase:Combat", out GameEntity? ce) || ce is not CombatEntity combat ||
             !sim.Entities.TryGetObjectById("MelvorBase:Bank", out GameEntity? be) || be is not BankEntity bank)
-        { result.Failed = true; result.Note = "The copy has no combat or bank."; return null; }
+        { result.Failed = true; result.Note = UiText.Get("The copy has no combat or bank."); return null; }
 
         // Development: a build with MUSIC_BASELINE leaves the handler on, to measure what it did (MusicScan).
 #if !(DEVTOOLS && MUSIC_BASELINE)
@@ -606,7 +606,7 @@ sealed class SimEngine
         BaseCombatArea? area = combat.Areas.ActiveAreas.Keys.FirstOrDefault(a => a.Id == target.AreaId);
         Enemy? enemy = target.EnemyId == null ? null : (area as CombatArea)?.Enemies.FirstOrDefault(x => x.Id == target.EnemyId);
         if (area == null || (target.EnemyId != null && enemy == null) || (target.EnemyId == null && area is not Dungeon))
-        { result.Failed = true; result.Note = "This fight does not exist in the copy."; return null; }
+        { result.Failed = true; result.Note = UiText.Get("This fight does not exist in the copy."); return null; }
 
         // Start from a clean slate: nothing running, the chosen equipment on, full health.
         sim.ActionManager.TryStopActive(true);
@@ -743,7 +743,7 @@ sealed class SimEngine
             return sim.ActionManager.HasActiveAction;
         }
 
-        if (!Begin()) { result.Failed = true; result.Note = "The fight could not be started (requirements not met?)."; return null; }
+        if (!Begin()) { result.Failed = true; result.Note = UiText.Get("The fight could not be started (requirements not met?)."); return null; }
         if (notes.Count > 0) result.Note = string.Join(" ", notes);
 #if DEVTOOLS
         string devGear = DevGear(sim, combat, options, result, null);
@@ -779,7 +779,7 @@ sealed class SimEngine
             {
                 result.FoodGoneSeconds = ticks / (double)TicksPerSecond;
                 result.FoodGoneKills = result.Kills;
-                notes.Add($"Ran out of {ItemName(eaten)} after {Clock(ticks)}.");
+                notes.Add(UiText.Format($"Ran out of {ItemName(eaten)} after {Clock(ticks)}."));
                 result.Note = string.Join(" ", notes);
             }
             // A part ends here when one is due; simulated longer, the fight ends with it once its ranges are small
@@ -797,18 +797,18 @@ sealed class SimEngine
                 Amount? empty = used.Values.FirstOrDefault(u => !u.IsCurrency && !(result.FoodGoneSeconds >= 0 && u.Id == eaten?.Id)
                                                                 && sim.Data.GetDataRegistryOutput<Item>().TryGetObjectById(u.Id, out Item? item)
                                                                 && bank.Inventory.GetQuantity(item) == 0 && combat.Equipment.GetEquippedQuantity(item) == 0);
-                notes.Add(empty != null ? $"Ran out of {empty.Name} after {Clock(ticks)}." : $"The fight stopped after {Clock(ticks)}.");
+                notes.Add(empty != null ? UiText.Format($"Ran out of {empty.Name} after {Clock(ticks)}.") : UiText.Format($"The fight stopped after {Clock(ticks)}."));
                 result.Note = string.Join(" ", notes);
                 break;
             }
             if (deathsWithoutFoodOrKill >= MaxDeathsWithoutFoodOrKill)
             {
                 // From the bank, with the food gone: nothing but dying is left, and its rates would say nothing.
-                notes.Add($"Stopped at {Clock(ticks)} after {deathsWithoutFoodOrKill} deaths without food or a kill.");
+                notes.Add(UiText.Format($"Stopped at {Clock(ticks)} after {deathsWithoutFoodOrKill} deaths without food or a kill."));
                 result.Note = string.Join(" ", notes);
                 break;
             }
-            if (++restarts > MaxRestarts || !Begin()) { notes.Add($"Could not go on after dying at {Clock(ticks)}."); result.Note = string.Join(" ", notes); break; }
+            if (++restarts > MaxRestarts || !Begin()) { notes.Add(UiText.Format($"Could not go on after dying at {Clock(ticks)}.")); result.Note = string.Join(" ", notes); break; }
             stepFrom = ticks + 1;
         }
 
@@ -887,7 +887,7 @@ sealed class SimEngine
         if (options.LoadoutId != null && combat.Loadouts.CurrentLoadout?.Data.Id != options.LoadoutId)
         {
             LoadoutSlot? loadout = combat.Loadouts.ActiveLoadouts.Keys.FirstOrDefault(l => l.Id == options.LoadoutId);
-            if (loadout == null) notes.Add("The loadout no longer exists.");
+            if (loadout == null) notes.Add(UiText.Get("The loadout no longer exists."));
             else combat.Loadouts.SwapToLoadout(loadout);
         }
         if (options.Overrides.Count == 0) return;
@@ -903,12 +903,12 @@ sealed class SimEngine
             if (wearable.CanEquipQuantity)
             {
                 quantity = options.UnlimitedSupplies ? Pile : bank.Inventory.GetQuantity(item);
-                if (quantity == 0) { notes.Add($"You have no {item.DisplayName.GetPluralText(2)} in the bank to equip."); return; }
+                if (quantity == 0) { notes.Add(UiText.Format($"You have no {item.DisplayName.GetPluralText(2)} in the bank to equip.")); return; }
             }
             TopUp(bank, item, quantity);
             combat.ItemEquipping.EquipItem(item, quantity, slot);
             if (!combat.Equipment.IsItemEquipped(item))
-                notes.Add($"{item.DisplayName.GetPluralText(1)} could not be equipped (requirements not met?).");
+                notes.Add(UiText.Format($"{item.DisplayName.GetPluralText(1)} could not be equipped (requirements not met?)."));
         }
 
 #if DEVTOOLS
@@ -952,20 +952,20 @@ sealed class SimEngine
 
         var items = sim.Data.GetDataRegistryOutput<Item>();
         string Name(string id, int count = 1) => items.TryGetObjectById(id, out Item? item) ? item.DisplayName.GetPluralText(count) : id;
-        static string Joined(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names[..^1]) + " and " + names[^1];
+        static string Joined(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names[..^1]) + UiText.Get(" and ") + names[^1];
         var without = differ.Where(id => wearing.GetValueOrDefault(id) == 0).Select(id => Name(id)).ToList();
         var with = differ.Where(id => showing.GetValueOrDefault(id) == 0).Select(id => Name(id)).ToList();
         var parts = new List<string>();
-        if (without.Count > 0) parts.Add("without " + Joined(without));
-        if (with.Count > 0) parts.Add("with " + Joined(with));
+        if (without.Count > 0) parts.Add(UiText.Get("without ") + Joined(without));
+        if (with.Count > 0) parts.Add(UiText.Get("with ") + Joined(with));
         // Worn, but not as often as shown: "with 1 Gold Ring instead of 2".
         parts.AddRange(differ.Where(id => showing.GetValueOrDefault(id) > 0 && wearing.GetValueOrDefault(id) > 0)
-            .Select(id => $"with {wearing[id]} {Name(id, wearing[id])} instead of {showing[id]}"));
+            .Select(id => UiText.Format($"with {wearing[id]} {Name(id, wearing[id])} instead of {showing[id]}")));
         string Slots(IReadOnlyDictionary<string, string> set) => string.Join(", ", set.Select(s => $"{s.Key}={Name(s.Value)}"));
-        return ($"The copy did not wear what the slots on the left show: it fought {Joined(parts)}.",
-            "the copy did not wear what the slots on the left showed: " +
-            string.Join(", ", differ.Select(id => $"{Name(id)} shown {showing.GetValueOrDefault(id)}, worn {wearing.GetValueOrDefault(id)}")) +
-            $". The slots on the left, each item in its own slot: {Slots(shown)}. The copy's: {Slots(worn)}");
+        return (UiText.Format($"The copy did not wear what the slots on the left show: it fought {Joined(parts)}."),
+            UiText.Get("the copy did not wear what the slots on the left showed: ") +
+            string.Join(", ", differ.Select(id => UiText.Format($"{Name(id)} shown {showing.GetValueOrDefault(id)}, worn {wearing.GetValueOrDefault(id)}"))) +
+            UiText.Format($". The slots on the left, each item in its own slot: {Slots(shown)}. The copy's: {Slots(worn)}"));
     }
 
 #if DEVTOOLS
@@ -998,7 +998,7 @@ sealed class SimEngine
     {
         WeaponType? weapon = (combat.Equipment.CurrentWeapon ?? combat.Equipment.DefaultWeapon)?.Weapon?.Type;
         AttackStance? stance = weapon?.Stances.FirstOrDefault(s => s.Id == stanceId);
-        if (weapon == null || stance == null) { notes.Add($"The stance {stanceName} is not available with this weapon."); return false; }
+        if (weapon == null || stance == null) { notes.Add(UiText.Format($"The stance {stanceName} is not available with this weapon.")); return false; }
         combat.Player.SetSelectedStance(weapon, stance);
         return true;
     }
@@ -1066,11 +1066,11 @@ sealed class SimEngine
         if (options.SpellId != null)
         {
             MagicSpell? spell = combat.MagicSpells.ActiveSpells.Keys.FirstOrDefault(s => s.Id == options.SpellId);
-            if (spell == null) { notes.Add("The spell no longer exists."); return; }
+            if (spell == null) { notes.Add(UiText.Get("The spell no longer exists.")); return; }
             combat.MagicSpells.SelectSpell(spell);
             if (combat.MagicSpells.SelectedSpell?.Data.Id != options.SpellId)
             {
-                notes.Add($"{spell.DisplayName.Text} cannot be cast with this weapon.");
+                notes.Add(UiText.Format($"{spell.DisplayName.Text} cannot be cast with this weapon."));
                 return;
             }
         }

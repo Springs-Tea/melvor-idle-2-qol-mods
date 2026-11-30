@@ -63,7 +63,7 @@ sealed class MakePlan
         public string Time => Covered ? Nothing
             : Seconds is { } s && s > 0 && s < TimeSpan.MaxValue.TotalSeconds
                 ? TimeFormatUtils.FormatMostSignificantUnits(TimeSpan.FromSeconds(s), 2, TimeUnits.Seconds, true, true, false)
-            : Seconds == null && Step.FromBar ? "No rate" : Nothing;
+            : Seconds == null && Step.FromBar ? UiText.Get("No rate") : Nothing;
     }
 
     readonly List<Row> _rows = new();

@@ -202,7 +202,7 @@ sealed partial class SimView
         var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         line.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         var bar = _sideways = new HScrollBar { MinValue = 0, Step = 1, FocusMode = Control.FocusModeEnum.None };
-        bar.TooltipText = "More numbers than the window has room for: move them sideways. The enemy stays in place.";
+        bar.TooltipText = UiText.Get("More numbers than the window has room for: move them sideways. The enemy stays in place.");
         bar.ValueChanged += value =>
         {
             _offset = (float)value;
@@ -545,7 +545,7 @@ sealed partial class SimView
             if (text == null) same.Add(name);
             else yield return Stat(name, text, Tint(verdict), note);
         }
-        if (same.Count > 0) yield return Wrapped("The same: " + string.Join(", ", same), 250, GameStyle.TextGrey, 12);
+        if (same.Count > 0) yield return Wrapped(UiText.Get("The same: ") + string.Join(", ", same), 250, GameStyle.TextGrey, 12);
     }
 
     // The lines of Compared in words: each column's name, what it shows (null for a column that goes into "The same"), its
@@ -576,7 +576,7 @@ sealed partial class SimView
             }
             // There is no percent of nothing: this setup's own number against the other's 0. Above a ±, the change is
             // written as the ± is (SameDiceNote).
-            string text = theirs == 0 ? column.Text(r) + " vs 0" : change ?? Change(mine, theirs);
+            string text = theirs == 0 ? column.Text(r) + UiText.Get(" vs 0") : change ?? Change(mine, theirs);
             yield return (name, text, verdict, note);
         }
     }
@@ -632,7 +632,7 @@ sealed partial class SimView
     {
         Verdict.Luck => SimRanges.Words(Verdict.Luck) + by switch
         {
-            Ground.Moment => ", no range",
+            Ground.Moment => UiText.Get(", no range"),
             Ground.Deaths or Ground.Kills or Ground.Runs => ", " + Reason(by),
             _ => "",
         },
@@ -646,12 +646,12 @@ sealed partial class SimView
     // and a scan made before the ranges, whose foot says it was judged without them.
     static string? Reason(Ground by) => by switch
     {
-        Ground.Deaths => "by the deaths",
-        Ground.Kills => "by the kills",
-        Ground.Runs => "by the runs",
-        Ground.Game => "by the game's own numbers",
-        Ground.RealZero => "not trained by one of the two",
-        Ground.Short => "without a range",
+        Ground.Deaths => UiText.Get("by the deaths"),
+        Ground.Kills => UiText.Get("by the kills"),
+        Ground.Runs => UiText.Get("by the runs"),
+        Ground.Game => UiText.Get("by the game's own numbers"),
+        Ground.RealZero => UiText.Get("not trained by one of the two"),
+        Ground.Short => UiText.Get("without a range"),
         _ => null,
     };
 
@@ -662,10 +662,10 @@ sealed partial class SimView
     // issue #63). A grey line says why itself. For results with ranges; Compare says of a scan made before them that it is
     // judged without them.
     static string ColourFoot(string colours, string what, bool sameDice, bool lineSays) =>
-        $"{colours} only where the two 95% ranges do not overlap" + (sameDice ? $", or with the same dice where {what} is larger than its ±" : "") +
+        UiText.Format($"{colours} only where the two 95% ranges do not overlap") + (sameDice ? UiText.Format($", or with the same dice where {what} is larger than its ±") : "") +
         (lineSays ? ", " + LineSays : "") + ".";
 
-    const string LineSays = "or where a line says what decided it";
+    static readonly string LineSays = UiText.Get("or where a line says what decided it");
 
     // Green when better, red when worse; grey when it could be luck; white for the same, or a number neither way better.
     static Color Tint(Verdict verdict) => verdict switch
@@ -684,8 +684,8 @@ sealed partial class SimView
 
     Button ColumnsButton()
     {
-        _columnsButton = _s.GameButton("Columns", "TexturedButton4x", 12);
-        _columnsButton.TooltipText = "Choose which numbers the list shows, and in which order";
+        _columnsButton = _s.GameButton(UiText.Get("Columns"), "TexturedButton4x", 12);
+        _columnsButton.TooltipText = UiText.Get("Choose which numbers the list shows, and in which order");
         _columnsButton.Pressed += OpenColumns;
         return _columnsButton;
     }
@@ -696,7 +696,7 @@ sealed partial class SimView
         ClosePicker();
         if (wasOpen) return;   // the button is a switch, as History's is
         const float width = 560, height = 520, orderWidth = 200;
-        VBoxContainer column = StartPicker("columns", "Columns", width, height);
+        VBoxContainer column = StartPicker("columns", UiText.Get("Columns"), width, height);
 
         // One click puts a set of columns in place of the ticks; they can be changed afterwards.
         var presets = _s.Spaced(new HBoxContainer(), 4);
@@ -716,14 +716,14 @@ sealed partial class SimView
 
         // Left: every number the simulator has, in groups that fold, with a tick each.
         var numbers = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 6);
-        var search = _columnsSearch = new LineEdit { PlaceholderText = "Search numbers...", ClearButtonEnabled = true };
+        var search = _columnsSearch = new LineEdit { PlaceholderText = UiText.Get("Search numbers..."), ClearButtonEnabled = true };
         search.AddThemeFontSizeOverride("font_size", _s.Px(14));
         numbers.AddChild(search);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 2);
         scroll.AddChild(list);
         numbers.AddChild(scroll);
-        Label none = _s.Text("No number matches.", GameStyle.TextGrey, 13);
+        Label none = _s.Text(UiText.Get("No number matches."), GameStyle.TextGrey, 13);
         none.HorizontalAlignment = HorizontalAlignment.Center;
         none.Visible = false;
         numbers.AddChild(none);
@@ -731,12 +731,12 @@ sealed partial class SimView
 
         // Right: the columns as the list shows them, from left to right.
         var shownSide = _s.Spaced(new VBoxContainer { CustomMinimumSize = new Vector2(_s.Px(orderWidth), 0) }, 6);
-        shownSide.AddChild(Caption("In the list, from left to right"));
+        shownSide.AddChild(Caption(UiText.Get("In the list, from left to right")));
         var orderScroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var order = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 2);
         orderScroll.AddChild(order);
         shownSide.AddChild(orderScroll);
-        Label bestNote = Wrapped("Best for always shows the XP of the skill you train, first when it is not ticked.", orderWidth, GameStyle.TextDim, 11);
+        Label bestNote = Wrapped(UiText.Get("Best for always shows the XP of the skill you train, first when it is not ticked."), orderWidth, GameStyle.TextDim, 11);
         shownSide.AddChild(bestNote);
         sides.AddChild(shownSide);
 
@@ -745,11 +745,11 @@ sealed partial class SimView
         summary.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         summary.ClipText = true;
         foot.AddChild(summary);
-        Button reset = _s.GameButton("Reset", "TexturedButton4x", 13);
-        reset.TooltipText = "Back to the columns the list starts with: Kills, XP, Gold, Food, Food/kill, Deaths, Low HP";
+        Button reset = _s.GameButton(UiText.Get("Reset"), "TexturedButton4x", 13);
+        reset.TooltipText = UiText.Get("Back to the columns the list starts with: Kills, XP, Gold, Food, Food/kill, Deaths, Low HP");
         reset.Pressed += () => SetColumns(SimColumns.Default);
         foot.AddChild(reset);
-        Button done = _s.GameButton("Done", "TexturedButton4x", 13);
+        Button done = _s.GameButton(UiText.Get("Done"), "TexturedButton4x", 13);
         done.Pressed += ClosePicker;
         foot.AddChild(done);
         column.AddChild(foot);
@@ -789,9 +789,9 @@ sealed partial class SimView
                 title.TooltipText = c.Name;
                 title.MouseFilter = Control.MouseFilterEnum.Pass;
                 line.AddChild(title);
-                line.AddChild(MoveButton("left", "Move it left in the list", at > 0, () => SetColumns(Moved(keys, at, -1))));
-                line.AddChild(MoveButton("right", "Move it right in the list", at < keys.Count - 1, () => SetColumns(Moved(keys, at, 1))));
-                line.AddChild(SmallButton("X", "TexturedButtonCancel2x", "Take it out of the list", keys.Count > 1, () => SetColumns(keys.Where((_, j) => j != at))));
+                line.AddChild(MoveButton("left", UiText.Get("Move it left in the list"), at > 0, () => SetColumns(Moved(keys, at, -1))));
+                line.AddChild(MoveButton("right", UiText.Get("Move it right in the list"), at < keys.Count - 1, () => SetColumns(Moved(keys, at, 1))));
+                line.AddChild(SmallButton("X", "TexturedButtonCancel2x", UiText.Get("Take it out of the list"), keys.Count > 1, () => SetColumns(keys.Where((_, j) => j != at))));
                 order.AddChild(line);
             }
         }
@@ -804,7 +804,7 @@ sealed partial class SimView
             syncing = false;
             FillOrder();
             int count = _state.Columns.Count(k => ColumnOf(k) != null);
-            summary.Text = $"{count} of {Catalog.Count} shown" + (_cellsWidth > _numbersWidth ? "  ·  the list scrolls sideways" : "");
+            summary.Text = UiText.Format($"{count} of {Catalog.Count} shown") + (_cellsWidth > _numbersWidth ? UiText.Get("  ·  the list scrolls sideways") : "");
             bestNote.Visible = _state.BestMode && !_state.Columns.Contains("xp");
         }
 
@@ -816,7 +816,7 @@ sealed partial class SimView
             var heading = new Button
             {
                 Text = group, Flat = true, Alignment = HorizontalAlignment.Left, FocusMode = Control.FocusModeEnum.None,
-                MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = $"Fold or open {group}",
+                MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = UiText.Format($"Fold or open {group}"),
             };
             heading.AddThemeFontSizeOverride("font_size", _s.Px(12));
             if (GameStyle.SemiBold is { } font) heading.AddThemeFontOverride("font", font);

@@ -23,7 +23,9 @@
   <a href="#questions">Questions</a> ·
   <a href="#how-they-are-built">How they are built</a> ·
   <a href="#building-from-source">Building from source</a> ·
-  <a href="#credits">Credits</a>
+  <a href="#credits">Credits</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="README.es.md">Español</a>
 </p>
 
 <p align="center">

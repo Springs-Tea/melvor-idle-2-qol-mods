@@ -275,7 +275,7 @@ sealed class Scan
     [JsonIgnore] public bool Stopped => Results.Count < Asked;
     [JsonIgnore] public int Fights => Results.Select(r => r.Target.FightKey).Distinct().Count();
     [JsonIgnore] public bool Compare => SetupKeyB != null;
-    [JsonIgnore] public string Title => (Compare ? "A against B: " : "") + (BestMode ? "Best for " + (TrainSkillName == "" ? "combat XP" : TrainSkillName) : Where);
+    [JsonIgnore] public string Title => (Compare ? UiText.Get("A against B: ") : "") + (BestMode ? UiText.Get("Best for ") + (TrainSkillName == "" ? UiText.Get("combat XP") : TrainSkillName) : Where);
     /// <summary>The setup it was made with, or the two: "A: Warrior, B: Mage".</summary>
     [JsonIgnore] public string Setups => Compare ? $"A: {SetupLabel}, B: {SetupLabelB}" : SetupLabel;
 
@@ -290,13 +290,13 @@ static class SimText
     /// A setup's name with the stance chosen for it in Fights (issue #51), as its spell is named in it: "Loadout 1, Fire
     /// Strike, Defensive stance". The name alone when none was chosen.
     /// </summary>
-    public static string WithStance(string label, string stanceName) => stanceName == "" ? label : $"{label}, {stanceName} stance";
+    public static string WithStance(string label, string stanceName) => stanceName == "" ? label : UiText.Format($"{label}, {stanceName} stance");
 
     /// <summary>"3s", "5m", "5m 3s", "2h", "2h 10m".</summary>
     public static string Clock(double seconds)
     {
         var t = TimeSpan.FromSeconds(seconds);
-        return t.TotalHours >= 1 ? (t.Minutes == 0 ? $"{(int)t.TotalHours}h" : $"{(int)t.TotalHours}h {t.Minutes}m")
-             : t.TotalMinutes >= 1 ? (t.Seconds == 0 ? $"{t.Minutes}m" : $"{t.Minutes}m {t.Seconds}s") : $"{t.Seconds}s";
+        return t.TotalHours >= 1 ? (t.Minutes == 0 ? UiText.Format($"{(int)t.TotalHours}h") : UiText.Format($"{(int)t.TotalHours}h {t.Minutes}m"))
+             : t.TotalMinutes >= 1 ? (t.Seconds == 0 ? UiText.Format($"{t.Minutes}m") : UiText.Format($"{t.Minutes}m {t.Seconds}s")) : UiText.Format($"{t.Seconds}s");
     }
 }

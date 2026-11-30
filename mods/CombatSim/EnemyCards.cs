@@ -213,9 +213,9 @@ sealed class EnemyCards
         // deaths per hour.
         string skill = scan.BestMode && scan.TrainSkillName != "" ? " " + scan.TrainSkillName : "";
         string deaths = SimView.Fmt(r.DeathsPerHour);
-        string rest = $"{SimView.Fmt(scan.Rank(r))}{skill} XP/h · " +
-                      (r.Deaths == 0 ? "no deaths" : deaths == "1" ? "1 death/h" : deaths + " deaths/h");
-        string verdict = !same ? "Other setup" : r.Safe is { } safe ? safe ? "Safe" : "Risky" : "";
+        string rest = UiText.Format($"{SimView.Fmt(scan.Rank(r))}{skill} XP/h · ") +
+                      (r.Deaths == 0 ? UiText.Get("no deaths") : deaths == "1" ? UiText.Get("1 death/h") : deaths + UiText.Get(" deaths/h"));
+        string verdict = !same ? UiText.Get("Other setup") : r.Safe is { } safe ? safe ? UiText.Get("Safe") : UiText.Get("Risky") : "";
         Color tint = !same ? GameStyle.TextDim : r.Safe is { } good ? good ? GameStyle.Good : GameStyle.Bad : GameStyle.TextPaper;
         Set(line.Verdict, verdict, tint);
         line.Verdict.Visible = verdict != "";
@@ -243,20 +243,20 @@ sealed class EnemyCards
     {
         var tip = new StringBuilder();
         // The stance the scan fought in (issue #51); a scan made before that was kept names the one of a Best for line.
-        string stance = r.StanceShown != "" ? $", {r.StanceShown} stance" : "";
-        tip.Append(same ? "Combat Simulator: your newest scan with what you have on now, " : "Combat Simulator: your newest scan of this fight, ")
+        string stance = r.StanceShown != "" ? UiText.Format($", {r.StanceShown} stance") : "";
+        tip.Append(same ? UiText.Get("Combat Simulator: your newest scan with what you have on now, ") : UiText.Get("Combat Simulator: your newest scan of this fight, "))
            .Append(SimView.Ago(scan.At)).Append('\n')
-           .Append($"{SimText.Clock(r.Hours * 3600)} of fighting{stance}, {(scan.Unlimited ? "unlimited supplies" : "supplies from the bank")}\n");
+           .Append(UiText.Format($"{SimText.Clock(r.Hours * 3600)} of fighting{stance}, {(scan.Unlimited ? UiText.Get("unlimited supplies") : UiText.Get("supplies from the bank"))}\n"));
         if (!same)
-            tip.Append("It was made with other equipment, stance, spell, food or prayers than you have on now.\n")
-               .Append("Simulate again for Safe or Risky.\n");
-        else if (r.Deaths > 0) tip.Append("Risky: you died in this scan.\n");
+            tip.Append(UiText.Get("It was made with other equipment, stance, spell, food or prayers than you have on now.\n"))
+               .Append(UiText.Get("Simulate again for Safe or Risky.\n"));
+        else if (r.Deaths > 0) tip.Append(UiText.Get("Risky: you died in this scan.\n"));
         else if (r is { MaxEnemyHit: { } hit, AutoEatHp: { } eat })
-            tip.Append(eat <= 0 ? "Risky: auto eat cannot heal you here (no food selected, none left, or no auto eat).\n"
-                : hit < eat ? $"Safe: no deaths, and the biggest hit ({hit:N0}) stays under your auto-eat point ({eat:#,0.#} HP).\n"
-                : $"Risky: the biggest hit ({hit:N0}) does not stay under your auto-eat point ({eat:#,0.#} HP).\n");
+            tip.Append(eat <= 0 ? UiText.Get("Risky: auto eat cannot heal you here (no food selected, none left, or no auto eat).\n")
+                : hit < eat ? UiText.Format($"Safe: no deaths, and the biggest hit ({hit:N0}) stays under your auto-eat point ({eat:#,0.#} HP).\n")
+                : UiText.Format($"Risky: the biggest hit ({hit:N0}) does not stay under your auto-eat point ({eat:#,0.#} HP).\n"));
         if (r.Note != "") tip.Append(r.Note).Append('\n');
-        return tip.Append("Click to see the scan in the simulator").ToString();
+        return tip.Append(UiText.Get("Click to see the scan in the simulator")).ToString();
     }
 
     void Open(Line line)

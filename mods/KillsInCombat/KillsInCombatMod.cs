@@ -62,8 +62,8 @@ public class KillsInCombatMod : IMod
         if (enemy == null || !_name!.IsVisibleInTree()) { _tag!.Visible = false; return; }
 
         double kills = combat.Statistics.EnemyKilled.GetValue(enemy);
-        _count!.Text = kills.ToString("N0");
-        _tag!.TooltipText = $"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}";
+        _count!.Text = kills.ToString("N0", UiText.Culture);
+        _tag!.TooltipText = UiText.Format($"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}");
         _tag.Visible = true;
         GameStyle.PlaceAfterText(_name, _tag);
     }

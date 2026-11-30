@@ -1,0 +1,22 @@
+{
+  "Combat Goals": "Metas de combate",
+  "1 minute": "1 minuto",
+  "5 minutes": "5 minutos",
+  "10 minutes": "10 minutos",
+  "30 minutes": "30 minutos",
+  "XP rates are averaged over this much recent play": "La tasa de XP se calcula con este intervalo de juego reciente",
+  "Waiting for combat XP...": "Esperando a que ganes XP en combate…",
+  "Current level": "Nivel actual",
+  "/hr": "/h",
+  "left to": "para llegar a",
+  "Level goal": "Nivel objetivo",
+  "Combat Goals: time left to a level goal for each combat skill (F10)": "Metas de combate: tiempo para alcanzar el nivel que elegiste en cada habilidad (F10)",
+  "now": "ahora",
+  "years": "años",
+  "{0}d {1}h {2}m": "{0} d {1} h {2} min",
+  "{0}h {1}m": "{0} h {1} min",
+  "{0}m {1}s": "{0} min {1} s",
+  "{0}s": "{0} s",
+  "until Stop Condition": "hasta que se cumpla la condición de parada",
+  "{0} until the stop ends the action, at the recent pace.": "Al ritmo actual, faltan {0} para que la condición detenga la actividad."
+}

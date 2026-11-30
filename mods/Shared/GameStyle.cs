@@ -345,7 +345,7 @@ public sealed class GameStyle(float scale = 1f)
     public static Label? CountOf(Node tag) => tag.GetNodeOrNull<Label>("Row/Count");
 
     /// <summary>"once", "twice", "1,204 times".</summary>
-    public static string Times(double count) => count == 1 ? "once" : count == 2 ? "twice" : $"{count:N0} times";
+    public static string Times(double count) => count == 1 ? UiText.Get("once") : count == 2 ? UiText.Get("twice") : UiText.Format($"{count:N0} times");
 
     /// <summary>
     /// Puts <paramref name="tag"/> right after the text of <paramref name="label"/>. In a row (a box

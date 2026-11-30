@@ -1,0 +1,14 @@
+{
+  "Despite your defeat, all your items remain safe.": "Conservas todos tus objetos pese a la derrota.",
+  "Your defeat came at a cost:": "Esto es lo que perdiste al caer:",
+  "While You Were Away": "Durante tu ausencia",
+  "Event Log": "Registro de eventos",
+  "Away Summary: what changed while you were away": "Resumen de ausencia: qué cambió mientras estabas fuera",
+  "Away Summary": "Resumen de ausencia",
+  "No away summary yet.": "Todavía no hay un resumen.",
+  "Settings": "Ajustes",
+  "Away summaries": "Resúmenes de ausencia",
+  "Minutes away": "Minutos de ausencia",
+  "[center][b]You were away for {0:numbertime(ms):auto}[/b][/center]": "[center][b]Estuviste fuera {0:numbertime(ms):auto}[/b][/center]",
+  "{0} after you left": "{0} después de que te fueras"
+}
