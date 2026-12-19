@@ -53,6 +53,9 @@ spot gives, the spot, its location, and per hour:
 | **Gold** | What the catches of an hour sell for. |
 | **Bait** | The bait selected on the Fishing page, used per hour. Only there while a bait is selected. |
 
+- **Search by fishing spot or location.** Try part of a spot name and part of its location together. The
+  count and gold highlights follow the matches. Clear the search with the X in the box to return to your
+  place in the list.
 - **The best number of each column is gold**: the shortest time, the most catches, XP and gold. Bait has no
   best, since the fastest spot always uses the most.
 - **Click a column's name to sort by it.** The first click puts the best spots on top, the next turns the

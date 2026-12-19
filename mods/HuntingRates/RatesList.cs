@@ -112,6 +112,7 @@ sealed class RatesList
     }
 
     readonly GameStyle _s;
+    readonly SkillListSearch _search;
     readonly List<RateColumn> _columns;
     readonly BonusNames _names;
     readonly Func<string?> _noTool;
@@ -134,7 +135,7 @@ sealed class RatesList
     /// <param name="names">The game's names of an animal's chances, once they have been read (BonusNames).</param>
     /// <param name="noTool">The page's words for an animal that needs no tool, or null.</param>
     /// <param name="clicked">A line was clicked: its animal, to show on the Hunting page.</param>
-    public RatesList(GameStyle style, List<RateColumn> columns, string sort, bool descending,
+    public RatesList(GameStyle style, SkillListSearch.Query query, Action<Action> guard, List<RateColumn> columns, string sort, bool descending,
         BonusNames names, Func<string?> noTool, Action<string, bool> sorted, Action<AnimalRates> clicked)
     {
         _s = style;
@@ -180,6 +181,10 @@ sealed class RatesList
         _empty.Hide();
         body.AddChild(_empty);
 
+        _search = new SkillListSearch(_s, query, "Search by animal or location...", _scroll, _empty, guard);
+        body.AddChild(_search.Root);
+        body.MoveChild(_search.Root, 0);
+
         // Why whole columns show "-", when they do, said once (OverviewView's note: wrapped, grey, 12).
         _note = _s.Text("", GameStyle.TextGrey, 12);
         _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -202,6 +207,23 @@ sealed class RatesList
     /// </summary>
     public bool Show(IReadOnlyList<AnimalRates> animals, string note)
     {
+        _search.Show(animals, static row => (row.Name, row.Location), DrawRows);
+        // Other words may take another number of lines: the window is fitted again then too.
+        bool said = _note.Text != note || _noteShown != (note != "");
+        if (_note.Text != note) _note.Text = note;
+        _note.Visible = note != "";
+        _noteShown = _note.Visible;
+        // Size the window from the whole list so it stays put while typing.
+        int shown = Math.Clamp(animals.Count, 1, MostRows);
+        if (shown == _shownRows && !said) return false;
+        _shownRows = shown;
+        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
+        _empty.CustomMinimumSize = _scroll.CustomMinimumSize;
+        return true;
+    }
+
+    void DrawRows(IReadOnlyList<AnimalRates> all, IReadOnlyList<AnimalRates> animals)
+    {
         PaintHeaders();
         var gone = new HashSet<ActiveHuntingAnimal>(_rows.Keys, ReferenceEqualityComparer.Instance);
         var best = Best(animals);
@@ -215,10 +237,15 @@ sealed class RatesList
                 _lines.AddChild(row.Button);
                 _rows.Add(animal.Active, row);
             }
+            row.Button.Visible = true;
             Fill(row, animal, best);
             if (row.Button.GetIndex() != index) _lines.MoveChild(row.Button, index);
             index++;
         }
+        // Keep the buttons hidden only by the search, ready for the next keystroke.
+        if (animals.Count < all.Count)
+            foreach (var item in all)
+                if (gone.Remove(item.Active)) _rows[item.Active].Button.Hide();
         // An animal the page no longer shows (another character's, or one hidden again by the game).
         foreach (ActiveHuntingAnimal animal in gone)
         {
@@ -227,18 +254,6 @@ sealed class RatesList
             old.QueueFree();
             _rows.Remove(animal);
         }
-        _empty.Visible = index == 0;
-        _scroll.Visible = index > 0;
-        // Other words may take another number of lines: the window is fitted again then too.
-        bool said = _note.Text != note || _noteShown != (note != "");
-        if (_note.Text != note) _note.Text = note;
-        _note.Visible = note != "";
-        _noteShown = _note.Visible;
-        int shown = Math.Clamp(index, 1, MostRows);
-        if (shown == _shownRows && !said) return false;
-        _shownRows = shown;
-        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
-        return true;
     }
 
     // ---- sorting (SimViewColumns.cs: SortedBy, SortBy, Sorted) -------------------------------------------------------
@@ -510,7 +525,7 @@ sealed class RatesList
 #if DEVTOOLS
     /// <summary>Development: the lines as they are drawn, top to bottom, with the picture each shows.</summary>
     public IEnumerable<(AnimalRates Animal, Button Button, string Drawn, Texture2D? Picture)> DevLines() => _lines.GetChildren().OfType<Button>()
-        .Where(b => !b.IsQueuedForDeletion())
+        .Where(b => b.Visible && !b.IsQueuedForDeletion())
         .Select(b => _rows.Values.First(r => r.Button == b))
         .Select(r => (r.Animal!, r.Button,
             $"'{r.Name.Text}' ({Colour(r.Name)}) '{r.Place.Text}' ({Colour(r.Place)}) '{r.Level.Text}' | " +

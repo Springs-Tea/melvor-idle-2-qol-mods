@@ -63,6 +63,9 @@ with your character as it is now:
 | **Food** | About this much food per hour, with the food chosen for Thieving (see [What is counted](#what-is-counted)). |
 | **Safe** | **Safe**, in the game's green: no failure can take you from the point where auto eat steps in to 0 HP. **Risky**, in red: one can. As the Combat Simulator's Safe column says for a fight. |
 
+- **Search by target or place.** This narrows your chosen list, including Best for. A target shown as ???
+  stays anonymous. The count and gold highlights follow the matches. Clear the search with the X in the
+  box to return to your place in the list.
 - **The best number of each column is gold**, when the targets do not all have the same one: the highest
   success, XP and gold, the shortest time, the soonest rare item, the least food. The other numbers are white.
 - **Click a column's name to sort by it.** The first click puts the best targets on top, the next turns the

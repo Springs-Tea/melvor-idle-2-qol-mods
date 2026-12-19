@@ -255,8 +255,6 @@ public partial class MiningRatesMod
     static extern Int32FormattedLabel XpLabel(SkillXPPanel panel);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_XPTooltip")]
     static extern TextTooltip? XpTooltip(SkillXPPanel panel);
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    static extern ref List<string> Content(TextTooltip tooltip);
 
     // One item of a card's per-hit or per-break list, as the card shows it.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isChance")]
@@ -1566,7 +1564,7 @@ public partial class MiningRatesMod
 
     static string DevWordsOf(string text) => StringUtils.StripBBCode(text).Trim();
 
-    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "none" : DevWordsOf(string.Join(" / ", Content(tooltip) ?? []));
+    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "none" : DevWordsOf(string.Join(" / ", DevTooltipLines.Read(tooltip)));
 
     void DevStrip()
     {
@@ -2262,7 +2260,7 @@ public partial class MiningRatesMod
         if (now != s.Shown) moved.Add($"at the read: {DevNumbersText(now)}");
         if (content != s.ShownContent) moved.Add($"its words at the read: '{content}'");
         // Its parts joined by line breaks, as the game's words are written, for the reading (the log joins them with " / ").
-        string whole = DevWordsOf(string.Join("\n", Content(tip) ?? []));
+        string whole = DevWordsOf(string.Join("\n", DevTooltipLines.Read(tip)));
         DevRockNumbers first = s.Shown.Value;
         DevLog($"break rule | the card of {rock.Recipe.Id}, the pointer on {s.Aimed}, the tooltip {state}: its label '{CardBreak(s.Card).Text}', its tooltip '{content}'" +
             $"{(tip.IsVisibleInTree() ? "" : " (filled, not seen on the screen)")} | " +

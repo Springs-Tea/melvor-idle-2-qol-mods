@@ -22,7 +22,7 @@ sealed class BonusNames
 {
     // Which stat a row of the game's list shows. Private: one that is gone after a game update throws when it is first
     // used, and the names are then given up for good, with one line in the log.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stats")]
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stat")]
     static extern ModifierStatNodes? Nodes(ModifierStatLabel label);
 
     readonly Dictionary<string, string> _names = new();

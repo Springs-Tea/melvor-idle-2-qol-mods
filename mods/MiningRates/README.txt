@@ -10,6 +10,10 @@ picture, its category, and:
   - XP: Mining XP per hour.
   - Gold: what the ore and the other items of an hour sell for.
 
+Search by rock or category. The search follows the Mining page's setting for hidden rocks.
+The count and gold highlights follow the matches. Clear the search with the X in the box
+to return to your place in the list.
+
 The best number of each column is gold; click a column's name to sort by it, and again to
 turn the order around. A rock you cannot mine yet is greyed, with the level it needs. The
 rock you are mining has a lit outline. A rock you hid on the Mining page is listed only

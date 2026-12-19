@@ -61,6 +61,9 @@ category, and:
   takes from the tree's hit points and your chances: a hit takes 1 hit point and a double hit 2, as measured
   in the game, and a weak spot and an instant cut take what the game's words for them say. See
   [What is counted](#what-is-counted).
+- **Search by tree or category.** The search follows the Woodcutting page's setting for hidden trees. The
+  count and gold highlights follow the matches. Clear the search with the X in the box to return to your
+  place in the list.
 - **The best number of each column is gold.**
 - **Click a column's name to sort by it.** The first click puts the best trees on top, the next turns the
   order around. "Tree" goes back to the order of the page. The name the list is sorted by is gold, with the

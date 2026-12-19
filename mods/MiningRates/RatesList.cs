@@ -90,6 +90,7 @@ sealed class RatesList
     }
 
     readonly GameStyle _s;
+    readonly SkillListSearch _search;
     readonly List<RateColumn> _columns;
     readonly Func<string, string?> _bonusName;
     readonly Action<string, bool> _sorted;
@@ -109,7 +110,7 @@ sealed class RatesList
 
     /// <param name="bonusName">The game's name of a bonus that is not counted, once it has been read (BonusNames).</param>
     /// <param name="clicked">A line was clicked: its rock, to show on the Mining page.</param>
-    public RatesList(GameStyle style, List<RateColumn> columns, string sort, bool descending,
+    public RatesList(GameStyle style, SkillListSearch.Query query, Action<Action> guard, List<RateColumn> columns, string sort, bool descending,
         Func<string, string?> bonusName, Action<string, bool> sorted, Action<RockRates> clicked)
     {
         _s = style;
@@ -153,6 +154,10 @@ sealed class RatesList
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.Hide();
         body.AddChild(_empty);
+
+        _search = new SkillListSearch(_s, query, "Search by rock or category...", _scroll, _empty, guard);
+        body.AddChild(_search.Root);
+        body.MoveChild(_search.Root, 0);
     }
 
     public int ScrollAt
@@ -167,6 +172,18 @@ sealed class RatesList
     /// </summary>
     public bool Show(IReadOnlyList<RockRates> rocks)
     {
+        _search.Show(rocks, static row => (row.Name, row.Category), DrawRows);
+        // Size the window from the whole list so it stays put while typing.
+        int shown = Math.Clamp(rocks.Count, 1, MostRows);
+        if (shown == _shownRows) return false;
+        _shownRows = shown;
+        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
+        _empty.CustomMinimumSize = _scroll.CustomMinimumSize;
+        return true;
+    }
+
+    void DrawRows(IReadOnlyList<RockRates> all, IReadOnlyList<RockRates> rocks)
+    {
         PaintHeaders();
         var gone = new HashSet<MiningRock>(_rows.Keys, ReferenceEqualityComparer.Instance);
         var best = Best(rocks);
@@ -180,10 +197,15 @@ sealed class RatesList
                 _lines.AddChild(row.Button);
                 _rows.Add(rock.Rock, row);
             }
+            row.Button.Visible = true;
             Fill(row, rock, best);
             if (row.Button.GetIndex() != index) _lines.MoveChild(row.Button, index);
             index++;
         }
+        // Keep the buttons hidden only by the search, ready for the next keystroke.
+        if (rocks.Count < all.Count)
+            foreach (var item in all)
+                if (gone.Remove(item.Rock)) _rows[item.Rock].Button.Hide();
         // A rock the game no longer shows (another character's, hidden by the player, or hidden by a game update).
         foreach (MiningRock rock in gone)
         {
@@ -192,13 +214,6 @@ sealed class RatesList
             old.QueueFree();
             _rows.Remove(rock);
         }
-        _empty.Visible = index == 0;
-        _scroll.Visible = index > 0;
-        int shown = Math.Clamp(index, 1, MostRows);
-        if (shown == _shownRows) return false;
-        _shownRows = shown;
-        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
-        return true;
     }
 
     // ---- sorting (SimViewColumns.cs: SortedBy, SortBy, Sorted) -------------------------------------------------------
@@ -465,7 +480,7 @@ sealed class RatesList
 #if DEVTOOLS
     /// <summary>Development: the lines as they are drawn, top to bottom, with the picture each shows.</summary>
     public IEnumerable<(RockRates Rock, Button Button, string Drawn, Texture2D? Picture)> DevLines() => _lines.GetChildren().OfType<Button>()
-        .Where(b => !b.IsQueuedForDeletion())
+        .Where(b => b.Visible && !b.IsQueuedForDeletion())
         .Select(b => _rows.Values.First(r => r.Button == b))
         .Select(r => (r.Rock!, r.Button,
             $"'{r.Name.Text}' ({Colour(r.Name)}) '{r.Place.Text}' ({Colour(r.Place)}) '{r.Level.Text}' | " +

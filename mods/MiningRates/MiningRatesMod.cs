@@ -45,6 +45,7 @@ public partial class MiningRatesMod : IMod
     readonly HashSet<string> _reported = new();
     ModContext _ctx = null!;
     Settings _settings = new();
+    SkillListSearch.Query _query = new();
     Game? _game;
     MiningEntity? _mining;
     MiningActiveView? _page;
@@ -303,7 +304,7 @@ public partial class MiningRatesMod : IMod
         for (int pass = 0; ; pass++)
         {
             _window = new GameWindow(_ctx.Tree, Title, scale, at, canMinimise: true, minimised: _settings.Minimised, bottomInset: footer);
-            _list = new RatesList(_window.Style, RateColumn.All(), _settings.Sort, _settings.Descending,
+            _list = new RatesList(_window.Style, _query, Click, RateColumn.All(), _settings.Sort, _settings.Descending,
                 _bonusNames.Of, (key, descending) => Click(() => Sorted(key, descending)), rock => Click(() => ShowOnPage(rock)));
             _window.Body.AddChild(_list.Root);
             _list.Show(rocks);
@@ -625,6 +626,7 @@ public partial class MiningRatesMod : IMod
     // Another character, or none: nothing of the one before is kept but the settings.
     void Detach()
     {
+        _query = new();
 #if DEVTOOLS
         // A development request's listeners on the game are taken off with the character they were hung on.
         try { DevUnwatchAll(); } catch { }

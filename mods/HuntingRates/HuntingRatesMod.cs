@@ -84,6 +84,7 @@ public partial class HuntingRatesMod : IMod
     readonly HashSet<string> _reported = new();
     ModContext _ctx = null!;
     Settings _settings = new();
+    SkillListSearch.Query _query = new();
     Game? _game;
     HuntingEntity? _hunting;
     BankEntity? _bank;
@@ -419,7 +420,7 @@ public partial class HuntingRatesMod : IMod
         for (int pass = 0; ; pass++)
         {
             _window = new GameWindow(_ctx.Tree, Title, scale, at, canMinimise: true, minimised: _settings.Minimised, bottomInset: footer);
-            _list = new RatesList(_window.Style, RateColumn.For(), _settings.Sort, _settings.Descending, _bonusNames, () => _noTool,
+            _list = new RatesList(_window.Style, _query, Click, RateColumn.For(), _settings.Sort, _settings.Descending, _bonusNames, () => _noTool,
                 (key, descending) => Click(() => Sorted(key, descending)), animal => Click(() => ShowOnPage(animal)));
             _window.Body.AddChild(_list.Root);
             _list.Show(animals, Words.Note(animals));
@@ -1249,6 +1250,7 @@ public partial class HuntingRatesMod : IMod
     // written to the file first.
     void Detach()
     {
+        _query = new();
         WriteReadings();
         _remembered = new();
         _rememberedOf = null;

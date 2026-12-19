@@ -14,6 +14,10 @@ The hour rests on the cuts of an hour: the logs come with a cut, as a tree's car
 them under "Full Cut", and so does the XP. The window works out the hits a cut takes from
 the tree's hit points and your chances.
 
+Search by tree or category. The search follows the Woodcutting page's setting for hidden
+trees. The count and gold highlights follow the matches. Clear the search with the X in
+the box to return to your place in the list.
+
 The best number of each column is gold; click a column's name to sort by it, and again to
 turn the order around. A tree you cannot cut yet is greyed, with the level it needs. The
 tree the Woodcutting page shows has a lit outline. Hover a line for the hour at that tree:

@@ -11,6 +11,10 @@ the pictures of its fish, and per hour:
   - Gold: what the catches sell for.
   - Bait: the bait selected on the Fishing page, used per hour (only while one is selected).
 
+Search by fishing spot or location. Try part of a spot name and part of its location
+together. The count and gold highlights follow the matches. Clear the search with the X in
+the box to return to your place in the list.
+
 The best number of each column is gold; click a column's name to sort by it, and again to
 turn the order around. A spot you cannot fish yet is greyed, with the level it needs. The
 spot the Fishing page shows has a lit outline. Hover a line for the whole hour: every fish,

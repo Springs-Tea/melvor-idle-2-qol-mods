@@ -60,6 +60,9 @@ category when the page has more than one, and:
 
 - **The numbers are Recipe Rates' for the same log.** Where Recipe Rates writes a number under a log, or in
   its XP tag's tooltip, this window has the same one. See [What is counted](#what-is-counted).
+- **Search by log or category.** You can combine parts of both names in either order. The count and gold
+  highlights follow the matches. Clear the search with the X in the box to return to your place in the
+  list.
 - **The best XP, Gold and Time are gold**: the most XP and gold, the least time; a best of 0 is not marked.
   Input and Cost have no best: you do not choose a log for them alone, since more input an hour, or a dearer
   one, is as much a faster pace or a better log as a greater cost.

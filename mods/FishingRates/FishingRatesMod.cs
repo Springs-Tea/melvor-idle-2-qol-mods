@@ -44,6 +44,7 @@ public partial class FishingRatesMod : IMod
     readonly HashSet<string> _reported = new();
     ModContext _ctx = null!;
     Settings _settings = new();
+    SkillListSearch.Query _query = new();
     Game? _game;
     FishingEntity? _fishing;
     BankEntity? _bank;
@@ -288,7 +289,7 @@ public partial class FishingRatesMod : IMod
         for (int pass = 0; ; pass++)
         {
             _window = new GameWindow(_ctx.Tree, Title, scale, at, canMinimise: true, minimised: _settings.Minimised, bottomInset: footer);
-            _list = new RatesList(_window.Style, RateColumn.For(bait), FishPictures(spots), _settings.Sort, _settings.Descending,
+            _list = new RatesList(_window.Style, _query, Click, RateColumn.For(bait), FishPictures(spots), _settings.Sort, _settings.Descending,
                 _bonusNames.Of, (key, descending) => Click(() => Sorted(key, descending)), spot => Click(() => OpenOnPage(spot)));
             _window.Body.AddChild(_list.Root);
             _list.Show(spots);
@@ -431,6 +432,7 @@ public partial class FishingRatesMod : IMod
     // Another character, or none: nothing of the one before is kept but the settings.
     void Detach()
     {
+        _query = new();
         LetGoOfPage();
         _window?.Free();
         if (GodotObject.IsInstanceValid(_opener)) _opener!.QueueFree();

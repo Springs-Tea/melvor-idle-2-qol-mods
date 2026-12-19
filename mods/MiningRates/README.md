@@ -54,6 +54,9 @@ category, and:
 | **XP** | Mining XP per hour, counted once per break. |
 | **Gold** | What the ore and the other items of an hour sell for. |
 
+- **Search by rock or category.** The search follows the Mining page's setting for hidden rocks. The count
+  and gold highlights follow the matches. Clear the search with the X in the box to return to your place
+  in the list.
 - **The best number of each column is gold**: the shortest time and the most ore, XP and gold.
 - **Click a column's name to sort by it.** The first click puts the best rocks on top, the next turns the
   order around. "Rock" goes back to the order of the page. The name the list is sorted by is gold, with the

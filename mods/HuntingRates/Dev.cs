@@ -1363,7 +1363,7 @@ public partial class HuntingRatesMod
                 $"{R(ours.RareChance)} [{string.Join(", ", ours.Rare.Select(sp => sp.Name))}], survey finds [{string.Join(", ", ours.SurveyFinds.Select(DevDrop))}]");
             foreach (ModifierStatLabel row in DevNative.PanelStats(panel).FindChildren("*", "", true, false).OfType<ModifierStatLabel>())
                 DevLog($"game | the panel's bonus '{DevWordsOf(row.StatName ?? "")}' = '{DevNative.RowValue(row)?.Text}' shown {row.IsVisibleInTree()}, its tooltip '{DevWordsOf(row.StatTooltipContent ?? "")}' " +
-                    $"/ '{(DevNative.RowTooltip(row) is { } tip ? DevWordsOf(string.Join(" / ", DevNative.Content(tip) ?? [])) : "")}', bound to {DevStatName(DevNative.RowStat(row), selected.Stats)}");
+                    $"/ '{(DevNative.RowTooltip(row) is { } tip ? DevWordsOf(string.Join(" / ", DevTooltipLines.Read(tip))) : "")}', bound to {DevStatName(DevNative.RowStat(row), selected.Stats)}");
             DevBonuses(selected);
             if (Native.Current(view) is { } current)
                 DevLog($"game | the panel of the hunt in progress: shown {current.IsVisibleInTree()}, hunting shown {DevNative.CurrentShown(current).IsVisibleInTree()}, " +

@@ -103,7 +103,7 @@ public partial class HuntingRatesMod
         {
             string title = "";
             try { title = DevWordsOf(DevNative.TooltipTitle(text).Text ?? ""); } catch (Exception) { }
-            string content = DevWordsOf(string.Join("\n", DevNative.Content(text) ?? []));
+            string content = DevWordsOf(string.Join("\n", DevTooltipLines.Read(text)));
             return title.Length > 0 && !content.StartsWith(title, StringComparison.Ordinal) ? title + "\n" + content : content;
         }
         return string.Join("\n", tooltip.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree())

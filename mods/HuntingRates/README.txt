@@ -39,6 +39,10 @@ the Hunting page last drew it, a black shape where the card draws one; until the
 drawn its picture, a black shape for an animal the journal counts no catch of, in colour
 once it counts one.
 
+Search by animal or location. Try part of an animal name and part of its location
+together. The count and gold highlights follow the matches. Clear the search with the X in
+the box to return to your place in the list.
+
 The best number of each column is gold; click a column's name to sort by it, and again to
 turn the order around. An animal you cannot hunt yet is greyed, with the level it needs.
 The animal the Hunting page shows has a lit outline. With the game's spider setting on, no

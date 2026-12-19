@@ -118,8 +118,6 @@ static class DevNative
     internal static extern TextTooltip? XpTooltip(SkillXPPanel panel);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_IntervalStat")]
     internal static extern ValueStatNode<double>? XpInterval(SkillXPPanel panel);
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    internal static extern ref List<string>? Content(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Title")]
     internal static extern Label TooltipTitle(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = "s_skillXpGained")]
@@ -128,8 +126,10 @@ static class DevNative
     internal static extern ref LocalizedString XpPerSecond(SkillXPPanel? owner);
 
     // A row of a list of bonuses: the stat it shows, its value as written and its own tooltip.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stats")]
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stat")]
     internal static extern ModifierStatNodes? RowStat(ModifierStatLabel row);
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stats")]
+    internal static extern ModifierStatsNodes? RowStats(ModifierStatLabel row);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ValueText")]
     internal static extern DoubleLabel RowValue(ModifierStatLabel row);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Tooltip")]
