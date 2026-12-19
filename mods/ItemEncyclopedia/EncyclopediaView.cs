@@ -1039,7 +1039,7 @@ sealed class EncyclopediaView
     {
         try
         {
-            if (owner.GetType().GetProperty(UiText.Get("Requirements"))?.GetValue(owner) is not ConditionGroup { Conditions: { } conditions }) return (0, "");
+            if (owner.GetType().GetProperty("Requirements")?.GetValue(owner) is not ConditionGroup { Conditions: { } conditions }) return (0, "");
             int level = 0;
             string skill = "";
             foreach (Condition condition in conditions)
@@ -1058,7 +1058,7 @@ sealed class EncyclopediaView
     {
         try
         {
-            foreach (string property in new[] { UiText.Get("Costs"), UiText.Get("Ingredients") })
+            foreach (string property in new[] { "Costs", "Ingredients" })
                 if (owner.GetType().GetProperty(property)?.GetValue(owner) is RecipeIngredients { Currencies: { } currencies })
                     return currencies.Where(c => c is { Currency: not null, Quantity: > 0 }).ToList();
         }

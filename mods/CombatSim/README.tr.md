@@ -1,8 +1,9 @@
 # Savaş simülatörü
 
 Bir düşmanın saatte kaç XP ve altın kazandıracağını, ne kadar yiyecek harcayacağını ve seni öldürme
-olasılığını gerçek savaşa girmeden ölç. Simülatör karakterinin o andaki durumunu kopyalar ve oyunun
-kendi savaş sistemini bu kopyada çalıştırır.
+olasılığını gerçek savaşa girmeden ölç. **Simüle et** düğmesine bastığında simülatör, oyunun kendi kayıt
+araçlarıyla açık karakterinin o andaki durumunu belleğe kopyalar. Her savaş bu kopyayla başlar. Simülatör
+kayıt dosyalarını okumaz ve diske oyun kaydı yazmaz.
 
 ## İlk tarama
 
@@ -13,6 +14,9 @@ kendi savaş sistemini bu kopyada çalıştırır.
    mühimmatı, rünü ve dua puanını kopyaya geri verir. **Bankadan** seçeneği eldeki miktarla ne kadar
    dayanabileceğini ölçer. Mühimmat veya rün biterse savaş durur. Yiyecek bittikten sonra düşman
    öldürmeden üst üste on kez ölürsen de durur. Saatlik değerler savaşın gerçekten sürdüğü süreye dayanır.
+   **Bankadan** seçeneğinde sonuçlar, ilk hangi malzemenin yetersiz kaldığını gösterir. Kuşandığın mühimmat
+   ve bankadaki stok ayrı gösterilir. Seçtiğin büyünün bir kullanımda harcadığı rünler, kalan rünlerle
+   karşılaştırılır. Bu uyarılar gerçek savaşı değiştirmez.
 3. **Donanım** bölümünde kayıtlı düzenlerinden birini seç. Bir yuvaya tıklayarak sende olmayan bir eşyayı da
    deneyebilirsin. Büyü yapan silahlarda büyüyü, **Duruş** kutusunda saldırı duruşunu seç.
    İki elli silah iki yuvayı kullanır. Diğer ele eşya seçersen iki elli silah çıkar.
@@ -145,7 +149,9 @@ yapabilirsin. 0, iş parçacığı sayısını moda bırakır. Eski taramalar ay
 
 ## Kurulum ve Türkçe seçeneği
 
-1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.
+Melvor Idle 2 0.11.9-alpha.6 için
+
+1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 veya daha yeni bir sürümü kur.
 2. Steam kütüphanesinde Melvor Idle 2’ye sağ tıkla. **Yönet → Yerel dosyalara göz at** seçeneğini aç.
 3. Modun ZIP dosyasını bu klasöre çıkar. DLL’nin yolu `mods\CombatSim\CombatSim.dll` olmalı.
 4. Steam’de oyunun **Özellikler → Genel → Başlatma seçenekleri** alanına `-- --qol-language=tr` yaz ve oyunu başlat.

@@ -11,13 +11,21 @@ tiempo alcanzan los materiales del banco.
 Funciona en Herrería, Artesanía, Fabricación de flechas, Creación de runas, Artesanía de bestias, Cocina,
 Dominio del fuego y Herboristería. Los nombres que aparezcan en el menú dependen del idioma del juego.
 
+## ¿Cuántos niveles puedo subir?
+
+Al pasar el cursor sobre la XP verás el nivel que podrías alcanzar con tus materiales y cuántos niveles
+ganarías. Si no llegas al siguiente nivel, verás cuánta XP te faltaría. La estimación parte de tu XP actual,
+cuenta solo las tandas completas y respeta el límite de nivel del juego.
+
 La estimación usa tus bonificaciones actuales, incluidas las del equipo, las pociones y la maestría.
 Las probabilidades de duplicar objetos, conservar ingredientes, saltar pasos o fallar al cocinar se
 cuentan según su promedio a largo plazo. En una tanda corta, el resultado puede variar.
 
 ## Instalación e idioma
 
-1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 o posterior.
+Para Melvor Idle 2 0.11.9-alpha.6
+
+1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 o posterior.
 2. En la biblioteca de Steam, haz clic derecho en Melvor Idle 2 y elige **Administrar → Ver archivos locales**.
 3. Extrae el ZIP del mod en esa carpeta. Debe quedar en `mods\RecipeRates\RecipeRates.dll`.
 4. En **Propiedades → General → Opciones de lanzamiento**, escribe `-- --qol-language=es` e inicia el juego.

@@ -21,6 +21,15 @@ Tarifin XP etiketinin üzerine gel. Oyunun açıklamasının altında **Bir saat
 | Ürün süresi ve başarı olasılığı | Bir ürün almak için geçen ortalama süre. Başarı kesin değilse olasılığı da görünür. |
 | Malzemelerle üretim süresi | Bankandaki stokun ne kadar yeteceği. Tek bir üretime bile yetmiyorsa kırmızı uyarı çıkar. |
 
+## Malzemelerle kaç seviye atlarım?
+
+XP etiketinin üzerine geldiğinde elindeki malzemelerle yaklaşık hangi seviyeye ulaşacağını ve kaç seviye
+kazanacağını görürsün. Bir sonraki seviyeye ulaşamıyorsan eksik XP miktarı görünür. Hesap, şu anki
+XP’nden başlar. Oyun hangi seviyeye kadar ilerlemene izin veriyorsa tahmin de orada durur.
+
+Yalnızca malzemeleri tam olan üretimler sayılır. Tahmin, malzemeleri koruma ve yemek pişirirken başarılı
+olma olasılıklarını da hesaba katar.
+
 ## Hesap nasıl yapılıyor?
 
 Oyun, donanımının, iksirlerinin, ustalığın ve yükseltmelerinin etkisini tarif değerlerine zaten katar.
@@ -37,7 +46,9 @@ Hiçbir tarifte sayı görünmüyorsa `[RecipeRates] Stopped` satırını kontro
 
 ## Kurulum ve Türkçe seçeneği
 
-1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.
+Melvor Idle 2 0.11.9-alpha.6 için
+
+1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 veya daha yeni bir sürümü kur.
 2. Steam kütüphanesinde Melvor Idle 2’ye sağ tıkla. **Yönet → Yerel dosyalara göz at** seçeneğini aç.
 3. Modun ZIP dosyasını bu klasöre çıkar. DLL’nin yolu `mods\RecipeRates\RecipeRates.dll` olmalı.
 4. Steam’de oyunun **Özellikler → Genel → Başlatma seçenekleri** alanına `-- --qol-language=tr` yaz ve oyunu başlat.

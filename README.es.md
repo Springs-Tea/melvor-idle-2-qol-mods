@@ -1,6 +1,10 @@
 # Mods de Melvor Idle 2 en español
 
-Estos diez mods tienen menús, ayudas y guías en español. En la biblioteca de Steam, abre **Melvor Idle 2 →
+Para Melvor Idle 2 0.11.9-alpha.6, instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2)
+0.3.2 o posterior. De los 16 mods del paquete, los 10 de esta lista incluyen menús, ayudas y guías en español.
+Los otros seis siguen en inglés.
+
+En la biblioteca de Steam, abre **Melvor Idle 2 →
 Propiedades → General → Opciones de lanzamiento**. Escribe `-- --qol-language=es` e inicia el juego.
 Si ya usas otras opciones de Godot, déjalas antes del primer `--`. Si ese separador ya está ahí,
 añade solamente `--qol-language=es` a continuación.

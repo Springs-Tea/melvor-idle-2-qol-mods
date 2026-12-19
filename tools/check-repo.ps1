@@ -87,18 +87,31 @@ try {
     foreach ($group in $catalogs | Group-Object { Split-Path $_ -Parent }) {
         $firstKeys = $null
         foreach ($path in $group.Group) {
-            $messages = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable
+            # Read the same strict JSON the mod reads. A hashtable would silently keep only the last
+            # translation if an English key appeared twice.
+            $catalog = [System.Text.Json.JsonDocument]::Parse((Get-Content -LiteralPath $path -Raw))
             $keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-            foreach ($entry in $messages.GetEnumerator()) {
-                $null = $keys.Add($entry.Key)
-                if ($entry.Value -isnot [string] -or [string]::IsNullOrWhiteSpace($entry.Value)) {
-                    Fail "$path : empty translation for '$($entry.Key)'."
-                    continue
+            try {
+                foreach ($entry in $catalog.RootElement.EnumerateObject()) {
+                    $key = $entry.Name
+                    if (-not $keys.Add($key)) { Fail "$path : duplicate translation for '$key'." }
+                    if ($entry.Value.ValueKind -ne 'String' -or [string]::IsNullOrWhiteSpace($entry.Value.GetString())) {
+                        Fail "$path : empty translation for '$key'."
+                        continue
+                    }
+                    $value = $entry.Value.GetString()
+                    $source = [regex]::Matches($key, $markup).Value | Sort-Object -CaseSensitive
+                    $translated = [regex]::Matches($value, $markup).Value | Sort-Object -CaseSensitive
+                    if (($source -join '|') -cne ($translated -join '|')) { Fail "$path : formatting differs for '$key'." }
+                    # A stray brace after a complete placeholder still makes string.Format throw.
+                    $slots = [regex]::Matches($key, '\{[0-9]+').Count
+                    if ($slots) {
+                        try { $null = [string]::Format($value, [object[]]::new($slots)) }
+                        catch { Fail "$path : invalid format string for '$key'." }
+                    }
                 }
-                $source = [regex]::Matches($entry.Key, $markup).Value | Sort-Object -CaseSensitive
-                $translated = [regex]::Matches($entry.Value, $markup).Value | Sort-Object -CaseSensitive
-                if (($source -join '|') -cne ($translated -join '|')) { Fail "$path : formatting differs for '$($entry.Key)'." }
             }
+            finally { $catalog.Dispose() }
             if ($null -eq $firstKeys) { $firstKeys = $keys }
             elseif (-not $keys.SetEquals($firstKeys)) { Fail "$path : languages in this folder have different message keys." }
         }

@@ -47,7 +47,9 @@ La ficha debe seguir visible al soltar **Alt**. Si no se fija o no abre el plan,
 
 ## Instalación e idioma
 
-1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 o posterior.
+Para Melvor Idle 2 0.11.9-alpha.6
+
+1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 o posterior.
 2. En la biblioteca de Steam, haz clic derecho en Melvor Idle 2 y elige **Administrar → Ver archivos locales**.
 3. Extrae el ZIP del mod en esa carpeta. Debe quedar en `mods\ItemSources\ItemSources.dll`.
 4. En **Propiedades → General → Opciones de lanzamiento**, escribe `-- --qol-language=es` e inicia el juego.

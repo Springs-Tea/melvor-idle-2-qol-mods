@@ -39,7 +39,9 @@ bir sayfada düğme görünmüyorsa günlükte `[SkillBonuses]` ile başlayan sa
 
 ## Kurulum ve Türkçe seçeneği
 
-1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.
+Melvor Idle 2 0.11.9-alpha.6 için
+
+1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 veya daha yeni bir sürümü kur.
 2. Steam kütüphanesinde Melvor Idle 2’ye sağ tıkla. **Yönet → Yerel dosyalara göz at** seçeneğini aç.
 3. Modun ZIP dosyasını bu klasöre çıkar. DLL’nin yolu `mods\SkillBonuses\SkillBonuses.dll` olmalı.
 4. Steam’de oyunun **Özellikler → Genel → Başlatma seçenekleri** alanına `-- --qol-language=tr` yaz ve oyunu başlat.

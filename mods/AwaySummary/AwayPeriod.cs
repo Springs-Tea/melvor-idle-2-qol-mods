@@ -120,8 +120,9 @@ sealed class AwayPeriod(Game game, BankEntity bank, CombatEntity combat, Currenc
         BeginEvent();
         string title = new ActionStoppedWithReasonEventLogEntry(combat.Action, string.Empty).EventTitle;
         _stops.Add(new Stop(title, _events.Count, false, false, Death: true));
-        string description = lost == null ? new LocalizedString(UiText.Get("Despite your defeat, all your items remain safe.")).Text
-            : $"{new LocalizedString(UiText.Get("Your defeat came at a cost:")).Text} {lost.Quantity:N0} {lost.Item.DisplayName.GetPluralText(lost.Quantity)}";
+        static string DefeatText(string key) => UiText.IsLocalized ? UiText.Get(key) : new LocalizedString(key).Text;
+        string description = lost == null ? DefeatText("Despite your defeat, all your items remain safe.")
+            : $"{DefeatText("Your defeat came at a cost:")} {lost.Quantity.ToString("N0", UiText.Culture)} {lost.Item.DisplayName.GetPluralText(lost.Quantity)}";
         _events.Add(new AwayEvent(Elapsed, title, description, lost?.Item.Icon ?? combat.Icon));
     }
 

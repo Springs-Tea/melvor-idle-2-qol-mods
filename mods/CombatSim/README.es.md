@@ -1,8 +1,9 @@
 # Simulador de combate
 
-¿Cuánta comida gastarías en una mazmorra? ¿Subirías más rápido con otra arma? El simulador toma una copia
-de tu personaje y ejecuta en ella los combates del juego. Puedes comparar el botín, la XP y el riesgo de
-morir antes de entrar en combate con tu personaje.
+¿Cuánta comida gastarías en una mazmorra? ¿Subirías más rápido con otra arma? Al pulsar **Simular**,
+el simulador usa las herramientas de guardado del juego para copiar en memoria el personaje que tienes
+abierto. Cada combate parte de esa copia. El simulador no lee ni escribe archivos de partida.
+Puedes comparar el botín, la XP y el riesgo de morir antes de entrar en combate con tu personaje.
 
 ## Tu primera simulación
 
@@ -13,6 +14,9 @@ morir antes de entrar en combate con tu personaje.
    munición, runas y puntos de oración que gasta. Con **Del banco**, empieza con tus existencias reales.
    Si se queda sin munición o runas, el combate termina. Si se queda sin comida y muere diez veces seguidas
    sin derrotar a otro enemigo, también termina. Los resultados por hora usan el tiempo que realmente luchó.
+   **Del banco** indica en los resultados qué suministro falta primero. Muestra por separado la munición
+   equipada y la del banco, y compara las runas que cuesta lanzar el hechizo elegido con las que te quedan.
+   Estos avisos no cambian el combate real.
 3. En **Equipo**, elige un conjunto guardado. Haz clic en una ranura para probar otra pieza, aunque
    no la tengas. Puedes elegir el hechizo si el arma lo permite, y la **Postura** de ataque. Un arma a
    dos manos ocupa ambas ranuras. Si equipas una pieza en la mano secundaria, la copia se quita esa arma.
@@ -147,7 +151,9 @@ Las simulaciones anteriores quedan en la carpeta `history` del mod.
 
 ## Instalación e idioma
 
-1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 o posterior.
+Para Melvor Idle 2 0.11.9-alpha.6
+
+1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 o posterior.
 2. En la biblioteca de Steam, haz clic derecho en Melvor Idle 2 y elige **Administrar → Ver archivos locales**.
 3. Extrae el ZIP del mod en esa carpeta. Debe quedar en `mods\CombatSim\CombatSim.dll`.
 4. En **Propiedades → General → Opciones de lanzamiento**, escribe `-- --qol-language=es` e inicia el juego.
