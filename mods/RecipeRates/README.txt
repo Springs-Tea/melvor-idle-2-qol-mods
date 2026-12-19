@@ -14,7 +14,7 @@ takes 20 seconds for 3? This shows it before you make anything.
     the skill cap. There is no final estimate if no material runs out.
 
 Works for Smithing, Crafting, Fletching, Runecrafting, Beastcrafting, Cooking, Firemaking and
-Herblore.
+Herblore. Firemaking shows the chance of each product per burn and how many to expect per hour.
 
 The numbers come from the game's own values, so every bonus you have (equipment, potions,
 mastery...) is in them. Chances count as their long-run average: doubling, preservation,
