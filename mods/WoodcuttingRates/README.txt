@@ -1,5 +1,5 @@
 WOODCUTTING RATES {version}
-for Melvor Idle 2 (made for 0.11.6-alpha.1), needs Melvor Mod Loader
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 
 Which tree gives me the most XP per hour? On the Woodcutting page, a round button on the
 right edge of the screen opens a window with one line per tree you can see: its picture,

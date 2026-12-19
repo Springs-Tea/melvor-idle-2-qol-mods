@@ -1,5 +1,5 @@
 ASTROLOGY OVERVIEW {version}
-for Melvor Idle 2, requires Melvor Mod Loader 0.1.3 or newer
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 Which constellation is closest to its next unlock? Open Astrology and press the round button with the
@@ -22,7 +22,7 @@ stays above the game's bottom bar. The mod cannot change your study or spend a c
 settings and writes no files.
 
 INSTALL
-  Install Melvor Mod Loader (0.1.3 or newer).
+  Install Melvor Mod Loader (0.3.2 or newer).
   Extract the zip into the game folder (Steam > Melvor Idle 2 > Manage > Browse local files).
   The file should end up at mods\AstrologyOverview\AstrologyOverview.dll.
   Start the game. Look for "Mod loaded: AstrologyOverview" in MelvorModLoader.log.

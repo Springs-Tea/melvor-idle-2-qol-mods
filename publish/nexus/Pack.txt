@@ -8,7 +8,7 @@ FILE
 dist/MelvorIdle2-QoL-Mods-{version}.zip
 
 REQUIREMENT
-Melvor Mod Loader, 0.1.3 or newer
+Melvor Mod Loader, 0.3.2 or newer
 
 SUMMARY (the short line under the name)
 Sixteen quality-of-life mods in one zip: a combat simulator, item sources, an item encyclopedia, the hour at recipes, fishing spots, rocks, trees, logs, animals, thieving targets, skill bonus sources, a constellation overview, a recap of time away, combat goals, kill and dungeon counters. They look like the game and never change your save.
@@ -16,13 +16,19 @@ Sixteen quality-of-life mods in one zip: a combat simulator, item sources, an it
 DESCRIPTION (paste as is: it is in Nexus formatting)
 
 [size=5][b]Quality of Life Mods[/b][/size]
-Sixteen mods that show what the game already knows but does not tell you. Each one is also a page of its own, if you only want some of them: this zip is all sixteen.
+Choose any of the sixteen mods in this zip. Each works on its own. For game 0.11.9, update Melvor Mod Loader to 0.3.2 first.
+
+[b]New in {version}[/b]
+Combat Simulator copies your character in memory and shows when food, ammo or runes run short. Recipe Rates estimates the level your materials will take you to. Item Encyclopedia keeps your place when quantities change. Compare hourly results for Fishing, Mining, Woodcutting, Firemaking, Hunting and Thieving.
+
+[b]Languages[/b]
+Thanks to m4rmzNexus, the original ten mods include Turkish and Spanish. In Steam launch options, use [font=Courier New]-- --qol-language=tr[/font] or [font=Courier New]-- --qol-language=es[/font]. Leave the option out for English. The six new overviews are in English.
 
 [list]
 [*][b]Combat Simulator[/b]: what an hour of each fight gives, uses and risks, worked out by running the game's own combat on a hidden copy of your character. Compare loadouts, items and spells, find the best place to train a skill, look at earlier scans again.
 [*][b]Item Sources[/b]: hover "Found in" or "Used in" on an item to see which enemy drops it and where, how many and how likely, and every recipe, chest or shop purchase that gives or uses it. Alt keeps any item's tooltip open, anywhere in the game.
 [*][b]Item Encyclopedia[/b]: every item of the game in one window, with a search and filters by kind, slot, combat style, weapon, skill and source, and everything about each item: stats, requirements, where it drops and how likely, what it is made from and what it is used in.
-[*][b]Recipe Rates[/b]: XP per hour on every recipe of a skill's list, and the whole hour in the XP tooltip.
+[*][b]Recipe Rates[/b]: XP per hour, what you make and use, and the level your supplies should take you to.
 [*][b]Fishing Rates[/b]: every fishing spot side by side, with its fish: time per catch, and catches, Fishing XP, gold and bait per hour, the best of each column in gold, and the whole hour in each line's tooltip. A click on a line takes the Fishing page to that spot.
 [*][b]Mining Rates[/b]: every rock side by side: time per ore, and ore, Mining XP and gold per hour by the game's own rule for breaking a rock, the best of each column in gold, and the whole hour in each line's tooltip. A click on a line shows that rock's card on the Mining page.
 [*][b]Woodcutting Rates[/b]: every tree side by side: time per log, and logs, Woodcutting XP and gold per hour, with the hits a cut takes and the XP of a cut as measured in the game, the best of each column in gold, and the whole hour in each line's tooltip. A click on a line shows that tree's card on the Woodcutting page.
@@ -40,7 +46,7 @@ They use the game's own textures, fonts and colours, so they look like part of t
 
 [size=4][b]Install[/b][/size]
 [list=1]
-[*]Install the [url=https://www.nexusmods.com/melvoridle2/mods/2]Melvor Mod Loader[/url] (0.1.3 or newer).
+[*]Install the [url=https://www.nexusmods.com/melvoridle2/mods/2]Melvor Mod Loader[/url] (0.3.2 or newer).
 [*]Extract this zip into the game folder: Steam > Melvor Idle 2 > Manage > Browse local files. Every mod ends up in a folder of its own under [font=Courier New]mods[/font].
 [*]Start the game.
 [/list]
@@ -48,6 +54,6 @@ They use the game's own textures, fonts and colours, so they look like part of t
 Delete the folders of the mods you do not want from [font=Courier New]mods[/font]. Do not install this zip and the single mods' zips in different versions: the newer file wins, which is fine, but keep them the same.
 
 [size=4][b]Good to know[/b][/size]
-Tested on game version 0.11.6-alpha.1 with Melvor Mod Loader 0.1.3. The game is in early access: an update can break a mod until it is rebuilt; it then switches itself off and says so in MelvorModLoader.log.
+Built for game version 0.11.9-alpha.6 with Melvor Mod Loader 0.3.2. The game is in early access: an update can break a mod until it is rebuilt; it then switches itself off and says so in MelvorModLoader.log.
 Open source (MIT), with pictures and the details of every mod: [url=https://github.com/Springs-Tea/melvor-idle-2-qol-mods]https://github.com/Springs-Tea/melvor-idle-2-qol-mods[/url]
 Unofficial and fan-made. Not affiliated with Games by Malcs or Jagex.

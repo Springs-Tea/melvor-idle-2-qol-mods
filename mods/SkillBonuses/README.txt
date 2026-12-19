@@ -1,5 +1,5 @@
 SKILL BONUSES {version}
-for Melvor Idle 2 (made for 0.11.6-alpha.1), needs Melvor Mod Loader
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 Where a skill's bonuses come from. On a skill page with a stats panel, the round button on

@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <img src="docs/img/art/tag-game.svg" alt="Made for Melvor Idle 2 0.11.6-alpha.1" height="26">
-  <img src="docs/img/art/tag-loader.svg" alt="Needs Melvor Mod Loader 0.1.3 or newer" height="26">
+  <img src="docs/img/art/tag-game.svg" alt="Made for Melvor Idle 2 0.11.9-alpha.6" height="26">
+  <img src="docs/img/art/tag-loader.svg" alt="Needs Melvor Mod Loader 0.3.2 or newer" height="26">
   <img src="docs/img/art/tag-platform.svg" alt="Steam, Windows" height="26">
   <a href="LICENSE"><img src="docs/img/art/tag-license.svg" alt="MIT license" height="26"></a>
 </p>
@@ -34,7 +34,7 @@
 
 <h2 align="center"><a name="the-mods"></a><img src="docs/img/art/h-the-mods.svg" alt="The mods" width="720"></h2>
 
-Take the ones you want. Each has a page of its own with pictures and details.
+Take the ones you want. Each has a guide with pictures and details.
 
 <table>
   <tr>
@@ -196,8 +196,9 @@ there too, with the same guide and the same zip, and there is one for
 
 <h2 align="center"><a name="install"></a><img src="docs/img/art/h-install.svg" alt="Install" width="720"></h2>
 
-The mods run on the unofficial [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2). Everything
-is a plain zip that you extract into the game folder: no installer, nothing outside that folder.
+For Melvor Idle 2 **0.11.9-alpha.6**, install [Melvor Mod Loader 0.3.2](https://www.nexusmods.com/melvoridle2/mods/2)
+or newer. Update the loader first if you used an earlier version. An old loader can crash before any
+mod has a chance to load.
 
 1. **Open the game folder**: Steam > right-click Melvor Idle 2 > Manage > Browse local files.
 2. **Install the loader**: extract its zip there. `override.cfg` ends up next to `Melvor2.exe`.
@@ -214,6 +215,11 @@ Melvor Idle 2\
    ├─ ItemSources\ItemSources.dll
    └─ ...                                         one folder per mod
 ```
+
+**Languages.** The ten mods with translated guides support Turkish and Spanish. In Steam, open
+**Properties > General > Launch Options** and enter `-- --qol-language=tr` or `-- --qol-language=es`.
+If you already have a separate `--`, add the language option after it. Remove the option for English.
+The six newer skill overviews use English. [Help translate a mod](CONTRIBUTING.md#translating-a-mod).
 
 **To remove a mod**, delete its folder under `mods`. Its settings (a window's place and size, your level
 goals) are in that folder too, so nothing is left behind.

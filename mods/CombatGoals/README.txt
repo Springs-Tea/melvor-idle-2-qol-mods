@@ -1,5 +1,5 @@
 COMBAT GOALS {version}
-for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 The game's footer tells you how long a skill takes to reach a level goal, but only for one skill.
