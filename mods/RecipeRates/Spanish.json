@@ -1,4 +1,7 @@
 {
+  "Level {0} (at cap)": "Nivel {0} (máximo)",
+  "Estimated level {0} (+{1})": "Nivel estimado {0} (+{1})",
+  "About {0:N0} XP short of level {1}": "Faltarán unos {0:N0} XP para el nivel {1}",
   "M": " M",
   "K": " mil",
   "[color=#b5b5b5]Per hour (estimate)": "[color=#b5b5b5]Por hora (estimación)",

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GamesByMalcs.Melvor2.Components.ArtisanAction;
 using GamesByMalcs.Melvor2.Components.CraftingAction;
+using GamesByMalcs.Melvor2.Components.Experience;
 using GamesByMalcs.Melvor2.Data.Currencies;
 using GamesByMalcs.Melvor2.Data.Items;
 using GamesByMalcs.Melvor2.Entities.Bank;
@@ -29,7 +30,9 @@ sealed class Rates
     /// <summary>Seconds per "reward": the moment XP, products and costs are applied.</summary>
     public double SecondsPerReward;
     public double RewardsPerHour => 3600 / SecondsPerReward;
-    public double XpPerHour;
+    double _xpPerReward;
+    ExperienceComponent? _skill;
+    public double XpPerHour => _xpPerReward * RewardsPerHour;
     public readonly List<Line> Made = new(), Used = new();
     /// <summary>What the products of one hour sell for, in the game's main currency. 0 when unknown.</summary>
     public double SellValuePerHour;
@@ -87,7 +90,8 @@ sealed class Rates
         }
         if (!(r.SecondsPerReward > 0.01) || double.IsInfinity(r.SecondsPerReward)) return null;
 
-        r.XpPerHour = stats.Experience.XpToAdd.Value * r.Success * r.RewardsPerHour;
+        r._skill = stats.Experience.Component.Value;
+        r._xpPerReward = stats.Experience.XpToAdd.Value * r.Success;
 
         foreach (var node in stats.Products?.Values ?? [])   // some skills have no item product
         {
@@ -114,23 +118,37 @@ sealed class Rates
     }
 
     /// <summary>
-    /// How many seconds the bank's stock lasts, or null when the recipe uses nothing. 0 means there is not
-    /// enough to start a single one.
+    /// Expected attempts until the first cost runs short. A spare ingredient that cannot pay for
+    /// another whole batch gives no XP, even when preservation is high.
     /// </summary>
-    public double? SecondsOfMaterials(BankEntity bank)
+    public double? Attempts(BankEntity bank)
     {
         double? rewards = null;
         foreach (Line line in Used)
         {
-            double have = line.Item != null ? bank.Inventory.GetQuantity(line.Item)
+            long have = line.Item != null ? bank.Inventory.GetQuantity(line.Item)
                         : line.Currency != null ? bank.Wallet.GetQuantity(line.Currency) : 0;
-            // Starting one needs the whole amount; over time, preservation stretches the stock.
-            // With everything preserved nothing is used up: this material never runs out.
-            if (have >= line.Needed && -line.PerReward < 1e-9) continue;
-            double possible = have < line.Needed ? 0 : have / -line.PerReward;
+            if (have < line.Needed) return 0;
+            if (line.PerReward == 0) continue;
+            long batches = have / line.Needed;
+            double possible = batches / (-line.PerReward / line.Needed);
             rewards = rewards == null ? possible : Math.Min(rewards.Value, possible);
         }
-        return rewards * SecondsPerReward;
+        return rewards;
+    }
+
+    public string LevelEstimate(double attempts)
+    {
+        if (_skill is not { } skill || attempts <= 0 || !double.IsFinite(attempts)) return "";
+        int level = skill.Level, cap = skill.LevelCap;
+        if (level >= cap) return UiText.Format($"Level {level} (at cap)");
+        double total = skill.Xp + attempts * _xpPerReward;
+        if (!double.IsFinite(total)) return "";
+        var table = skill.Table;
+        int end = total >= table.GetXpForLevel(cap) ? cap : table.GetLevelFromXp(total);
+        if (end > level) return UiText.Format($"Estimated level {end} (+{end - level})");
+        double shortfall = Math.Ceiling(table.GetXpForLevel(level + 1) - total);
+        return UiText.Format($"About {shortfall:N0} XP short of level {level + 1}");
     }
 
     static double Chance(ModifierStatNodes? nodes) => nodes == null ? 0 : Math.Clamp(nodes.Total.Value, 0, 1);

@@ -1,4 +1,7 @@
 {
+  "Level {0} (at cap)": "Seviye {0} (üst sınır)",
+  "Estimated level {0} (+{1})": "Tahmini seviye {0} (+{1})",
+  "About {0:N0} XP short of level {1}": "{1}. seviye için yaklaşık {0:N0} XP eksik",
   "M": " Mn",
   "K": " B",
   "[color=#b5b5b5]Per hour (estimate)": "[color=#b5b5b5]Bir saatte (tahmini)",
