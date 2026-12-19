@@ -1,5 +1,5 @@
 AWAY SUMMARY {version}
-for Melvor Idle 2, needs Melvor Mod Loader 0.1.3 or newer
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 Switch to another app or minimise the game while your character trains. Come back after 15 minutes

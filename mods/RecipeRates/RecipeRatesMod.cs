@@ -276,7 +276,7 @@ public class RecipeRatesMod : IMod
 
         // Whole minutes: the bank changes with every item made, and a line that ticks would redraw the
         // tooltip all the time.
-        if (_bank != null && rates.Attempts(_bank) is { } attempts)
+        if (_bank != null && rates.Attempts(_bank) is { } attempts && double.IsFinite(attempts))
         {
             double seconds = attempts * rates.SecondsPerReward;
             sb.Append(seconds <= 0 ? UiText.Format($"\n[color={Loss}]Not enough materials[/color]")

@@ -834,7 +834,7 @@ Everything is in `mods\CombatSim`:
 
 <p>Get the zip from <a href="https://github.com/Springs-Tea/melvor-idle-2-qol-mods/releases">Releases</a>, or from <a href="https://www.nexusmods.com/melvoridle2/mods/17">the mod's page on Nexus Mods</a> if you prefer.</p>
 
-1. Install the [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) (0.1.3 or newer).
+1. Install the [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) (0.3.2 or newer).
 2. Open the game folder: Steam > right-click Melvor Idle 2 > Manage > Browse local files.
 3. Extract the mod's zip there, so the file ends up as `mods\CombatSim\CombatSim.dll`.
 4. Start the game. `MelvorModLoader.log` in the game folder has a line `Mod loaded: CombatSim`.

@@ -17,8 +17,8 @@ import zlib
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'img', 'art')
 
 # What the tags under the banner say. Change them here when a release needs it, then run the script.
-GAME_VERSION = '0.11.6-alpha.1'
-LOADER_VERSION = '0.1.3+'
+GAME_VERSION = '0.11.9-alpha.6'
+LOADER_VERSION = '0.3.2+'
 
 # The game's font is close to Noto Sans; the others are what a visitor's computer falls back to.
 FONT = "'Noto Sans','Open Sans','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"

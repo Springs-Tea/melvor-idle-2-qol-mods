@@ -2,7 +2,10 @@
 
 From 0.3.0 on all the mods share one version, the repository's. Before that each mod had its own.
 
-## Unreleased
+## 0.6.0
+
+- For **Melvor Idle 2 0.11.9-alpha.6**, install **Melvor Mod Loader 0.3.2** before updating the mods.
+  Older loaders can crash at startup.
 
 - **Recipe Rates** shows the level your materials should take you to, or the XP still needed for the
   next level, in each recipe's XP tooltip.
@@ -11,8 +14,8 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 - **Combat Simulator** copies the open character in memory. A missing or old save file date can no longer
   stop a scan or select the wrong character.
 
-- Ten mods now include Turkish and Spanish text and player guides. To use them, set the Steam launch options to
-  `-- --qol-language=tr` or `-- --qol-language=es`.
+- Thanks to m4rmzNexus, ten mods now include Turkish and Spanish text and player guides.
+  Set the Steam launch options to `-- --qol-language=tr` or `-- --qol-language=es`.
 
 - **Item Encyclopedia** keeps your place in Details when item counts change and shows reward tooltips
   above the window for chests, geodes and nests.

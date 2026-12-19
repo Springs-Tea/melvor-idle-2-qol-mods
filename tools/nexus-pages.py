@@ -210,7 +210,7 @@ def convert(folder, images, others):
     out.append('')
 
     out.extend(heading('About'))
-    out.append('Made for game version 0.11.6-alpha.1 with Melvor Mod Loader 0.1.3. The game is in early access: an update '
+    out.append('Made for game version 0.11.9-alpha.6 with Melvor Mod Loader 0.3.2. The game is in early access: an update '
                'can break the mod until it is rebuilt. It then switches itself off and says so in MelvorModLoader.log; the '
                'game and your other mods keep running.')
     out.append("It uses the game's own textures, fonts and colours, so it looks like part of the game. It gives no items, XP or bonuses.")
@@ -223,6 +223,8 @@ def convert(folder, images, others):
 def pack(images):
     """The page of the zip with all the mods, and what its list says about each mod."""
     _, text = page_text('Pack')
+    props = open(os.path.join(ROOT, 'mods', 'Directory.Build.props'), encoding='utf-8').read()
+    text = text.replace('{version}', re.search(r'<Version>([^<]+)</Version>', props).group(1))
     text = re.sub(r'^\[size=5\]\[b\].*\[/b\]\[/size\]\n', '', text)   # the page's name is its header
     text = re.sub(r'\[size=4\]\[b\](.+?)\[/b\]\[/size\]', lambda m: '\n' + '\n'.join(heading(m.group(1))), text)
     before, rest = text.split('[list]', 1)

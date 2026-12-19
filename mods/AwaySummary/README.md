@@ -60,7 +60,7 @@ changed. If something looks wrong, include a screenshot when reporting it.
 
 <p>Get the zip from <a href="https://github.com/Springs-Tea/melvor-idle-2-qol-mods/releases">Releases</a>, or from <a href="https://www.nexusmods.com/melvoridle2/mods/37">the mod's page on Nexus Mods</a> if you prefer.</p>
 
-1. Install the [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) (0.1.3 or newer).
+1. Install the [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) (0.3.2 or newer).
 2. In Steam, right-click Melvor Idle 2 and choose **Manage > Browse local files**.
 3. Extract the mod's zip there so the DLL is at `mods\AwaySummary\AwaySummary.dll`.
 4. Start the game and look for `Mod loaded: AwaySummary` in `MelvorModLoader.log`.

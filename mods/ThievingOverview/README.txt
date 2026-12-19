@@ -1,5 +1,5 @@
 THIEVING OVERVIEW {version}
-for Melvor Idle 2 (made for 0.11.6-alpha.1), needs Melvor Mod Loader 0.1.3 or newer
+for Melvor Idle 2 0.11.9-alpha.6, needs Melvor Mod Loader 0.3.2 or newer
 
 Which target should I steal from, for XP, for gold or for one item, and will it knock me out?
 On the Thieving page, a round button on the right edge of the screen opens a window with one
