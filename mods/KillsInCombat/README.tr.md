@@ -4,6 +4,9 @@ Savaştığın düşmanı daha önce kaç kez öldürdüğünü adının yanınd
 sayaç da değişir. Zindanda o an karşındaki düşmanın sayısı gösterilir. Örneğin sayının üzerine
 geldiğinde **Hobgolbin — 212 kez öldürdün** yazısını okuyabilirsin.
 
+Sayının üzerine geldiğinde **Bu oturumda** satırında karakteri açtığından beri bu düşmanı kaç kez
+öldürdüğünü de görürsün. Oturum sayacı çevrimdışı ilerleme işlendikten sonra başlar.
+
 Sayaç, oyunun istatistik ve tamamlama ekranlarının kullandığı sayıyı okur. Dolayısıyla moddan önceki
 öldürmelerin de sayılır. Oyunu yeniden açtığında çevrimdışı ilerlemenin işlemesiyle o sıradaki
 öldürmeler de eklenir. Her karakterin sayısı ayrıdır. Sayaç saniyede dört kez yenilenir.

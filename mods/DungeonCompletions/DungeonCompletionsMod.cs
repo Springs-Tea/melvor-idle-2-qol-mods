@@ -33,6 +33,7 @@ public class DungeonCompletionsMod : IMod
     readonly GameStyle _style = new();
     Game? _game;
     CombatEntity? _combat;
+    Dictionary<Dungeon, double>? _atStart;
     CombatAreasMenu? _menu;
     readonly Tempo _tick = new(250), _search = new(1000);
     bool _addedLogged;
@@ -48,10 +49,19 @@ public class DungeonCompletionsMod : IMod
     {
         if (!_tick.Due()) return;   // four times a second is plenty
         Game? game = GameAccess.CurrentGame;
-        if (game is not { IsSaveLoaded: true }) { _game = null; _combat = null; _menu = null; return; }
+        if (game is not { IsSaveLoaded: true })
+        {
+            _game = null;
+            _combat = null;
+            _atStart = null;
+            _menu = null;
+            return;
+        }
+        if (GameAccess.IsComputingOffline || game.Flags.IsOffline) return;
         if (!ReferenceEquals(game, _game))
         {
             _game = game;
+            _atStart = null;
             _combat = game.Entities.TryGetObjectById("MelvorBase:Combat", out GameEntity? e) ? e as CombatEntity : null;
             _menu = null;
         }
@@ -67,6 +77,8 @@ public class DungeonCompletionsMod : IMod
 
     void Update(CombatEntity combat)
     {
+        // Take one snapshot after offline progress, even if the combat screen has yet to open.
+        _atStart ??= new(combat.Statistics.DungeonCompleted.Values);
         // The menu is part of the combat screen, which is built when it is first opened. Looking for it means
         // walking the whole screen, so do that only once a second.
         if (_menu == null || !GodotObject.IsInstanceValid(_menu))
@@ -118,8 +130,10 @@ public class DungeonCompletionsMod : IMod
 
         double completed = combat.Statistics.DungeonCompleted.GetValue(dungeon);
         if (GameStyle.CountOf(tag) is { } count) count.Text = completed.ToString("N0", UiText.Culture);
-        tag.TooltipText = completed == 0 ? UiText.Format($"{dungeon.DisplayName.Text}: not completed yet")
+        string total = completed == 0 ? UiText.Format($"{dungeon.DisplayName.Text}: not completed yet")
             : UiText.Format($"{dungeon.DisplayName.Text}: completed {GameStyle.Times(completed)}");
+        double session = Math.Max(0, completed - _atStart!.GetValueOrDefault(dungeon));
+        tag.TooltipText = total + "\n" + UiText.Format($"This session: {session:N0}");
         tag.Visible = true;
         GameStyle.PlaceAfterText(name, tag);
     }

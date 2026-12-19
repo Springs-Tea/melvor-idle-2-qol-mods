@@ -4,6 +4,12 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 ## Unreleased
 
+- **Combat Simulator** lists every supply and drop in Details, with totals for the simulated fight.
+- **Combat Goals** shows the current skill cycle's time left in the footer, even on another skill's page.
+- **Combat Goals** shows the XP left to your next level and your goal when you hover over the rate or time.
+- **Kills in Combat** shows this session's kills of the current enemy when you hover over the count.
+- **Dungeon Completions** shows how many runs you finished this session when you hover over a count.
+- **Away Summary** shows starting and ending balances and the net change when you hover over bank items or gold.
 - **Item Encyclopedia** tracks limited shop purchases, including upgrades, and quests completed for the
   selected item. **Still to collect** deducts bank stock once from remaining purchases and visible hand-ins.
 - **Item Encyclopedia** separates bank and equipped counts on hover and shows how many more of a
@@ -22,6 +28,7 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 - **Fishing Rates, Mining Rates, Woodcutting Rates, Firemaking Rates, Hunting Rates and Thieving Overview**
   let you search by name, place or category. Gold highlights compare the matches. Clear the search to
   return to your place in the list.
+
 
 
 

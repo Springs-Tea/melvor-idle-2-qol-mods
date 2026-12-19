@@ -1,4 +1,5 @@
 {
+  "This session: {0:N0}": "Esta sesión: {0:N0}",
   "{0}: not completed yet": "Aún no has completado {0}",
   "{0}: completed {1}": "Has completado {0} {1}"
 }

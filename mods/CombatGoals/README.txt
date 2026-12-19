@@ -8,6 +8,8 @@ combat skill you are training and shows the time left to a level goal you set fo
 
   - Only skills that are gaining XP are listed.
   - Type a goal level per skill. Goals are remembered per character.
+  - Hover over the XP rate or time left for the XP you need to reach the next level and,
+    if you set a higher goal, the XP you need to reach that goal.
   - The rate is the average of the current fight over the last 1, 5, 10 or 30 minutes, as
     chosen in the box with the clock at the top right, like the footer's own. Leaving combat,
     or fighting something else, starts the measurement again.
@@ -18,6 +20,11 @@ combat skill you are training and shows the time left to a level goal you set fo
     window they open it up again.
 
 WHILE SKILLING
+  Before switching skills, check the footer. "2.4s · this cycle" shows time left on the
+  current action, even while you browse another skill. The game needs a running timer of
+  known duration, as in timed steps of Hunting, Agility and Herblore. If a stop estimate
+  is already there, hover over it to read the countdown. You choose when to switch.
+
   Smithing, Crafting, Fletching, Runecrafting, Beastcrafting, Cooking and Herblore have stops.
   Set one and start making something: about ten seconds later the end of the footer says how
   long until the stop ends the action, worded as the footer words its own times, for example

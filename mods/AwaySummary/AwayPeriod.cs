@@ -20,7 +20,7 @@ using MelvorMods.Shared;
 namespace AwaySummary;
 
 sealed record Change(OfflineSnapshotCategory Category, string Name, Texture2D? Icon, double Amount,
-    OfflineSnapshotMessage? Message);
+    OfflineSnapshotMessage? Message, (long Before, long After)? Balance = null);
 
 // A stop or a defeat: the game's title, the game's description under it when there is one, and when it happened.
 sealed record AwayEvent(TimeSpan At, string Title, string? Detail, Texture2D? Icon);
@@ -163,11 +163,12 @@ sealed class AwayPeriod(Game game, BankEntity bank, CombatEntity combat, Currenc
         var after = BankCounts(bank);
         foreach (Item item in _bank.Keys.Union(after.Keys).Union(_changes.Keys).OrderBy(ByName))
         {
-            long net = (long)after.GetValueOrDefault(item) - _bank.GetValueOrDefault(item);
+            long before = _bank.GetValueOrDefault(item), now = after.GetValueOrDefault(item);
+            long net = now - before;
             var (gain, use) = _changes.GetValueOrDefault(item);
             if (gain - use != net) (gain, use) = (Math.Max(net, 0), Math.Max(-net, 0));
-            if (gain > 0) gained.Add(ItemChange(item, gain, elapsed, combat.Tracker.ItemGainCategory, bank));
-            if (use > 0) used.Add(ItemChange(item, -use, elapsed, combat.Tracker.ItemUsedCategory, bank));
+            if (gain > 0) gained.Add(ItemChange(item, gain, elapsed, combat.Tracker.ItemGainCategory, bank, (before, now)));
+            if (use > 0) used.Add(ItemChange(item, -use, elapsed, combat.Tracker.ItemUsedCategory, bank, (before, now)));
         }
         var worn = _wornUsed.OrderBy(pair => ByName(pair.Key)).Select(pair => ItemChange(pair.Key, -pair.Value,
             elapsed, combat.Equipment.ItemUsedCategory, combat.Equipment.Entity));
@@ -182,7 +183,7 @@ sealed class AwayPeriod(Game game, BankEntity bank, CombatEntity combat, Currenc
             var category = delta > 0 ? TrackerComponent.CurrencyGainCategory : TrackerComponent.CurrencyUseCategory;
             money.Add(new Change(category, gold.DisplayName.Text, gold.Icon, delta, delta > 0
                 ? new CurrencyGainMessage(delta, delta / elapsed.TotalHours, gold, category, bank)
-                : new CurrencyLossMessage(delta, delta / elapsed.TotalHours, gold, category, bank)));
+                : new CurrencyLossMessage(delta, delta / elapsed.TotalHours, gold, category, bank), (_gold, balance)));
         }
         var changes = xp.Concat(levels).Concat(gained).Concat(used).Concat(worn).Concat(belts).Concat(money)
             .OrderBy(change => change.Category.Priority).ToList();
@@ -200,14 +201,15 @@ sealed class AwayPeriod(Game game, BankEntity bank, CombatEntity combat, Currenc
         return new Summary(elapsed, changes, _events.OrderBy(e => e.At).ToList());
     }
 
-    static Change ItemChange(Item item, long delta, TimeSpan elapsed, OfflineSnapshotCategory category, GameEntity entity)
+    static Change ItemChange(Item item, long delta, TimeSpan elapsed, OfflineSnapshotCategory category,
+        GameEntity entity, (long Before, long After)? balance = null)
     {
         // The game takes a signed Int32. Preserve a very long absence's total in the plain row.
         OfflineSnapshotMessage? message = delta > int.MaxValue || delta < -int.MaxValue ? null : delta > 0
             ? new ItemGainMessage((int)delta, delta / elapsed.TotalHours, item, category, entity)
             : new ItemLossMessage((int)delta, delta / elapsed.TotalHours, item, category, entity);
         return new Change(category, item.DisplayName.GetPluralText((int)Math.Min(Math.Abs(delta), int.MaxValue)),
-            item.Icon, delta, message);
+            item.Icon, delta, message, balance);
     }
 
 #if DEVTOOLS

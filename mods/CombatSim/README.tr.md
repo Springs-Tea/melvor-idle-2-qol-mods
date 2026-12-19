@@ -40,6 +40,8 @@ Bir başlığa tıkladığında en iyi sonuç üste çıkar. Yeniden tıklarsan 
   Tire, o satır için değer bulunmadığını gösterir.
 - **Ayrıntılar** bölümünde beceri başına XP’yi, tek tek ganimeti, harcanan malzemeleri, alınan hasarı,
   ilk ölüm zamanını, düşman başına iyileşmeyi ve bankadaki yiyeceğin kaç düşmana yeteceğini görebilirsin.
+  **Harcananlar** ve **Ganimet** listelerini kaydırarak tüm kalemleri görebilirsin. Her satırda
+  saatlik miktarla birlikte simülasyon boyunca harcanan veya kazanılan toplam miktar da görünür.
   **Güvenli** etiketi için taramada hiç ölmemiş olman ve düşmanın en ağır darbesinin otomatik yeme
   eşiğine ulaşmaması gerekir.
 - Saatlik tahminlerin altında %95 güven aralığı bulunur. Örneğin bir saatlik taramada hiç ölmemiş olsan

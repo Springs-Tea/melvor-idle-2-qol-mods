@@ -11,6 +11,7 @@ using GamesByMalcs.Melvor2.Components.Trackers;
 using GamesByMalcs.Melvor2.Conditions;
 using GamesByMalcs.Melvor2.Core.TickTimer;
 using GamesByMalcs.Melvor2.Entities;
+using GamesByMalcs.Melvor2.Entities.Combat;
 using GamesByMalcs.Melvor2.GameMenus.Footer;
 using Godot;
 using MelvorModLoader;
@@ -21,7 +22,7 @@ namespace CombatGoals;
 /// <summary>
 /// While a skilling action runs towards a stop the player set, a part at the end of the game's footer says how
 /// long until that stop ends the action, worded as the footer words its own times: "1m 38s until Stop Condition".
-/// Nothing more: the footer already shows the XP per hour, the time to a level and when the materials run out.
+/// The current cycle uses the game's own countdown. It shares the footer space with the stop estimate.
 /// The pace is measured over the footer's own time period, the time is written by the footer's own formatter in
 /// the footer's own fonts, and the tooltip starts with the stop's text as the game's stop panel shows it.
 /// </summary>
@@ -72,7 +73,7 @@ sealed class SkillingAction(ModContext ctx)
     // Where the time was last laid, the footer's room then, and why it was left out, if it was.
     readonly record struct Spot(Rect2 At, Rect2 Room, string? Kind, string? Why);
 
-    readonly Tempo _looking = new(CombatGoalsMod.SampleEveryMs);
+    readonly Tempo _looking = new(CombatGoalsMod.SampleEveryMs), _clockTick = new(100);
     readonly GameStyle _style = new();
     readonly RateHistory _progress = new();
     readonly HashSet<string> _told = new();
@@ -89,6 +90,8 @@ sealed class SkillingAction(ModContext ctx)
     Spot? _placed;
     object? _stop, _action, _recipe;
     string _stopText = "";
+    string? _stopTime, _cycleTime;
+    bool _cycleFailed;
     double _remaining = double.NaN, _estimate = double.NaN;
     ulong _lastLook, _estimatedAt;
     // In the footer's content, from where it starts: where what it draws ends, where its row of parts ends, the
@@ -112,8 +115,10 @@ sealed class SkillingAction(ModContext ctx)
 
     void OnFrame()
     {
-        if (_disabled || !_looking.Due()) return;
-        try { Update(); }
+        if (_disabled) return;
+        bool sample = _looking.Due();
+        if (!_clockTick.Due() && !sample) return;
+        try { Update(sample); }
         catch (Exception e) { Disable(e); }
     }
 
@@ -127,7 +132,7 @@ sealed class SkillingAction(ModContext ctx)
             if (GodotObject.IsInstanceValid(_tag)) _tag!.QueueFree();
         }
         catch (Exception) { }
-        ctx.Log("Skilling stop estimates disabled (the game was updated?): " + e);
+        ctx.Log("Skilling times disabled (the game was updated?): " + e);
     }
 
     // What the game no longer has, or what keeps the time out of the footer, is said once per kind, however often
@@ -137,79 +142,128 @@ sealed class SkillingAction(ModContext ctx)
         if (_told.Add(kind)) ctx.Log(message);
     }
 
-    void Update()
+    void Update(bool sample)
     {
-        ulong now = Time.GetTicksMsec();
-        // Combat's rule: a longer gap between two looks means the game was paused or computed offline
-        // progress, which did not arrive at a pace anyone could measure.
-        bool gap = _lastLook != 0 && now - _lastLook > CombatGoalsMod.GapResetMs;
-        _lastLook = now;
         var game = GameAccess.CurrentGame;
-        if (game is not { IsSaveLoaded: true } || GameAccess.IsComputingOffline)
+        if (game is not { IsSaveLoaded: true, Flags.IsOffline: false } || GameAccess.IsComputingOffline)
         {
-            Forget();
+            if (_footer != null || _action != null) Forget();
+            _action = _recipe = null;
             _footer = null;
             _bar = null;
             _panel = null;
             return;
         }
 
-        if (!GodotObject.IsInstanceValid(_footer) || !_footer!.IsInsideTree()) FindFooter(game);
+        if (!GodotObject.IsInstanceValid(_footer) || !_footer!.IsInsideTree())
+        {
+            if (!sample) return;
+            FindFooter(game);
+        }
+        // Only the action named by the footer, even while another skill's page is open.
         TrackerComponent? tracker = _footer == null ? null : TrackerOf(_footer);
-        // The time belongs to the action whose name the footer shows, the one whose tracker that is.
-        ActionComponent? action = tracker == null ? null : game.ActionManager.ActiveActions.FirstOrDefault(
-            a => a.Entity is ITrackedEntity t && ReferenceEquals(t.Tracker, tracker));
+        ActionComponent? action = null;
+        if (tracker != null)
+            foreach (var active in game.ActionManager.ActiveActions)
+                if (active.Entity is ITrackedEntity t && ReferenceEquals(t.Tracker, tracker)) { action = active; break; }
+
+        bool changed = !ReferenceEquals(action, _action) || !ReferenceEquals(action?.CurrentDescription, _recipe);
+        // The cycle can end between two samples. Only the stop estimate needs a history or a scan of the page.
+        if (sample || changed)
+        {
+            ulong now = Time.GetTicksMsec();
+            if (changed || (_lastLook != 0 && now - _lastLook > CombatGoalsMod.GapResetMs)) Forget();
+            _lastLook = now;
+            _action = action;
+            _recipe = action?.CurrentDescription;
+            _stopTime = MeasureStop(now, action, tracker);
+        }
+
+        string? cycle = CycleTime(action, tracker);
+        if (!sample && !changed && _cycleTime == cycle) return;
+        _cycleTime = cycle;
+        if (_stopTime == null && cycle == null) { Hide(); return; }
+        // A stop keeps its position and full text. The quicker countdown can change without laying it out again.
+        if (_stopTime != null && !sample && !changed && _wanted && GodotObject.IsInstanceValid(_tag))
+        {
+            SetTooltip();
+            return;
+        }
+        Show(_stopTime ?? cycle!, sample || changed);
+    }
+
+    string? CycleTime(ActionComponent? action, TrackerComponent? tracker)
+    {
+#if DEVTOOLS
+        _cycleReading = "no running cycle";
+#endif
+        if (_cycleFailed || action == null || action is CombatActionComponent) return null;
+        try
+        {
+            if (tracker is not { IsPassive: false, IsPaused: false } || !action.IsStarted) return null;
+            if (action.IsTimerIndeterminate)
+            {
+#if DEVTOOLS
+                _cycleReading = "indeterminate cycle";
+#endif
+                return null;
+            }
+            if (action.ActionTimer is not { IsRunning: true, IsPaused: false } timer) return null;
+            int ticks = timer.TicksLeft;
+            if (ticks <= 0 || ticks > timer.WaitTicks) return null;
+            double ms = TickTimer.TicksToMS(ticks);
+#if DEVTOOLS
+            _cycleReading = $"cycle={ticks}/{timer.WaitTicks} ticks left ({ms:R}ms)";
+#endif
+            // Short actions can finish within the footer's "less than 1s". Keep the game's fractional seconds.
+            return ms < 10000 ? UiText.Format($"{ms / FormatterUnitsPerSecond:0.##}s") : TimeOnly(FormatTimeToLevel(null, ms));
+        }
+        catch (Exception e)
+        {
+            _cycleFailed = true;
+            ctx.Log("Current cycle timer disabled (the game was updated?): " + e.Message);
+            return null;
+        }
+    }
+
+    string? MeasureStop(ulong now, ActionComponent? action, TrackerComponent? tracker)
+    {
         var until = action?.Entity.Components.Values.OfType<ActionUntilXComponent>().FirstOrDefault();
         var goal = until?.StopGoal;
         var condition = goal == null ? until?.StopCondition : null;
         object? stop = (object?)goal ?? condition;
 #if DEVTOOLS
-        Reading = $"footer tracker={tracker?.Entity.Id} passive={tracker?.IsPassive} action={action?.Entity.Id}/{action?.CurrentDescription?.Id} " +
+        _sampleReading = $"footer tracker={tracker?.Entity.Id} passive={tracker?.IsPassive} action={action?.Entity.Id}/{action?.CurrentDescription?.Id} " +
                   $"stop={stop?.GetType().Name ?? "none"}";
 #endif
-        if (stop == null || goal?.IsComplete == true || condition?.IsMet == true)
-        {
-            Forget();
-            return;
-        }
-
-        // Another stop, another recipe or a gap: what was measured is about something else.
-        if (gap || !ReferenceEquals(stop, _stop) || !ReferenceEquals(action, _action) || !ReferenceEquals(action!.CurrentDescription, _recipe))
-            Forget();
+        if (goal?.IsComplete == true || condition?.IsMet == true) stop = null;
+        if (!ReferenceEquals(stop, _stop)) Forget();
         _stop = stop;
-        _action = action;
-        _recipe = action!.CurrentDescription;
+        if (stop == null) return null;
 
         double remaining = goal != null ? goal.MaxProgress - goal.CurrentProgress : Remaining(condition!);
         if (double.IsNaN(remaining))
         {
             // A kind of stop this cannot measure (one a game update added): nothing rather than a guess.
             Tell("kind:" + stop.GetType().Name, $"The stop's time is not shown for stops of the kind {stop.GetType().Name}: how far they are cannot be read.");
-            Hide();
-            return;
+            return null;
         }
         double period = FooterPeriodSeconds(tracker!);
         if (!(period > 0))
         {
             Tell("period", "The stop's time is not shown: the footer's time period could not be read (the game was updated?).");
-            Hide();
-            return;
+            return null;
         }
-        if (double.IsInfinity(remaining) || remaining < 0)
-        {
-            Hide();
-            return;
-        }
+        if (double.IsInfinity(remaining) || remaining < 0) return null;
         _progress.Add(now, -remaining, period);
         double rate = _progress.PerSecond(now, period);
 #if DEVTOOLS
-        Reading += $" remaining={remaining:R} progress/s={rate:R} period={period:R}s";
+        _sampleReading += $" remaining={remaining:R} progress/s={rate:R} period={period:R}s";
 #endif
         if (!(rate > 0))
         {
             _estimate = double.NaN;
-            Hide();
-            return;
+            return null;
         }
         // Progress comes one action at a time. The time is worked out again when it moves and counts down in
         // between, so it does not rise between two actions and drop at each one.
@@ -221,16 +275,19 @@ sealed class SkillingAction(ModContext ctx)
         _remaining = remaining;
         double seconds = _estimate - (now - _estimatedAt) / 1000.0;
 #if DEVTOOLS
-        Reading += $" seconds={seconds:0.###}";
+        _sampleReading += $" seconds={seconds:0.###}";
 #endif
         // The estimate ran out before the stop was reached (the last item is on its way, or the pace slowed):
         // nothing until the next one lands, rather than "0s" or a guess.
-        if (!(seconds > 0) || !double.IsFinite(seconds))
-        {
-            Hide();
-            return;
-        }
-        Show(seconds, StopText(until!));
+        if (!(seconds > 0) || !double.IsFinite(seconds)) return null;
+        ReadStopText(until!);
+        string formatted = FormatTimeToLevel(null, seconds * FormatterUnitsPerSecond);
+#if DEVTOOLS
+        Formatted = formatted;
+#endif
+        string? time = TimeOnly(formatted);
+        if (time == null) Tell("format", "The footer's stop time was not understood: " + formatted);
+        return time;
     }
 
     // The footer's tracker, found again whenever the game's screen was built anew. Not finding it is said once, and
@@ -273,12 +330,11 @@ sealed class SkillingAction(ModContext ctx)
     // The stop's text as the game's stop panel shows it. Looking for the panel walks the pages under the
     // game's screen, so only while it is not known (and this runs once a second). Until it is found the
     // tooltip has no stop text: nothing of the mod's own stands in for the game's words.
-    string StopText(ActionUntilXComponent until)
+    void ReadStopText(ActionUntilXComponent until)
     {
         if (!GodotObject.IsInstanceValid(_panel) || !ReferenceEquals(UntilXOf(_panel!), until))
             _panel = GameAccess.FindGameView()?.EntityViewContainer is { } pages ? FindPanel(pages, until) : null;
         if (_panel != null && StopTextOf(_panel) is { } text) _stopText = Plain(text.GetParsedText());
-        return _stopText;
     }
 
     // The panel draws the stop's item picture inside its sentence, and its plain text keeps blanks where the
@@ -307,7 +363,8 @@ sealed class SkillingAction(ModContext ctx)
     void Forget()
     {
         _progress.Clear();
-        _stop = _action = _recipe = null;
+        _stop = null;
+        _stopTime = _cycleTime = null;
         _stopText = "";
         _remaining = _estimate = double.NaN;
         _widest = 0;
@@ -328,7 +385,15 @@ sealed class SkillingAction(ModContext ctx)
         if (GodotObject.IsInstanceValid(_tag) && _tag!.Visible) _tag.Visible = false;
     }
 
-    void Show(double seconds, string stopText)
+    void SetTooltip()
+    {
+        string tooltip = _stopTime == null ? "" : (_stopText == "" ? "" : _stopText + "\n") +
+            UiText.Format($"{_stopTime} until the stop ends the action, at the recent pace.") +
+            (_cycleTime == null ? "" : "\n" + UiText.Format($"{_cycleTime} left in the current cycle."));
+        if (_tag!.TooltipText != tooltip) _tag.TooltipText = tooltip;
+    }
+
+    void Show(string time, bool sample)
     {
         Label? name = ActionNameOf(_footer!);
         if (name == null || !GodotObject.IsInstanceValid(name))
@@ -337,22 +402,18 @@ sealed class SkillingAction(ModContext ctx)
             Hide();
             return;
         }
-        // The game's formatter gets the time left as it is: it writes "less than 1s" in the last second and ">999d"
-        // past the longest time the footer writes, and both are shown as it writes them.
-        string formatted = FormatTimeToLevel(null, seconds * FormatterUnitsPerSecond);
-#if DEVTOOLS
-        Formatted = formatted;
-#endif
-        if (TimeOnly(formatted) is not { } time)
-        {
-            // Only a time above zero gets here, and the footer writes every such time in bold: this is a game
-            // that changed, not a moment of play.
-            Tell("format", "The footer's time was not understood, so the stop's time is not shown: " + formatted);
-            Hide();
-            return;
-        }
         if (!GodotObject.IsInstanceValid(_tag) || _tag!.GetParent() != name) Build(name);
-        if (ApplyLook(ReadLook(name))) _dirty = true;
+        if ((_look == null || sample) && ApplyLook(ReadLook(name))) _dirty = true;
+        string words = _stopTime == null ? UiText.Get("· this cycle") : Words;
+        if (_words!.Text != words)
+        {
+            _words.Text = words;
+            _widest = 0;
+            _row!.CustomMinimumSize = Vector2.Zero;
+            _dirty = true;
+        }
+        // The countdown is only a display. Only the existing stop tooltip needs pointer events.
+        _tag!.MouseFilter = _stopTime == null ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Pass;
         if (_time!.Text != time) _time.Text = time;
         // The time grows shorter and longer as it counts down: the part keeps its widest width for this stop, the
         // room it needs at the end of the footer does not come and go, and the words stay right after the time.
@@ -363,15 +424,14 @@ sealed class SkillingAction(ModContext ctx)
             _row.CustomMinimumSize = new Vector2(_widest, 0);
             _dirty = true;
         }
-        string tooltip = (stopText == "" ? "" : stopText + "\n") + UiText.Format($"{time} until the stop ends the action, at the recent pace.");
-        if (_tag!.TooltipText != tooltip) _tag.TooltipText = tooltip;
+        SetTooltip();
         if (!_wanted || name.IsVisibleInTree() != _nameShown) _dirty = true;
         _wanted = true;
         // Laid out again only when something changed: the footer laid itself out (OnFooterSorted), the time grew,
         // its look changed, or the footer's name came or went. While the footer's content ends further left than
         // the time's place, the time looks again each second whether it is time to move left after it.
         if (_dirty) Lay(full: true);
-        else if (_leftSince != null) Lay(full: false);
+        else if (sample && _leftSince != null) Lay(full: false);
         else ApplyVisible();
     }
 
@@ -399,8 +459,8 @@ sealed class SkillingAction(ModContext ctx)
         TextureRect clock = _style.Picture(picture, 16);
         clock.Visible = picture != null;
         var phrase = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        var time = new Label { VerticalAlignment = VerticalAlignment.Center };
-        var words = new Label { Text = Words, VerticalAlignment = VerticalAlignment.Center };
+        var time = new Label { VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var words = new Label { Text = Words, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         phrase.AddChild(time);
         phrase.AddChild(words);
         row.AddChild(clock);
@@ -567,7 +627,7 @@ sealed class SkillingAction(ModContext ctx)
         bool before = _shown;
         _shown = Place(name, full);
         ApplyVisible();
-        if (_shown && !before) Tell("shown", "The time until the stop is shown at the end of the footer.");
+        if (_shown && !before) Tell("shown", "The skilling time is shown at the end of the footer.");
     }
 
     void ApplyVisible()
@@ -706,7 +766,7 @@ sealed class SkillingAction(ModContext ctx)
 #endif
         if (spot.Kind != null)
         {
-            Tell("left out:" + spot.Kind, $"The stop's time is left out of the footer {spot.Why}.");
+            Tell("left out:" + spot.Kind, $"The skilling time is left out of the footer {spot.Why}.");
             return false;
         }
         if (_tag.Size != size) _tag.Size = size;
@@ -843,7 +903,8 @@ sealed class SkillingAction(ModContext ctx)
     internal static SkillingAction? Current { get; private set; }
     /// <summary>Development: hides the time for one picture, to see whether the footer moves without it.</summary>
     internal static bool HideForPicture { get; set; }
-    internal string Reading { get; private set; } = "not looked yet";
+    string _sampleReading = "not looked yet", _cycleReading = "";
+    internal string Reading => $"{_sampleReading} {_cycleReading} shown cycle={_cycleTime ?? "-"}";
     internal string PlaceReading { get; private set; } = "not placed yet";
     internal string LookReading { get; private set; } = "not built yet";
     internal string Formatted { get; private set; } = "";

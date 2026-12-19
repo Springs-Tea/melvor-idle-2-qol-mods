@@ -8,6 +8,9 @@ que entraron o salieron del banco. Un objeto puede figurar tanto entre las ganan
 Las flechas y otros objetos que gastaste del equipo o del cinturón de herramientas se agrupan por separado.
 Solo aparecen los cambios. No se cuentan la XP de maestría ni las monedas distintas del oro.
 
+Pasa el cursor sobre un objeto del banco o el oro para ver cuánto tenías al salir, cuánto tenías al
+volver y el cambio neto. Si ganaste y gastaste el mismo objeto, ambas filas muestran el mismo saldo.
+
 Al final verás los eventos. Si una actividad se detuvo, se indica la razón que da el juego y cuánto
 tiempo había pasado desde que te fuiste. Si moriste y el juego registró una pérdida, verás qué objeto
 perdiste y en qué cantidad.

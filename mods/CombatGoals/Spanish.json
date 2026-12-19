@@ -1,4 +1,8 @@
 {
+  "{0:0.##}s": "{0:0.##} s",
+  "· this cycle": "· este ciclo",
+  "{0} left in the current cycle.": "Quedan {0} para terminar el ciclo actual.",
+  "{0:N0} XP to level {1}": "Faltan {0:N0} XP para el nivel {1}",
   "Combat Goals": "Metas de combate",
   "1 minute": "1 minuto",
   "5 minutes": "5 minutos",

@@ -1,4 +1,5 @@
 {
+  "This session: {0:N0}": "Bu oturumda: {0:N0}",
   "{0}: not completed yet": "{0} — henüz tamamlamadın",
   "{0}: completed {1}": "{0} — {1} tamamladın"
 }

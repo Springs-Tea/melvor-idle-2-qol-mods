@@ -1,4 +1,8 @@
 {
+  "{0:0.##}s": "{0:0.##} sn.",
+  "· this cycle": "· bu tur",
+  "{0} left in the current cycle.": "Bu turun bitmesine {0} kaldı.",
+  "{0:N0} XP to level {1}": "{1}. seviyeye {0:N0} XP kaldı",
   "Combat Goals": "Savaş hedefleri",
   "1 minute": "1 dakika",
   "5 minutes": "5 dakika",

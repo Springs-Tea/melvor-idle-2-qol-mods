@@ -151,6 +151,8 @@ save file, so an old or missing file date cannot stop a scan.
     width: when the numbers need more room, a bar under them moves them sideways, a column at
     a time, under the enemy's name. "-" means no number: nothing was killed, the fight is not
     a dungeon, or an earlier scan did not record it.
+  - Scroll through Used and Loot in Details to see every supply consumed and every drop.
+    Each line shows the hourly rate and the total quantity for the simulated fight.
   - Details: under the setup, the attack stance the fight was fought in, with the game's
     picture of it ("as the game has it" when none was chosen); per skill XP, loot item by item,
     what was used (food, ammo, runes, prayer points), damage taken, time of the first death,

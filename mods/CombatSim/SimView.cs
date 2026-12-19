@@ -1717,18 +1717,19 @@ sealed partial class SimView
         if (r.Used.Count > 0)
         {
             _details.AddChild(_s.Section(UiText.Get("Used")));
-            foreach (Amount used in r.Used.Take(8))
-                _details.AddChild(Stat(used.Name, "-" + Fmt(r.PerHour(used.Quantity)), Bad, Ranged(r, used), _lookup.AmountIcon(used)));
+            foreach (Amount used in r.Used)
+                _details.AddChild(Stat(used.Name, "-" + Fmt(r.PerHour(used.Quantity)), Bad,
+                    Notes(Ranged(r, used), UiText.Format($"{used.Quantity:N0} used in total")), _lookup.AmountIcon(used)));
         }
 
         var drops = r.Loot.Where(l => !l.IsCurrency || l.Id != SimEngine.Gold).ToList();
         if (drops.Count > 0)
         {
             _details.AddChild(_s.Section(UiText.Get("Loot")));
-            foreach (Amount drop in drops.Take(12))
+            foreach (Amount drop in drops)
                 _details.AddChild(Stat(drop.Name, "+" + Fmt(r.PerHour(drop.Quantity)), null,
-                    Notes(Ranged(r, drop), drop.SellsFor > 0 ? UiText.Format($"{Fmt(r.PerHour(drop.Quantity * drop.SellsFor))} gold") : null), _lookup.AmountIcon(drop)));
-            if (drops.Count > 12) _details.AddChild(_s.Text(UiText.Format($"and {drops.Count - 12} more"), GameStyle.TextDim, 12));
+                    Notes(Ranged(r, drop), drop.SellsFor > 0 ? UiText.Format($"{Fmt(r.PerHour(drop.Quantity * drop.SellsFor))} gold") : null,
+                        UiText.Format($"{drop.Quantity:N0} gained in total")), _lookup.AmountIcon(drop)));
         }
 
         Label foot = Wrapped(UiText.Format($"{Clock(r.Hours * 3600)} of fighting simulated in {r.RealMilliseconds / 1000:0.0}s.{RangesFoot(r)}"), 250, GameStyle.TextDim, 11);

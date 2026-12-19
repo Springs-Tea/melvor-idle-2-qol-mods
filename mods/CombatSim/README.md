@@ -157,8 +157,10 @@ The **Details** of a line, from top to bottom:
   **Your food lasts**: how many kills the food in your bank is enough for in this fight. That is worked out
   from the food per kill, for the loadout you are wearing; when a From bank fight ate the last piece, it is
   the number of kills it had counted by then, in red.
-- **Used**: what the fight consumed per hour: food, runes, arrows, prayer points.
-- **Loot**: every item dropped per hour, with what it sells for.
+- **Used** lists every supply consumed, from food and arrows to runes and prayer points. Each line
+  shows the hourly rate and the total used in the simulated fight.
+- **Loot** lists every drop, its hourly rate, its sale value per hour and the total quantity gained
+  in the simulated fight. Scroll down in Details to see longer lists.
 
 The small line under every rate in Details starts with its 95% range: `± 2%`, `0.62 to 8.77`, or for Deaths
 with none, `up to 3.69 an hour`. Under **Your food lasts** it is the kills at the two ends of the range of
