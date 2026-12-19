@@ -10,7 +10,9 @@ using GamesByMalcs.Melvor2.Data.Items;
 using GamesByMalcs.Melvor2.Data.Recipes;
 using GamesByMalcs.Melvor2.Entities.Bank;
 using GamesByMalcs.Melvor2.Entities.Combat;
+using GamesByMalcs.Melvor2.Tooltips;
 using Godot;
+using MelvorModLoader;
 using MelvorMods.Shared;
 
 namespace ItemEncyclopedia;
@@ -86,6 +88,7 @@ sealed class EncyclopediaView
     VBoxContainer _details = null!;
     VBoxContainer? _recent;
     ScrollContainer _detailsScroll = null!;
+    ScrollContainer? _filterScroll;
     readonly List<Row> _pool = new();
     sealed record FilterGroup(Control Content, TextureRect Arrow, Label Name, Control Tag, Label Number, Func<int> Count);
     readonly List<FilterGroup> _groups = new();
@@ -93,8 +96,11 @@ sealed class EncyclopediaView
     List<Entry> _found = new();
     int _columns;
     ItemInfoPanel? _gamePanel;
-    string _shownHaving = "";
-    static bool s_panelFailed, s_detailsFailed;
+    Action? _refreshCounts;
+    (int Bank, int Worn, bool Found) _shownCounts;
+    ItemInfoTooltip? _tip;
+    bool _raised;
+    static bool s_panelFailed, s_detailsFailed, s_tipFailed;
 
     public EncyclopediaView(GameWindow window, Catalog catalog, ViewState state, Action changed, Action rebuild, Action<string> log,
         GameStats stats, Action<Entry> showStats)
@@ -126,8 +132,62 @@ sealed class EncyclopediaView
     /// <summary>Lets go of the game's item panel before the window is thrown away.</summary>
     public void Release()
     {
+        LowerTooltip();
+        _tip = null;
+        _refreshCounts = null;
         if (_gamePanel != null && GodotObject.IsInstanceValid(_gamePanel)) { try { _gamePanel.Unbind(); } catch { } }
         _gamePanel = null;
+    }
+
+    // The game shares one top-level tooltip between the bank and every item icon. Its Z index only
+    // puts it above controls on its own canvas. While a reward in Details owns it, draw it on ours.
+    // Leave the node, its input and its bindings exactly where the game put them.
+    public void FollowTooltip()
+    {
+        if (_tip == null || s_tipFailed || (!_raised && !_window.Visible)) return;
+        try
+        {
+            if (!GodotObject.IsInstanceValid(_tip) || !_tip.IsInsideTree())
+            {
+                _raised = false;
+                _tip = null;
+                return;
+            }
+            bool overReward = _tip.IsShown && _tip.TopLevel && _window.Visible && !_window.Minimised
+                && _tip.CurrentTarget is { } target && GodotObject.IsInstanceValid(target)
+                && target.IsVisibleInTree() && _gamePanel != null && GodotObject.IsInstanceValid(_gamePanel)
+                && _gamePanel.IsAncestorOf(target);
+            if (overReward == _raised) return;
+            if (!overReward) { LowerTooltip(); return; }
+            RenderingServer.CanvasItemSetParent(_tip.GetCanvasItem(), _window.Layer.GetCanvas());
+            _raised = true;
+        }
+        catch (Exception e)
+        {
+            s_tipFailed = true;
+            LowerTooltip();
+            _log("Could not bring the item tooltip above Details. " + e.Message);
+        }
+    }
+
+    void LowerTooltip()
+    {
+        if (!_raised) return;
+        _raised = false;
+        if (_tip != null && GodotObject.IsInstanceValid(_tip) && _tip.IsInsideTree())
+            RenderingServer.CanvasItemSetParent(_tip.GetCanvasItem(), _tip.GetCanvas());
+    }
+
+    // The source index can arrive while the player is reading. The replacement scroll bars get
+    // their ranges only after Godot has laid out the new window.
+    public (int Filters, int Details) ScrollPositions
+    {
+        get => (_filterScroll?.ScrollVertical ?? 0, _detailsScroll.ScrollVertical);
+        set
+        {
+            if (value.Filters > 0) _filterScroll?.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, value.Filters);
+            if (value.Details > 0) _detailsScroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, value.Details);
+        }
     }
 
     // ---- the bar on top: search, sort order, the way to the filters --------------------------------------------
@@ -175,7 +235,7 @@ sealed class EncyclopediaView
     Control BuildFilters()
     {
         Control column = _s.Column(UiText.Get("Filters"), out VBoxContainer body, FiltersWidth);
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = _filterScroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 10);
         // Room for the scroll bar, so it does not lie on the choices.
         var room = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -585,11 +645,16 @@ sealed class EncyclopediaView
     {
         if (!_window.IsAlive) return;
         if (Q.Owned || Q.Found || Q.Missing || Q.Sort == 7) Refresh(); else Fill();
-        // The details are built again only when it is their item that changed: the player may be reading them.
-        if (_state.Selected != null && Having(_state.Selected) != _shownHaving) FillDetails();
+        // Discovering a hidden item replaces the whole panel. A changing stack only changes the
+        // numbers, leaving the item panel, expanded lists and scroll position in place.
+        if (_state.Selected is not { } entry || _shownCounts == (entry.InBank, entry.Worn, entry.Found)) return;
+        if (Q.SpoilerFree && entry.Found != _shownCounts.Found) FillDetails();
+        else
+        {
+            _shownCounts = (entry.InBank, entry.Worn, entry.Found);
+            _refreshCounts?.Invoke();
+        }
     }
-
-    static string Having(Entry entry) => $"{entry.InBank}/{entry.Worn}/{entry.Found}";
 
     public void Select(Entry entry, bool remember)
     {
@@ -652,12 +717,12 @@ sealed class EncyclopediaView
         if (_state.Back.Count > 0) _back.TooltipText = UiText.Get("Back to ") + (Hidden(_state.Back[^1]) ? UiText.Get("the item before") : _state.Back[^1].Name);
 
         Entry? entry = _state.Selected;
-        _shownHaving = entry == null ? "" : Having(entry);
         if (entry == null)
         {
             _details.AddChild(Note(UiText.Get("Select an item to see what it does, what it takes to use it, where it comes from and what it is used in.")));
             return;
         }
+        _shownCounts = (entry.InBank, entry.Worn, entry.Found);
         if (Hidden(entry))
         {
             _details.AddChild(PlainHead(entry, hidden: true));
@@ -670,11 +735,22 @@ sealed class EncyclopediaView
         if (entry.Wearable && !_stats.Gone) AddStatsButton(entry);
 
         _details.AddChild(_s.Section(UiText.Get("You have")));
-        _details.AddChild(Stat(UiText.Get("In the bank"), entry.InBank.ToString("N0", UiText.Culture), entry.InBank > 0 ? GameStyle.TextWhite : GameStyle.TextDim));
-        if (entry.Worn > 0) _details.AddChild(Stat(UiText.Get("Equipped"), entry.Worn.ToString("N0", UiText.Culture)));
-        if (entry.Owned > 1 && entry.Price > 0)
-            _details.AddChild(Stat(UiText.Get("Sells for, all together"), (entry.Owned * entry.Price).ToString("N0", UiText.Culture), GameStyle.TextGold));
-        _details.AddChild(Stat(UiText.Get("Completion log"), entry.Found ? UiText.Get("found") : UiText.Get("not found yet"), entry.Found ? GameStyle.TextWhite : GameStyle.TextDim));
+        var bank = Stat(UiText.Get("In the bank"));
+        var worn = Stat(UiText.Get("Equipped"));
+        var sell = Stat(UiText.Get("Sells for, all together"), GameStyle.TextGold);
+        var log = Stat(UiText.Get("Completion log"));
+        _refreshCounts = () =>
+        {
+            bank.Value.Text = entry.InBank.ToString("N0", UiText.Culture);
+            bank.Value.AddThemeColorOverride("font_color", entry.InBank > 0 ? GameStyle.TextWhite : GameStyle.TextDim);
+            worn.Row.Visible = entry.Worn > 0;
+            worn.Value.Text = entry.Worn.ToString("N0", UiText.Culture);
+            sell.Row.Visible = entry.Owned > 1 && entry.Price > 0;
+            sell.Value.Text = (entry.Owned * entry.Price).ToString("N0", UiText.Culture);
+            log.Value.Text = entry.Found ? UiText.Get("found") : UiText.Get("not found yet");
+            log.Value.AddThemeColorOverride("font_color", entry.Found ? GameStyle.TextWhite : GameStyle.TextDim);
+        };
+        _refreshCounts();
 
         Lines(entry, found: true);
         Lines(entry, found: false);
@@ -722,6 +798,7 @@ sealed class EncyclopediaView
         panel.MinimumSizeChanged += Fit;
         // Bound once it is in the scene: the panel builds itself when it is ready.
         if (_catalog.Inventory is { } inventory) panel.Bind(entry.Item, inventory); else panel.Bind(entry.Item);
+        if (!s_tipFailed) _tip = GameAccess.FindGameView()?.GetNodeOrNull("ItemTooltip") as ItemInfoTooltip;
         Fit();
     }
 
@@ -992,7 +1069,7 @@ sealed class EncyclopediaView
     // ---- small pieces ------------------------------------------------------------------------------------------------
 
     // "Name                          value", on one of the game's stat lines.
-    Control Stat(string name, string value, Color? tint = null)
+    (Control Row, Label Value) Stat(string name, Color? tint = null)
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         panel.AddThemeStyleboxOverride("panel", _s.StatLine());
@@ -1000,9 +1077,11 @@ sealed class EncyclopediaView
         Label label = _s.Text(name);
         label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         line.AddChild(label);
-        line.AddChild(_s.Text(value, tint ?? GameStyle.TextWhite, 14, GameStyle.Bold));
+        Label value = _s.Text("", tint ?? GameStyle.TextWhite, 14, GameStyle.Bold);
+        line.AddChild(value);
         panel.AddChild(line);
-        return panel;
+        _details.AddChild(panel);
+        return (panel, value);
     }
 
     Label Caption(string text)
