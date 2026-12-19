@@ -77,6 +77,8 @@ equipment, potions, mastery, upgrades. Chances are counted as their long-run ave
 | Firemaking | the interval |
 
 Doubling chance is added to the products. Preservation chance is taken off the ingredients.
+For logs and lanterns, the percentage beside each product is its chance per burn. Its green number
+is the average you get in an hour, with doubling included.
 
 ## Questions it answers
 

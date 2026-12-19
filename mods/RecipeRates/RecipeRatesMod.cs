@@ -260,7 +260,11 @@ public class RecipeRatesMod : IMod
         sb.Append('\n').Append(Marker).Append("[/color]");
         sb.Append(UiText.Format($"\nSkill XP: [color={Gain}]{Rates.Number(rates.XpPerHour)}[/color]"));
         foreach (Rates.Line made in rates.Made)
-            sb.Append($"\n{made.Name}: [color={Gain}]+{Rates.Number(made.PerReward * perHour)}[/color]");
+        {
+            sb.Append('\n').Append(made.Name);
+            if (made.BurnChance is { } chance) sb.Append(UiText.Format($" ({chance:P2})"));
+            sb.Append($": [color={Gain}]+{Rates.Number(made.PerReward * perHour)}[/color]");
+        }
         foreach (Rates.Line used in rates.Used)
             sb.Append($"\n{used.Name}: [color={Loss}]{Rates.Number(used.PerReward * perHour)}[/color]");
         if (rates.SellValuePerHour >= 1)

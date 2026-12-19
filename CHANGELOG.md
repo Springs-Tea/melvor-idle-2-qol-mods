@@ -6,6 +6,7 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 - **Recipe Rates** shows the level your materials should take you to, or the XP still needed for the
   next level, in each recipe's XP tooltip.
+- **Recipe Rates** shows what logs and lanterns give per hour and the chance of each product per burn.
 
 - **Combat Simulator** copies the open character in memory. A missing or old save file date can no longer
   stop a scan or select the wrong character.

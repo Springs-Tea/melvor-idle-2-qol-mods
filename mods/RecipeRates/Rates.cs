@@ -25,7 +25,8 @@ sealed class Rates
     /// One thing that is made or used. <see cref="PerReward"/> is the long-run average, positive for gains;
     /// <see cref="Needed"/> is how many must be in the bank to start one (0 for things that are made).
     /// </summary>
-    public sealed record Line(string Name, double PerReward, long Needed, Item? Item, Currency? Currency);
+    public sealed record Line(string Name, double PerReward, long Needed, Item? Item, Currency? Currency,
+        double? BurnChance = null);
 
     /// <summary>Seconds per "reward": the moment XP, products and costs are applied.</summary>
     public double SecondsPerReward;
@@ -93,12 +94,16 @@ sealed class Rates
         r._skill = stats.Experience.Component.Value;
         r._xpPerReward = stats.Experience.XpToAdd.Value * r.Success;
 
-        foreach (var node in stats.Products?.Values ?? [])   // some skills have no item product
+        // Logs and lanterns keep their outputs in the Firemaking page's own list.
+        var products = stats is FiremakingActionStats fire ? fire.ProductChances : stats.Products;
+        foreach (var node in products?.Values ?? [])
         {
-            if (node.Value is not { Item: { } item } product) continue;
-            double amount = product.Quantity * Math.Clamp(product.Chance, 0, 1) * (1 + doubling) * r.Success;
+            if (node?.Value is not { Item: { } item } product || !double.IsFinite(product.Chance)) continue;
+            double chance = Math.Clamp(product.Chance, 0, 1);
+            double amount = product.Quantity * chance * (1 + doubling) * r.Success;
             if (amount <= 0) continue;
-            r.Made.Add(new Line(item.DisplayName.GetPluralText(2), amount, 0, item, null));
+            r.Made.Add(new Line(item.DisplayName.GetPluralText(2), amount, 0, item, null,
+                stats is FiremakingActionStats ? chance : null));
             if (item.SellsFor is { Currency: { Id: Gold } gold, Quantity: > 0 } price)
             {
                 r.SellValuePerHour += amount * price.Quantity * r.RewardsPerHour;
