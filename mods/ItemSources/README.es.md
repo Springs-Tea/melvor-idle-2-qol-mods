@@ -10,12 +10,19 @@ También puedes consultar una ficha fuera del banco. Mientras esté visible la d
 de un objeto de la tienda o de una pieza de botín, pulsa **Alt**. La ficha queda fija y puedes llevar el
 cursor a cualquiera de sus filas. Para cerrarla, vuelve a pulsar **Alt**, pulsa **Esc** o haz clic fuera.
 
+Pasa el cursor sobre una recompensa de una caja para ver su descripción delante de la ficha de la caja.
+También funciona si fijas la ficha con **Alt**.
+
 ## Cómo interpretar las probabilidades
 
 Pasa el cursor de la lista a una probabilidad. Verás cuántos intentos hacen falta para alcanzar cierta
 probabilidad de conseguir el objeto al menos una vez. Por ejemplo, quizá llegues al 50 % al derrotar a
 9 enemigos y al 90 % al derrotar a 30. Aun así, podrías conseguirlo tanto antes como después.
 El mod cuenta enemigos derrotados, cofres abiertos o intentos con éxito, según el origen.
+En la lista de fuentes, la probabilidad base por robo exitoso incluye la de obtener botín común o raro.
+El chef da botín común un 15 % de las veces y la tarta de fresa ocupa un 10 % de esa tabla.
+Por tanto, cada robo exitoso tiene un 1,5 % de probabilidad de dar la tarta. Para las recompensas
+finales de un golpe se cuentan los golpes completados.
 
 Las listas de botín que abre el juego en las estadísticas de un enemigo o en las recompensas de Robo
 también tienen esta explicación. Si ves la probabilidad dentro de una tabla, el mod indica primero la
@@ -32,6 +39,10 @@ tus intentos con éxito.
 3. Lee las filas desde las primeras materias primas hasta el producto final. Cada una muestra cuánto
    necesitas, cuánto tienes, qué falta y el tiempo estimado a tu ritmo actual. Si el banco ya cubre un
    paso, la fila queda en gris. Pulsa el mismo botón para cerrar el plan.
+
+El resumen **Queda por conseguir** indica los tres primeros materiales que debes obtener por separado
+y cuántas unidades te faltan en el banco. La tabla muestra la lista completa. El resumen también te
+avisa cuando ya tienes la cantidad que pediste.
 
 Si hay varias recetas, el plan usa la que elegiste en la habilidad. Los requisitos que te faltan figuran
 bajo el paso correspondiente. Cuando una receta no produce un material, puedes ver dónde se consigue.

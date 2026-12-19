@@ -7,9 +7,11 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Components.Inventories;
+using GamesByMalcs.Melvor2.Components.ItemOpening;
 using GamesByMalcs.Melvor2.CustomControls;
 using GamesByMalcs.Melvor2.Data.Items;
 using GamesByMalcs.Melvor2.Entities.Bank;
+using GamesByMalcs.Melvor2.Tooltips;
 using Godot;
 using MelvorModLoader;
 using MelvorMods.Shared;
@@ -77,7 +79,12 @@ public partial class ItemSourcesMod : IMod
 
     enum Way { None, Moving, Resting, OnList }
 
-    // The game's one item tooltip (it follows the pointer everywhere), and the copy of it that Alt pins.
+    // The shared tooltip, the copy Alt pins and any further item tooltips in the visible game view.
+    readonly List<ItemInfoTooltip> _itemTips = new();
+    readonly Dictionary<(ItemInfoTooltip, Control), bool> _rewardTargets = new();
+    ItemInfoTooltip? _rewardTip;
+    CanvasLayer? _rewardLayer;
+    bool _rewardFailed;
     Control? _gameTip;
     ItemInfoPanel? _gameTipPanel;
     Label? _gameTipHint;
@@ -110,6 +117,7 @@ public partial class ItemSourcesMod : IMod
             }
             else _drops?.HideStale();
             Pinning();
+            FollowRewardTip();
 #if DEVTOOLS
             DevRequests();
             if (_devItem != null) return;   // the tooltip is being shown for a picture
@@ -146,6 +154,7 @@ public partial class ItemSourcesMod : IMod
         FinishMakeCase();
 #endif
         _panels.Clear();
+        _itemTips.Clear();
         _gameTip = null;
         _gameTipPanel = null;
         _gameTipHint = null;
@@ -178,6 +187,8 @@ public partial class ItemSourcesMod : IMod
     void FindPanels()
     {
         _panels.Clear();
+        _itemTips.Clear();
+        _rewardTargets.Clear();
         _popups.Clear();
         if (GameAccess.FindGameView() is { } view) Collect(view);
         if (_dropsFailed || (_drops == null && _popups.Count == 0)) return;
@@ -206,6 +217,7 @@ public partial class ItemSourcesMod : IMod
     {
         if (node is CanvasItem { Visible: false }) return;
         if (node is ItemInfoPanel panel) { _panels.Add(panel); return; }
+        if (node is ItemInfoTooltip tip) _itemTips.Add(tip);
         if (!_dropsFailed && node is PanelContainerPopup popup && popup.IsVisibleInTree()) _popups.Add(popup);
         for (int i = 0, n = node.GetChildCount(); i < n; i++) Collect(node.GetChild(i));
     }
@@ -503,6 +515,70 @@ public partial class ItemSourcesMod : IMod
         return _gameTipPanel;
     }
 
+    // A reward row opens another item tooltip. Even a high Z index cannot put it above a card
+    // on a different canvas. As in the Encyclopedia, move only the drawing of that tooltip.
+    void FollowRewardTip()
+    {
+        if (_rewardFailed) return;
+        try
+        {
+            ItemInfoTooltip? wanted = _gameTip is ItemInfoTooltip shared && OnReward(shared) ? shared : null;
+            if (wanted == null)
+                foreach (var tip in _itemTips)
+                    if (tip != _gameTip && OnReward(tip)) { wanted = tip; break; }
+            if (ReferenceEquals(wanted, _rewardTip)) return;
+            LowerRewardTip();
+            if (wanted == null) return;
+            if (_rewardLayer == null || !GodotObject.IsInstanceValid(_rewardLayer))
+            {
+                // Above the kept card (118), below the sources list (120).
+                _rewardLayer = new CanvasLayer { Layer = 119 };
+                _ctx.Tree.Root.AddChild(_rewardLayer);
+            }
+            RenderingServer.CanvasItemSetParent(wanted.GetCanvasItem(), _rewardLayer.GetCanvas());
+            _rewardTip = wanted;
+        }
+        catch (Exception e)
+        {
+            _rewardFailed = true;
+            LowerRewardTip();
+            _ctx.Log("Could not bring a reward above its box. " + e.Message);
+        }
+    }
+
+    bool OnReward(ItemInfoTooltip tip)
+    {
+        if (!GodotObject.IsInstanceValid(tip) || !tip.TopLevel || !tip.IsShown || !tip.IsVisibleInTree()
+            || tip.CurrentTarget is not { } target || !GodotObject.IsInstanceValid(target) || !target.IsVisibleInTree())
+            return false;
+        // Follow a target's parents once per panel scan, even if the mouse rests there for a long time.
+        if (!_rewardTargets.TryGetValue((tip, target), out bool reward))
+            _rewardTargets[(tip, target)] = reward = IsBoxReward(tip, target);
+        return reward;
+    }
+
+    bool IsBoxReward(ItemInfoTooltip tip, Control target)
+    {
+        // Follow the actual row, never an unrelated tooltip that happens to overlap a box.
+        bool drop = false;
+        for (Node? up = target; up != null; up = up.GetParent())
+        {
+            if (up == tip) return false;
+            if (up is ItemDropView) drop = true;
+            if (up is ItemInfoPanel panel)
+                return drop && !tip.IsAncestorOf(panel) && (panel == _pinPanel || _panels.Contains(panel));
+        }
+        return false;
+    }
+
+    void LowerRewardTip()
+    {
+        var tip = _rewardTip;
+        _rewardTip = null;
+        if (tip != null && GodotObject.IsInstanceValid(tip) && tip.IsInsideTree())
+            RenderingServer.CanvasItemSetParent(tip.GetCanvasItem(), tip.GetCanvas());
+    }
+
     void Pin(Item item, Control gameCard)
     {
         Unpin();
@@ -554,12 +630,15 @@ public partial class ItemSourcesMod : IMod
 
     void Unpin()
     {
+        _rewardTargets.Clear();
+        LowerRewardTip();
         try { ReleaseRequirementViews(); } catch { }
         _makeItem = null;
         _makeButton = null;
         _inputs = null;
         _makeScroll = null;
         _rows = null;
+        _shoppingList = null;
         _headCells = null;
         _quantity = null;
         _footer = null;
@@ -664,6 +743,7 @@ public partial class ItemSourcesMod : IMod
     //   pin=part of an item's name   (as "item.pin"; "pin=Bones@0.02,0.3" puts it there, in parts of the screen) | unpin
     //   bank   (the game's bank, for the panel of its selected item) | alt   (the Alt key, down and up, as a player's)
     //   point=make | quantity | time (the plan's Time heading) | found | used | list | chance1 (the first chance that says more; chance0 is the last) | between | away | 640,360
+    //   point=item:Night Climb Reward Box | point=reward:Arena Entry Ticket | tips (shown cards, owners and canvas)
     //   glide=the same   (there in small moves, a hand crossing; the log says where the list was up on the way)
     //   click=the same   (the left button, down and up, there: selects an item in the bank)
     //   wait=600 | shot=name   (shot-name.png, and to the log: the list, what the pointer is on, the tooltip's words)
@@ -808,6 +888,10 @@ public partial class ItemSourcesMod : IMod
 
     Vector2? DevSpot(string what)
     {
+        if (what.StartsWith("reward:", StringComparison.Ordinal))
+            return DropWindows.DevItemSpot(_pinPanel ?? (Node?)GameAccess.FindGameView(), what["reward:".Length..], true);
+        if (what.StartsWith("item:", StringComparison.Ordinal))
+            return DropWindows.DevItemSpot(GameAccess.FindGameView(), what["item:".Length..], false);
         if (what.StartsWith("lootchance:", StringComparison.Ordinal))
             return (_drops ?? throw new DropWindows.DevFailed("no drop window has been read yet")).DevChancePosition(what["lootchance:".Length..]);
         if (what == "loottag") return (_drops ?? throw new DropWindows.DevFailed("no drop window has been read yet")).DevTagPosition();
@@ -902,6 +986,13 @@ public partial class ItemSourcesMod : IMod
                 else DevStop(command, $"{_devAimName}: it is not on the screen");
                 break;
             case "_press": DevPressAimed(command); break;
+            case "tips":
+                _ctx.Log($"Dev: reward drawn above box: {_rewardTip?.GetPath().ToString() ?? "none"}; kept card: {_pinCard?.GetGlobalRect()}");
+                foreach (var tip in _ctx.Tree.Root.FindChildren("*", "", true, false).OfType<ItemInfoTooltip>())
+                    _ctx.Log($"Dev: tooltip {tip.GetPath()} shown={tip.IsShown} visible={tip.IsVisibleInTree()} top={tip.TopLevel} z={tip.ZIndex} layer={tip.GetCanvasLayerNode()?.Layer ?? 0} target={tip.CurrentTarget?.GetPath()}");
+                foreach (var panel in _ctx.Tree.Root.FindChildren("*", "", true, false).OfType<ItemInfoPanel>().Where(p => p.IsVisibleInTree()))
+                    _ctx.Log($"Dev: card {panel.GetPath()} item={ItemOf(panel)?.Id} rect={panel.GetGlobalRect()} layer={panel.GetCanvasLayerNode()?.Layer ?? 0}");
+                break;
             case "free": _devPointer = null; break;
             case "wait": break;
             case "point":

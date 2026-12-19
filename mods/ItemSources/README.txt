@@ -14,12 +14,18 @@ Anywhere in the game: press Alt while an item's tooltip is up (on a recipe's mat
 on loot) and the tooltip stays open, so you can move onto its two rows. Alt again, Esc or a click
 somewhere else closes it.
 
+Hover over a reward listed inside a box. Its tooltip appears in front of the box, including
+when you keep the box open with Alt.
+
 What it takes to make a number of something: on a tooltip kept open with Alt, of a bar, an arrow,
 a potion or anything else a skill makes from materials, click Make. Enter how many you want in
 the bank and press Enter; the box starts at 100. The list goes from the first material down to
 the item: how many are needed, in the bank, still to make or get, and the time at your current
 rate. A row your bank already covers is greyed. Click Make again to fold the list away. It only
 reads: nothing is started, selected or bought.
+
+Still to collect lists up to three materials you need to get separately and how many
+you lack. The table below shows the full list. The summary tells you when you reach the goal.
 
 Chances to save materials, double items or skip steps are not counted, so it may take less.
 With several recipes, the plan uses the one selected in its skill. A crop's time is for one
@@ -31,6 +37,10 @@ What a chance means in kills: move the pointer from "Found in" onto its list (it
 the way) and rest it on a chance. A small tooltip says, for example, "Half the time within 9 kills.
 9 times in 10 within 30." Kills for an enemy, tries for a pick, a chest or a catch. This works in
 the bank and on a tooltip kept open with Alt.
+
+For Thieving, the base chance per successful theft includes the chance to roll the loot table.
+The Chef rolls common loot 15% of the time. Strawberry Cake has a 10% share of that table,
+so the chance per successful theft is 1.5%. Heist completion rewards count completed heists.
 
 The game's drop lists, in View Enemy Stats (Drops) and on a thieving target's View Possible
 Rewards, get the same tooltip on each chance; a thieving target's also gets a tag beside the name

@@ -9,6 +9,7 @@ using GamesByMalcs.Melvor2.Data;
 using GamesByMalcs.Melvor2.Data.Items;
 using GamesByMalcs.Melvor2.Entities;
 using GamesByMalcs.Melvor2.Entities.Combat;
+using GamesByMalcs.Melvor2.Entities.Thieving;
 using GamesByMalcs.Melvor2.Localization;
 using Godot;
 
@@ -132,6 +133,9 @@ sealed class ItemLines(Game game)
     {
         Enemy => Luck(line.Chance, UiText.Get("kill"), UiText.Get("kills")),
         Dungeon => Luck(line.Chance, UiText.Get("run"), UiText.Get("runs")),
+        ThievingRecipe when line.Ref.Path == nameof(ThievingRecipe.CompletionDropTable) =>
+            Luck(line.Chance, UiText.Get("completion"), UiText.Get("completions")),
+        ThievingRecipe => Luck(line.Chance, UiText.Get("successful try"), UiText.Get("successful tries")),
         _ => Luck(line.Chance, UiText.Get("try"), UiText.Get("tries")),
     };
 

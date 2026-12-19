@@ -97,7 +97,7 @@ public class ItemEncyclopediaMod : IMod
 
             TakeIndex();
             if (_stats.Waiting) FollowStats();
-            if (IsOpen && !_window!.Minimised && _owned.Due() && _catalog != null && _catalog.RefreshOwned()) _view?.OwnedChanged();
+            if (IsOpen && !_window!.Minimised && _owned.Due() && _catalog != null) _view?.RefreshCharacter(_catalog.RefreshOwned());
             _view?.FollowTooltip();
             if (_unsaved && _save.Due()) WriteSettings();
 #if DEVTOOLS
@@ -184,7 +184,7 @@ public class ItemEncyclopediaMod : IMod
         if (_window is not { IsAlive: true }) Build();
         else
         {
-            _view?.OwnedChanged();
+            _view?.RefreshCharacter();
             if (offered && _stats.Gone) _view?.RefillDetails();
         }
         _statsSeen = _stats.IsUp;
@@ -315,7 +315,7 @@ public class ItemEncyclopediaMod : IMod
             _unsaved = true;
             if (minimised) _view?.NoteAsked();
             // Opened up again: what the character has may have changed while only the title was showing.
-            if (!minimised && _catalog != null && _catalog.RefreshOwned()) _view?.OwnedChanged();
+            if (!minimised && _catalog != null) _view?.RefreshCharacter(_catalog.RefreshOwned());
         };
         _window.Moved += position => { _settings.X = position.X; _settings.Y = position.Y; WriteSettings(); };
         _window.ResizeRequested += scale =>

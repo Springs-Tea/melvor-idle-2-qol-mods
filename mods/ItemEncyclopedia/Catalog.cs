@@ -150,6 +150,7 @@ sealed class Catalog
     /// <summary>The areas and dungeons something drops in, under the game's own headings.</summary>
     public readonly List<(string Category, List<Choice> Areas)> Areas = new();
     public readonly ItemLines Lines;
+    public readonly Lazy<Dictionary<Item, ItemProgress>> Progress;
     public ItemIndex? Index { get; private set; }
     /// <summary>The bank, for the game's item panel to count from.</summary>
     public GamesByMalcs.Melvor2.Components.Inventories.IInventory? Inventory => _bank?.Inventory;
@@ -175,6 +176,7 @@ sealed class Catalog
     public Catalog(Game game)
     {
         Lines = new ItemLines(game);
+        Progress = new(() => ItemProgress.Index(game));
         _bank = game.Entities.TryGetObjectById("MelvorBase:Bank", out GameEntity? b) ? b as BankEntity : null;
         _combat = game.Entities.TryGetObjectById("MelvorBase:Combat", out GameEntity? c) ? c as CombatEntity : null;
 

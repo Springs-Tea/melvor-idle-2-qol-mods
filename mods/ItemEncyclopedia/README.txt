@@ -21,9 +21,17 @@ and the shop; F9 works everywhere.)
              have; every enemy that drops it with its area, amount and chance; every recipe that
              makes it with its level and ingredients; chests, thieving targets, shop purchases,
              quests; and everything it is used in. Click an ingredient to open it, Back to return.
+             Hover an item you own or a link to see bank and equipped counts separately.
+             For a fixed ingredient cost you also see how many more you need in the bank.
+             Shop and quests tracks limited purchases, including upgrades, and completed
+             quests that use this item. Still to collect adds remaining purchase costs and
+             visible quest hand-ins, then subtracts bank stock once. Hidden tasks, completed
+             hand-ins, repeatable bank upgrades and equipped copies stay out of the total.
              When your count changes you keep your place and any lists you expanded. A new item
              opens at the top. Hover a possible reward in a chest, geode or nest to see its
              item card above the window.
+             Thieving shows the base chance per successful theft, including the chance to roll
+             the common or rare table. Heist completion rewards count completed heists.
              Rest the pointer on a chance under "Found in" and a small tooltip says what it
              means in kills or tries: "Half the time within 9 kills. 9 times in 10 within 30."
              View Item Stats, under anything worn in combat, opens the game's own item stats

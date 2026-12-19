@@ -69,6 +69,19 @@ sealed class MakePlan
     readonly List<Row> _rows = new();
     public IEnumerable<Row> Rows => _rows.Where(r => r.Needed > 0);
 
+    // The plan already combines shared costs and spends stock once. List only what it cannot make
+    // from other steps, leaving intermediate products in the table below.
+    public string ShoppingList()
+    {
+        if (_rows[^1].Covered) return UiText.Get("You already have the requested quantity in the bank.");
+        var missing = Rows.Where(r => !r.Covered && (r.Cycle || r.Step.Costs == null)).ToList();
+        if (missing.Count == 0) return UiText.Get("No more materials to gather.");
+        const int shown = 3;
+        string items = string.Join(" · ", missing.Take(shown).Select(r => UiText.Format($"{r.Left:N0} × {r.Name}")));
+        if (missing.Count > shown) items += " · " + UiText.Format($"and {missing.Count - shown:N0} more");
+        return UiText.Format($"Still to collect: {items}");
+    }
+
     // Ceiling division without overflowing on the largest wallet balance.
     internal static long Batches(long amount, long yield) => amount / yield + (amount % yield == 0 ? 0 : 1);
 
