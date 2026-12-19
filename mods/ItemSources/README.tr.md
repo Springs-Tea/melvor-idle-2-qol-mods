@@ -10,6 +10,9 @@ Bir malzemenin, dükkândaki bir eşyanın veya ganimetin bilgi kutusu açıkken
 Kutu sabit kalır. İmleci kutuya götürüp kaynakları ve kullanım yerlerini inceleyebilirsin.
 Kapatmak için yeniden **Alt** tuşuna bas, **Esc** tuşunu kullan veya başka bir yere tıkla.
 
+Kutunun içindeki bir ödülün üzerine gelince ödülün açıklaması kutunun önünde görünür.
+Kutuyu **Alt** ile sabitlediğinde de bu şekilde çalışır.
+
 Kaynak listesinde düşmanın adı ve bölgesi, sandık, av hayvanı, hırsızlık hedefi, görev, dükkân
 veya üretim tarifi görünür. Miktar ve düşme olasılığı biliniyorsa adın yanında yazar.
 Kullanım listesi ise bir tarifin, eşya geliştirmesinin, alışverişin veya hayvanın o eşyadan kaç tane
@@ -20,6 +23,9 @@ istediğini gösterir.
 Kaynak listesindeki olasılığın üzerine gel. Örneğin ilk 9 düşmanda eşyanın en az bir kez düşme olasılığı
 %50, ilk 30 düşmanda %90 olabilir. Bu sayıların hiçbiri eşyayı o denemede alacağının garantisi değildir.
 Düşmanlarda öldürme sayısı, sandıklarda açma sayısı, hırsızlıkta başarılı girişimler sayılır.
+Kaynak listesinde, başarılı bir hırsızlığın temel olasılığı ganimet tablosunun seçilmesini de hesaba katar.
+Aşçının %15 ihtimalle açılan tablosunda çilekli pastanın payı %10 olduğundan sonuç %1,5 olur.
+Soygunu bitirince alınan ödüller için tamamlanan soygunlar sayılır.
 
 Aynı açıklama düşman istatistiklerindeki ganimet listesinde ve hırsızlık hedefinin olası ödüllerinde de
 açılır. Ödül bir tablodan seçiliyorsa hesapta kullanılan toplam olasılığı görebilirsin.
@@ -33,6 +39,10 @@ Hedefin yanındaki küçük etikette oyun istatistiklerindeki başarılı giriş
    Başlangıç değeri 100’dür. Bankandaki miktar bu hedefe dahildir.
 3. Listeyi ilk malzemeden son ürüne doğru oku. Her satırda gereken miktarı, bankanda kaç tane olduğunu,
    kalan açığı ve şu anki üretim hızınla gereken süreyi görürsün. Elindeki miktar yetiyorsa satır soluk görünür.
+
+Tablonun üstündeki **Toplaman gerekenler** satırında ayrıca edinmen gereken ilk üç malzemeyi ve
+bankanda kaç tane eksik olduğunu görürsün. Tam liste aşağıdaki tabloda yer alır. Hedeflediğin miktar
+bankanda varsa özet bunu belirtir.
 
 Birden fazla tarif varsa plan, ilgili beceride seçtiğin tarifi kullanır. Henüz karşılamadığın koşullar ve
 üretilemeyen bir malzemeyi nereden edinebileceğin ilgili adımın altında yazar. Toplama ve ganimette alt

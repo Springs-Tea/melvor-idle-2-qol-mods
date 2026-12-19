@@ -24,6 +24,7 @@ using GamesByMalcs.Melvor2.Data.DropTables;
 using GamesByMalcs.Melvor2.Data.Items;
 using GamesByMalcs.Melvor2.GameMenus;
 using GamesByMalcs.Melvor2.GameMenus.Pages;
+using GamesByMalcs.Melvor2.UIServices;
 using MelvorModLoader;
 #endif
 
@@ -655,6 +656,22 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
         }
         if (root != null) Walk(root);
         return found;
+    }
+
+    public static Vector2 DevItemSpot(Node? root, string name, bool reward)
+    {
+        var tips = reward ? DevFind<ItemDropView>(root).Select(row => row.ItemInfoTooltip).OfType<ServiceLocatedItemTooltip>()
+            : DevFind<ServiceLocatedItemTooltip>(root);
+        foreach (var tip in tips)
+        {
+            Item? item = tip.Item ?? tip.ItemStack?.Item;
+            if (item == null || !item.DisplayName.GetPluralText(1).Contains(name, StringComparison.OrdinalIgnoreCase)) continue;
+            if (tip.GetType().GetProperty("Targets", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(tip)
+                is not System.Collections.IDictionary targets) continue;
+            foreach (var control in targets.Keys.OfType<Control>())
+                if (control.IsVisibleInTree()) return control.GetGlobalTransformWithCanvas() * (control.Size / 2);
+        }
+        throw new DevNotYet($"no visible item target for {name}");
     }
 
     static string DevItem(ItemDropView row) => row.ItemInfoTooltip?.Item?.DisplayName.GetPluralText(1) ?? row.Name;

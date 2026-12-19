@@ -8,6 +8,7 @@ using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Data;
 using GamesByMalcs.Melvor2.Data.DropTables;
 using GamesByMalcs.Melvor2.Data.Items;
+using GamesByMalcs.Melvor2.Entities.Thieving;
 using GamesByMalcs.Melvor2.Random;
 using Godot;
 
@@ -143,6 +144,15 @@ sealed class ItemIndex
     void AddTable(IReadOnlyWeightedTable<WeightedItemDrop>? table, object owner, string path, double chance)
     {
         if (table == null) return;
+        // A target rolls for common and rare loot before choosing an item within that table.
+        // Found in uses base odds. Completion rewards already count one roll per completed heist.
+        if (owner is ThievingRecipe recipe)
+            chance *= path switch
+            {
+                nameof(ThievingRecipe.CommonDropTable) => Math.Clamp(recipe.BaseCommonLootChance, 0, 1),
+                nameof(ThievingRecipe.RareDropTable) => Math.Clamp(recipe.BaseRareLootChance, 0, 1),
+                _ => 1,
+            };
         foreach (WeightedItemDrop drop in table.Items)
             Add(drop.Item, owner, path, chance * table.GetItemChance(drop), drop.MinQuantity, drop.MaxQuantity);
     }

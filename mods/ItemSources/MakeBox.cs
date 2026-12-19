@@ -23,6 +23,7 @@ public partial class ItemSourcesMod
     SpinBox? _quantity;
     ScrollContainer? _makeScroll;
     VBoxContainer? _rows;
+    Label? _shoppingList;
     // The line, the note and the column headings above the steps: made once, so the tooltip of a heading stays
     // up while the steps under it are drawn again. They are the first _headCount children of _rows.
     Control[]? _headCells;
@@ -124,6 +125,7 @@ public partial class ItemSourcesMod
             }
             catch (OverflowException)
             {
+                _shoppingList!.Hide();
                 _rows.AddChild(Note(UiText.Get("This quantity is too large to plan. Enter a smaller number."), GameStyle.TextPaper, 13));
             }
             _makeScroll.ScrollVertical = scrollAt;
@@ -157,6 +159,8 @@ public partial class ItemSourcesMod
 
         // What the counts leave out is said once, above the table; where a time comes from, in its heading.
         _rows.AddChild(_style.FadingLine());
+        _shoppingList = Note("", GameStyle.TextPaper, 13);
+        _rows.AddChild(_shoppingList);
         _rows.AddChild(Note(UiText.Get("Chances to save materials, double items or skip steps are not counted, so it may take less.")));
         var head = TableRow(_style.Text(UiText.Get("Item"), GameStyle.TextDim, 13), GameStyle.TextDim, UiText.Get("Needed"), UiText.Get("In the bank"), UiText.Get("Still to make or get"), UiText.Get("Time"));
         var time = (Control)head.GetChild(-1);
@@ -169,6 +173,8 @@ public partial class ItemSourcesMod
 
     void DrawPlan(MakePlan plan)
     {
+        _shoppingList!.Text = plan.ShoppingList();
+        _shoppingList.Show();
         // Every row gets the same column widths, measured on the real font, names, counts, times and headings.
         var columns = new List<Control[]> { _headCells! };
         foreach (var cell in _headCells!) cell.CustomMinimumSize = Vector2.Zero;

@@ -96,11 +96,11 @@ sealed class EncyclopediaView
     List<Entry> _found = new();
     int _columns;
     ItemInfoPanel? _gamePanel;
-    Action? _refreshCounts;
+    Action? _refreshCounts, _refreshProgress;
     (int Bank, int Worn, bool Found) _shownCounts;
     ItemInfoTooltip? _tip;
     bool _raised;
-    static bool s_panelFailed, s_detailsFailed, s_tipFailed;
+    static bool s_panelFailed, s_detailsFailed, s_tipFailed, s_progressFailed;
 
     public EncyclopediaView(GameWindow window, Catalog catalog, ViewState state, Action changed, Action rebuild, Action<string> log,
         GameStats stats, Action<Entry> showStats)
@@ -135,6 +135,7 @@ sealed class EncyclopediaView
         LowerTooltip();
         _tip = null;
         _refreshCounts = null;
+        _refreshProgress = null;
         if (_gamePanel != null && GodotObject.IsInstanceValid(_gamePanel)) { try { _gamePanel.Unbind(); } catch { } }
         _gamePanel = null;
     }
@@ -601,7 +602,8 @@ sealed class EncyclopediaView
                 _ => entry.Owned > 0 ? "x" + Amount(entry.Owned) : "",
             };
             row.Note.AddThemeColorOverride("font_color", Q.Sort is 5 or 6 ? GameStyle.TextGold : GameStyle.TextPaper);
-            row.Button.TooltipText = hidden ? UiText.Get("Not found yet") : entry.Owned > 0 ? UiText.Format($"{entry.Name}\nYou have {entry.Owned:N0}") : entry.Name;
+            row.Button.TooltipText = hidden ? UiText.Get("Not found yet") : entry.Owned > 0
+                ? UiText.Format($"{entry.Name}\nYou have {entry.Owned:N0}") + Stock(entry) : entry.Name;
             row.Button.SetPressedNoSignal(ReferenceEquals(entry, _state.Selected));
         }
     }
@@ -640,10 +642,12 @@ sealed class EncyclopediaView
         _changed();
     }
 
-    /// <summary>What the character owns or has found is different: the rows and the details say so.</summary>
-    public void OwnedChanged()
+    /// <summary>Quest and shop progress can change even when no stack has changed.</summary>
+    public void RefreshCharacter(bool ownedChanged = true)
     {
         if (!_window.IsAlive) return;
+        _refreshProgress?.Invoke();
+        if (!ownedChanged) return;
         if (Q.Owned || Q.Found || Q.Missing || Q.Sort == 7) Refresh(); else Fill();
         // Discovering a hidden item replaces the whole panel. A changing stack only changes the
         // numbers, leaving the item panel, expanded lists and scroll position in place.
@@ -751,9 +755,53 @@ sealed class EncyclopediaView
             log.Value.AddThemeColorOverride("font_color", entry.Found ? GameStyle.TextWhite : GameStyle.TextDim);
         };
         _refreshCounts();
+        AddProgress(entry);
 
         Lines(entry, found: true);
         Lines(entry, found: false);
+    }
+
+    ItemProgress.Counts? ReadProgress(Entry entry)
+    {
+        if (s_progressFailed || _catalog.Inventory == null) return null;
+        try { return _catalog.Progress.Value.GetValueOrDefault(entry.Item)?.Read(entry.InBank); }
+        catch (Exception e)
+        {
+            s_progressFailed = true;
+            _log("Shop and quest progress is unavailable (the game was updated?): " + e.Message);
+            return null;
+        }
+    }
+
+    // Only the numbers change. Updating these rows never rebuilds Details or folds a list away.
+    void AddProgress(Entry entry)
+    {
+        if (ReadProgress(entry) is not { } first) return;
+        var title = _s.Section(UiText.Get("Shop and quests"));
+        _details.AddChild(title);
+        var bought = Stat(UiText.Get("Shop purchases made"));
+        var purchases = Stat(UiText.Get("For remaining purchases"));
+        var completed = Stat(UiText.Get("Quests completed"));
+        var tasks = Stat(UiText.Get("For visible quest tasks"));
+        var shortfall = Stat(UiText.Get("Still to collect"), GameStyle.Highlight);
+        var note = Note(UiText.Get("Only limited shop purchases and visible quest hand-ins count. Bank stock is deducted once."));
+        _details.AddChild(note);
+        ItemProgress.Counts? shown = null;
+        void Update(ItemProgress.Counts counts)
+        {
+            if (shown == counts) return;
+            shown = counts;
+            bought.Row.Visible = purchases.Row.Visible = counts.Limit > 0;
+            completed.Row.Visible = tasks.Row.Visible = counts.Quests > 0;
+            title.Visible = shortfall.Row.Visible = note.Visible = counts.Limit > 0 || counts.Quests > 0;
+            bought.Value.Text = counts.Bought.ToString("N0", UiText.Culture) + " / " + counts.Limit.ToString("N0", UiText.Culture);
+            purchases.Value.Text = counts.ShopCost.ToString("N0", UiText.Culture);
+            completed.Value.Text = counts.Completed.ToString("N0", UiText.Culture) + " / " + counts.Quests.ToString("N0", UiText.Culture);
+            tasks.Value.Text = counts.QuestCost.ToString("N0", UiText.Culture);
+            shortfall.Value.Text = counts.Shortfall.ToString("N0", UiText.Culture);
+        }
+        Update(first);
+        _refreshProgress = () => Update(ReadProgress(entry) ?? default);
     }
 
     // The game's own item panel, bound to the item the way the game's tooltip binds it.
@@ -995,7 +1043,8 @@ sealed class EncyclopediaView
                     }
                     foreach (var (item, r) in others.OrderBy(o => o.Item.DisplayName.GetPluralText(1), StringComparer.OrdinalIgnoreCase))
                         if (_catalog.ByItem.TryGetValue(item, out Entry? other))
-                            links.Add(ItemLink(other, r.Max > r.Min ? $"{r.Min:N0}-{r.Max:N0} " : r.Min > 1 ? $"{r.Min:N0} " : ""));
+                            links.Add(ItemLink(other, r.Max > r.Min ? $"{r.Min:N0}-{r.Max:N0} " : r.Min > 1 ? $"{r.Min:N0} " : "",
+                                found && r.Chance >= 1 && r.Min == r.Max ? r.Min : 0));
                     if (links.Count > 0) words.Add(found ? UiText.Get("from") : UiText.Get("makes"));
                 }
                 if (words.Count == 0 && links.Count == 0) break;
@@ -1024,13 +1073,23 @@ sealed class EncyclopediaView
     }
 
     /// <summary>A small tag with an item's picture and name that opens that item, with Back leading here again.</summary>
-    Button ItemLink(Entry entry, string amount)
+    Button ItemLink(Entry entry, string amount, int needed = 0)
     {
         bool hidden = Hidden(entry);
         Button link = _s.LinkTag(hidden ? null : entry.Item.Icon, hidden ? amount + "???" : amount + entry.Name);
         link.TooltipText = hidden ? UiText.Get("Not found yet") : UiText.Get("Open ") + entry.Name;
+        // Details stays open as stock changes. Read the latest counts when the pointer reaches the tag.
+        if (!hidden) link.MouseEntered += () => link.TooltipText = UiText.Get("Open ") + entry.Name + Stock(entry, needed);
         link.Pressed += () => Select(entry, remember: true);
         return link;
+    }
+
+    static string Stock(Entry entry, int needed = 0)
+    {
+        string stock = UiText.Format($"\n{entry.InBank:N0} in the bank · {entry.Worn:N0} equipped");
+        if (needed <= 0) return stock;
+        return stock + "\n" + (entry.InBank >= needed ? UiText.Get("Enough in the bank")
+            : UiText.Format($"Need {needed - entry.InBank:N0} more in the bank"));
     }
 
     // The level a recipe, a purchase or a thieving target asks for: every one of them keeps it in "Requirements".

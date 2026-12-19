@@ -25,6 +25,22 @@ cuántas unidades tienes. Las listas indican qué enemigos lo dejan, dónde est�
 probabilidad. También incluyen los niveles e ingredientes de las recetas, cofres, objetivos de Robo,
 compras, misiones y usos del objeto. Haz clic en un ingrediente para abrir su ficha y pulsa **Volver**
 para regresar. Si pasas el cursor sobre una probabilidad, verás su equivalente en bajas o intentos.
+En la lista de fuentes, la probabilidad base por robo exitoso incluye la de obtener botín común o raro.
+El chef da botín común un 15 % de las veces y la tarta de fresa ocupa un 10 % de esa tabla.
+Por tanto, cada robo exitoso tiene un 1,5 % de probabilidad de dar la tarta. Para las recompensas
+finales de un golpe se cuentan los golpes completados.
+
+Pasa el cursor sobre un objeto que tengas en la lista o sobre un enlace de la ficha para ver cuántas
+unidades hay en el banco y cuántas llevas equipadas. Si la receta exige una cantidad fija, también
+verás cuántas te faltan en el banco. Las unidades equipadas quedan fuera del cálculo.
+
+**Tienda y misiones** indica cuántas compras y misiones que usan este objeto has completado.
+**Falta por conseguir** suma los costes de las compras pendientes y las entregas visibles, incluso en
+misiones que aún no has iniciado. Resta una sola vez las existencias del banco. Si necesitas 30 para
+compras y 20 para misiones y tienes 40 en el banco, te faltan 10.
+Solo cuentan las mejoras y otros productos con límite de compra. Quedan fuera las mejoras del banco,
+las tareas ocultas y los objetivos que solo piden obtener el objeto. Las entregas ya hechas dejan de
+contar aunque la misión siga abierta.
 
 En los cofres y otros objetos que se pueden abrir, pasa el cursor sobre una posible recompensa para ver
 su ficha delante de la enciclopedia. Si cambia la cantidad que tienes, puedes seguir leyendo donde estabas.

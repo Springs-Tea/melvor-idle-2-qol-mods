@@ -108,6 +108,10 @@ When the number of items you have changes, **Details** keeps your place and any 
 Choose another item to start at the top again. For a chest, geode or nest, move the pointer over a
 possible reward to see its item card above the window.
 
+Hover an item you own in the list or an item link in **Details** to see how many are in the bank and
+how many are equipped. When an ingredient calls for a fixed amount, its tooltip tells you whether your
+bank covers it and how many more you need. Equipped items stay out of that calculation.
+
 On top is the game's own item panel, the one of the bank and of every tooltip: picture, name, price, what
 kind of thing it is, its stats and bonuses, what it asks for and whether you meet it, in the game's words
 and numbers. Under it:
@@ -119,9 +123,19 @@ and numbers. Under it:
   window for you and brings the encyclopedia back.
 - **You have**: how many are in the bank, how many are equipped (worn, or on a skill's tool belt), what the
   lot sells for, and whether the completion log has it.
+- **Shop and quests** tracks shop purchases and completed quests that use this item. The two cost rows
+  show the quantities still due. **Still to collect** subtracts the bank stock once. If purchases need
+  30 and quests need 20, having 40 in the bank leaves 10 to collect. Equipped copies stay out of the
+  calculation. The tracker counts upgrades and other shop purchases with a fixed limit, plus visible
+  quest hand-ins, even before you start the quest. It skips repeatable bank upgrades, hidden steps
+  and goals that only ask you to obtain an item. Once you hand in an item, its cost drops out even
+  if the rest of the quest is still open.
 - **Found in**: every place it comes from, under the skill or kind of place. An enemy with its level, the
   areas it lives in, how many it drops and the chance per kill. A recipe with the level it asks for and
   what it is made from. A chest, a thieving target, a shop purchase with its price, a quest.
+  For Thieving, the base chance per successful theft includes the chance to roll the loot table.
+  The Chef rolls common loot 15% of the time. Strawberry Cake has a 10% share of that table,
+  so the chance per successful theft is 1.5%. Heist completion rewards count completed heists.
   Rest the pointer on a chance and a small tooltip says what it means in kills (tries for a pick, a chest
   or a catch): "Half the time within 9 kills. 9 times in 10 within 30."
 - **Used in**: every recipe, upgrade and purchase that takes it, how many, and what comes out.

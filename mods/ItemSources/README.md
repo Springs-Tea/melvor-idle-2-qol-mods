@@ -53,6 +53,9 @@ shop, on loot, on equipment. It follows the pointer, so its two rows cannot be r
 3. Move onto its "Found in" or "Used in" row. They work like the ones in the bank.
 4. **Alt** again, **Esc**, or a click somewhere else closes it. Alt on another item moves it there.
 
+When an item lists the rewards inside a box, point at a reward to see its tooltip in front of the box.
+This also works when you keep the box open with **Alt**.
+
 ![A tooltip kept open, with what the item is found in](../../docs/img/item-sources-pin.png)
 
 So while you look at a recipe: point at the material you are short of, press Alt, and see where it comes
@@ -65,6 +68,10 @@ Alt together with another key (Alt+Tab, Alt+Enter) is not this key, and neither 
 What do I need for a hundred of these? Keep the tooltip of a bar, an arrow, a potion or anything else a
 skill makes from materials open with **Alt**, and click **Make** beside its close hint. Enter how many you
 want in the bank and press **Enter**; the box starts at 100. **Make** again folds the list away.
+
+Start with **Still to collect** above the table. It lists the first three things you need to get
+separately, with the amount you lack after counting your bank stock. If there are more, the table
+lists them all. The summary also tells you when you already have the requested quantity.
 
 The list goes from the first material down to the item itself, under the skill of each step. Each row has
 how many are needed, how many are in the bank, how many are still to make or get, and how long that takes
@@ -110,8 +117,12 @@ A small tooltip says how long that usually takes:
 
 - "Half the time within 9 kills": of everyone who goes for it, half have the item after 9 kills or fewer.
 - "9 times in 10 within 30": nine in ten have it after 30. One in ten is still waiting.
-- It counts kills for an enemy and tries for everything else: a pick, a chest, a catch. `always` has nothing
-  to add, and a chance of a half or better only gets the second sentence.
+- It counts kills for an enemy and tries for a chest or a catch. A sure drop needs no tooltip.
+  A chance of a half or better only gets the second sentence.
+
+For Thieving, the base chance per successful theft includes the chance to roll the loot table.
+The Chef rolls common loot 15% of the time. Strawberry Cake has a 10% share of that table,
+so the chance per successful theft is 1.5%. Heist completion rewards count completed heists.
 
 The list stays open while the pointer is on it and on its way there, also when it crosses "Used in" on
 that way. It closes when you stop half way, or move somewhere else. This works in the bank and on a tooltip

@@ -25,10 +25,25 @@ olasılıklarını bulabilirsin. Üretim tariflerinin seviyesi ve malzemeleri, s
 alışverişler, görevler ve eşyanın kullanıldığı yerler de burada görünür. Malzemeye tıklayarak onun
 sayfasını aç. **Geri** düğmesiyle önceki eşyaya dön.
 
+Listede sahip olduğun bir eşyanın veya ayrıntılardaki bir eşya bağlantısının üzerine gel. Bankandaki
+ve üzerindeki miktarları ayrı ayrı görürsün. Tarifteki malzeme miktarı sabitse bankanda kaç tane eksik
+olduğunu da görebilirsin. Üzerindeki eşyalar bu hesaba katılmaz.
+
+**Dükkân ve görevler** bölümünde bu eşyayla alınan geliştirmelerin ve sınırlı ürünlerin kaçını aldığını,
+ilgili görevlerin kaçını tamamladığını görürsün. Henüz başlamadığın görevlerdeki görünür teslimatlar da
+sayılır. **Toplaman gereken miktar**, kalan alışverişler ve teslimatlar için gereken toplamdan bankandaki
+miktarı bir kez düşer. Dükkâna 30, görevlere 20 tane gerekiyorsa ve bankanda 40 tane varsa 10 tane
+daha toplaman gerekir.
+Alım sınırı olmayan işlemler, bankada tekrarlanabilen geliştirmeler, gizli adımlar ve yalnızca eşyayı
+edinmeni isteyen hedefler sayılmaz. Görev sürse bile teslim ettiğin eşyalar artık toplama girmez.
+
 Sandık gibi açılabilen eşyalarda olası ödüllerin üzerine gel. Ödülün kartı ansiklopedinin önünde açılır.
 Elindeki miktar değiştiğinde ayrıntıları kaldığın yerden okumaya devam edebilirsin.
 
 Ganimet olasılığının üzerine geldiğinde bunun kaç düşmana veya denemeye denk geldiğini görürsün.
+Kaynak listesinde, başarılı bir hırsızlığın temel olasılığı ganimet tablosunun seçilmesini de hesaba katar.
+Aşçının %15 ihtimalle açılan tablosunda çilekli pastanın payı %10 olduğundan sonuç %1,5 olur.
+Soygunu bitirince alınan ödüller için tamamlanan soygunlar sayılır.
 **Eşya özelliklerini göster** düğmesi donanımı üzerindeki parçayla karşılaştırır. Bunun için eşyaya
 sahip olman gerekmez. Diğer donanım düzenlerini **Tab** ile inceleyebilirsin. Karşılaştırma açıkken
 ansiklopedi gizlenir. Karşılaştırmayı kapatınca ya da **F9**’a basınca geri gelir.

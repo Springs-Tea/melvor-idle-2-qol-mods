@@ -4,6 +4,14 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 ## Unreleased
 
+- **Item Encyclopedia** tracks limited shop purchases, including upgrades, and quests completed for the
+  selected item. **Still to collect** deducts bank stock once from remaining purchases and visible hand-ins.
+- **Item Encyclopedia** separates bank and equipped counts on hover and shows how many more of a
+  fixed ingredient you need in the bank.
+- **Item Sources** lists the first three materials you still need to collect at the top of a Make plan.
+- **Item Sources** keeps the tooltip of a reward in front of the box that lists it.
+- **Item Sources, Item Encyclopedia and Combat Simulator** now include the common or rare loot roll
+  in Thieving chances. Strawberry Cake from the Chef has a base chance of 1.5% per successful theft.
 - **Skill Bonuses** reads the skill panels in 0.11.9 again, including bonuses for recipes with several
   products. The five skill rates windows can read the game's bonus names again.
 - **Recipe Rates** restores the hourly breakdown under the game's XP tooltip in 0.11.9, including the
@@ -14,6 +22,7 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 - **Fishing Rates, Mining Rates, Woodcutting Rates, Firemaking Rates, Hunting Rates and Thieving Overview**
   let you search by name, place or category. Gold highlights compare the matches. Clear the search to
   return to your place in the list.
+
 
 
 ## 0.6.0
