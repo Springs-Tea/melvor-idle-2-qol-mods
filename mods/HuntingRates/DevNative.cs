@@ -76,14 +76,12 @@ static class DevNative
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_XpToAddRangeContainer")]
     internal static extern HBoxContainer XpRangeBox(ExperienceStatsXPView view);
 
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stats")]
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stat")]
     internal static extern ModifierStatNodes? RowStat(ModifierStatLabel row);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ValueText")]
     internal static extern DoubleLabel? RowValue(ModifierStatLabel row);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Tooltip")]
     internal static extern TextTooltip? RowTooltip(ModifierStatLabel row);
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    internal static extern ref List<string>? Content(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Title")]
     internal static extern Label TooltipTitle(TextTooltip tooltip);
 

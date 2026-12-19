@@ -1683,7 +1683,7 @@ public partial class FiremakingRatesMod
 
     static string DevWordsOf(string text) => StringUtils.StripBBCode(text).Trim();
 
-    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "none" : DevWordsOf(string.Join(" / ", DevNative.Content(tooltip) ?? []));
+    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "none" : DevWordsOf(string.Join(" / ", DevTooltipLines.Read(tooltip)));
 
     void DevStrip()
     {
@@ -1787,7 +1787,7 @@ public partial class FiremakingRatesMod
     static string DevRecipeRatesBlock(TextTooltip? tooltip)
     {
         if (tooltip == null) return "";
-        string? block = (DevNative.Content(tooltip) ?? []).FirstOrDefault(l => l.Contains("Per hour (estimate)"));
+        string? block = DevTooltipLines.Read(tooltip).FirstOrDefault(l => l.Contains("Per hour (estimate)"));
         return block == null ? "" : string.Join("\n", DevWordsOf(block).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0));
     }
 
@@ -1983,15 +1983,22 @@ public partial class FiremakingRatesMod
                      ("XP %", s.Experience.PercentXPGained), ("XP flat", s.Experience.FlatXPGained) })
             if (nodes != null) mine.TryAdd(nodes, name);
         ModifierStatNodes? stat = null;
+        ModifierStatsNodes? group = null;
         DoubleLabel? value = null;
         string own = "";
-        try { stat = DevNative.RowStat(r); } catch (Exception) { }
+        try
+        {
+            stat = DevNative.RowStat(r);
+            if (stat == null) group = DevNative.RowStats(r);
+        }
+        catch (Exception) { }
         try { value = DevNative.RowValue(r); } catch (Exception) { }
         try { own = DevTooltipText(DevNative.RowTooltip(r)); } catch (Exception e) { own = $"not read ({e.GetType().Name})"; }
         double shown = value?.Value ?? double.NaN;
         string unit = stat == null ? "" : Math.Abs(shown - stat.Total.Value) < 1e-6 ? ", the row shows the stat as it is"
             : Math.Abs(shown - stat.Total.Value * 100) < 1e-4 ? ", the row shows the stat times 100 (percent)" : ", the row's number DIFFERS from the stat";
-        string of = stat == null ? "no stat" : mine.TryGetValue(stat, out string? n) ? $"the log's {n} ({R(stat.Total.Value)}){unit}" : "ANOTHER LOG'S OR NONE OF OURS";
+        string of = group != null ? ReferenceEquals(group, s.FlatProductQuantity) ? "the log's product quantity" : "another group of stats"
+            : stat == null ? "no stat" : mine.TryGetValue(stat, out string? n) ? $"the log's {n} ({R(stat.Total.Value)}){unit}" : "ANOTHER LOG'S OR NONE OF OURS";
         return $"'{DevWordsOf(r.StatName ?? "")}' value '{value?.Text}' ({R(shown)}), format {r.ValueFormat}, shown={r.IsVisibleInTree()}, {of}, " +
             $"its words '{DevWordsOf(r.StatTooltipContent ?? "")}', its own tooltip '{own}'";
     }
@@ -2232,7 +2239,7 @@ public partial class FiremakingRatesMod
         {
             string title = "";
             try { title = DevWordsOf(DevNative.TooltipTitle(text).Text ?? ""); } catch (Exception) { }
-            string content = DevWordsOf(string.Join("\n", DevNative.Content(text) ?? []));
+            string content = DevWordsOf(string.Join("\n", DevTooltipLines.Read(text)));
             return title.Length > 0 && !content.StartsWith(title, StringComparison.Ordinal) ? title + "\n" + content : content;
         }
         return string.Join("\n", tooltip.FindChildren("*", "", true, false).OfType<Control>().Where(c => c.IsVisibleInTree())

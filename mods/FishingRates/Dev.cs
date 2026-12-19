@@ -146,8 +146,6 @@ public partial class FishingRatesMod
     static extern Int32FormattedLabel XpLabel(SkillXPPanel panel);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_XPTooltip")]
     static extern TextTooltip? XpTooltip(SkillXPPanel panel);
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    static extern ref List<string> Content(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_InfoTooltip")]
     static extern TextTooltip? PriorityInfo(FishingPrioritySelect select);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_CurrentPriority")]
@@ -932,7 +930,7 @@ public partial class FishingRatesMod
         DevLog($"page words | {string.Join(", ", words)}");
     }
 
-    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "" : DevWords(string.Join(" / ", Content(tooltip) ?? []));
+    static string DevTooltipText(TextTooltip? tooltip) => tooltip == null ? "" : DevWords(string.Join(" / ", DevTooltipLines.Read(tooltip)));
 
     // Pictures and words drawn inside a part of the game's screen, in order.
     static string DevDrawn(Node? box)

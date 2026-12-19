@@ -47,6 +47,7 @@ sealed class OverviewView
     readonly GameWindow _window;
     readonly GameStyle _s;
     readonly Settings _settings;
+    SkillListSearch _search = null!;
     readonly Action _save, _refresh, _rebuild;
     readonly Action<Action> _guard;
     readonly Func<ThievingLocation, bool> _canOpen;
@@ -74,7 +75,7 @@ sealed class OverviewView
     /// <param name="guard">Runs what the game's layout calls back, as the mod runs a click (ThievingOverviewMod.Click).</param>
     /// <param name="canOpen">Whether a click on a line can show that place on the Thieving page.</param>
     /// <param name="open">Shows a place on the Thieving page, as the page's own Select Location does.</param>
-    public OverviewView(GameWindow window, Settings settings, List<Item> items, Func<ThievingRecipe, string?> record,
+    public OverviewView(GameWindow window, Settings settings, SkillListSearch.Query query, List<Item> items, Func<ThievingRecipe, string?> record,
         Action save, Action refresh, Action rebuild, Action<Action> guard, Func<ThievingLocation, bool> canOpen, Action<ThievingLocation> open)
     {
         _canOpen = canOpen;
@@ -96,7 +97,7 @@ sealed class OverviewView
             SortKey = _bestFor ? Columns.ItemKey : "xp";
             SortDescending = true;
         }
-        Build();
+        Build(query);
     }
 
     // Each question keeps its own order: going to Best for and back finds Targets sorted as it was.
@@ -114,7 +115,7 @@ sealed class OverviewView
 
     // ---- building ---------------------------------------------------------------------------------------------
 
-    void Build()
+    void Build(SkillListSearch.Query query)
     {
         Control column = _s.Column("Targets, per hour", out VBoxContainer body, Width);
         column.CustomMinimumSize = new Vector2(_s.Px(Width), _s.Px(ListHeight));
@@ -183,6 +184,10 @@ sealed class OverviewView
         _empty.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         _empty.Visible = false;
         body.AddChild(_empty);
+
+        _search = new SkillListSearch(_s, query, "Search by target or place...", _scroll, _empty, _guard);
+        body.AddChild(_search.Root);
+        body.MoveChild(_search.Root, 1);
 
         // Why whole columns show "-" for now, when they do.
         _note = Wrapped("", Width - 30, GameStyle.TextGrey, 12);
@@ -362,17 +367,37 @@ sealed class OverviewView
             if (_everywhere.ButtonPressed != everywhere) _everywhere.SetPressedNoSignal(everywhere);
         }
         var shown = all.Where(r => _bestFor ? _item != null && r.Gives(_item) : everywhere || ReferenceEquals(r.Location, here)).ToList();
+        string empty = _bestFor ? _item != null ? "None of the targets you have found gives this item." : "None of the targets you have found gives an item."
+            : all.Count == 0 ? "No target has been found yet." : "This place has no target you have found yet.";
+        _search.Show(shown, static r => (TargetName(r), r.Location.DisplayName.Text),
+            (rows, matches) => DrawRows(rows, matches, food, here, current, everywhere), empty);
+        if (_note.Text != note) _note.Text = note;
+        _note.Visible = note != "";
+        SetText(_food, FoodWords(food), food.Selected && food.InBank > 0 && food.AutoEatHp is not 0d ? GameStyle.TextGrey : GameStyle.Bad);
+    }
+
+    static string TargetName(TargetRates r) => r.Hidden ? "???" : r.Recipe.DisplayName.Text;
+
+    void DrawRows(IReadOnlyList<TargetRates> all, IReadOnlyList<TargetRates> shown, ThievingFood food,
+        ThievingLocation? here, ActiveThievingRecipe? current, bool everywhere)
+    {
         List<TargetRates> ordered = Sorted(shown);
         PaintHeaders();
         Dictionary<string, double> best = Best(ordered);
 
         // The lines of targets no longer listed go first, so the others can be put in their order by index.
-        var keep = new HashSet<ActiveThievingRecipe>(ordered.Select(r => r.Active), ReferenceEqualityComparer.Instance);
+        var keep = new HashSet<ActiveThievingRecipe>(all.Select(r => r.Active), ReferenceEqualityComparer.Instance);
         foreach (var gone in _lines.Keys.Where(k => !keep.Contains(k)).ToList())
         {
             _rows.RemoveChild(_lines[gone].Root);
             _lines[gone].Root.QueueFree();
             _lines.Remove(gone);
+        }
+        if (shown.Count < all.Count)
+        {
+            foreach (var target in shown) keep.Remove(target.Active);
+            foreach (var hidden in keep)
+                if (_lines.TryGetValue(hidden, out Line? line)) line.Root.Hide();
         }
         for (int index = 0; index < ordered.Count; index++)
         {
@@ -383,18 +408,10 @@ sealed class OverviewView
                 _rows.AddChild(line.Root);
                 _lines[r.Active] = line;
             }
+            line.Root.Visible = true;
             Update(line, r, best, everywhere, food, ReferenceEquals(r.Active, current), here);
             if (line.Root.GetIndex() != index) _rows.MoveChild(line.Root, index);
         }
-
-        _scroll.Visible = ordered.Count > 0;
-        _empty.Visible = ordered.Count == 0;
-        string empty = _bestFor ? _item != null ? "None of the targets you have found gives this item." : "None of the targets you have found gives an item."
-            : all.Count == 0 ? "No target has been found yet." : "This place has no target you have found yet.";
-        if (_empty.Text != empty) _empty.Text = empty;
-        if (_note.Text != note) _note.Text = note;
-        _note.Visible = note != "";
-        SetText(_food, FoodWords(food), food.Selected && food.InBank > 0 && food.AutoEatHp is not 0d ? GameStyle.TextGrey : GameStyle.Bad);
     }
 
     void Update(Line line, TargetRates r, Dictionary<string, double> best, bool everywhere, ThievingFood food, bool current, ThievingLocation? here)
@@ -404,7 +421,7 @@ sealed class OverviewView
         bool open = r.Reachable;
         Texture2D? picture = r.Hidden ? null : r.Recipe.Media ?? r.Recipe.Icon;
         if (line.Picture.Texture != picture) line.Picture.Texture = picture;
-        SetText(line.Name, r.Hidden ? "???" : r.Recipe.DisplayName.Text, open ? GameStyle.TextWhite : GameStyle.TextDim);
+        SetText(line.Name, TargetName(r), open ? GameStyle.TextWhite : GameStyle.TextDim);
         SetText(line.Kind, r.IsHeist ? $"Heist, {r.Stages} stages" : "", GameStyle.TextDim);
         line.Kind.Visible = r.IsHeist;
         SetText(line.Place, r.Location.DisplayName.Text, open ? GameStyle.TextPaper : GameStyle.TextDim);
@@ -478,7 +495,7 @@ sealed class OverviewView
     string Tip(TargetRates r, ThievingFood food, Dictionary<string, double> best, bool current)
     {
         var tip = new StringBuilder();
-        tip.Append(r.Hidden ? "???" : r.Recipe.DisplayName.Text).Append("  ·  ").Append(r.Location.DisplayName.Text);
+        tip.Append(TargetName(r)).Append("  ·  ").Append(r.Location.DisplayName.Text);
         if (r.Recipe.RecipeType is { } kind) tip.Append("  ·  ").Append(kind.DisplayName.Text);
         if (r.IsHeist) tip.Append($", {r.Stages} stages");
         if (!r.Reachable) tip.Append("\nLocked: ").Append(r.Needs);
@@ -571,7 +588,7 @@ sealed class OverviewView
 
     // The targets that can be stolen from first, then the greyed ones, each by the chosen column; a target without
     // the number last among them, whichever way the list is sorted. Equal numbers go by XP.
-    List<TargetRates> Sorted(List<TargetRates> lines)
+    List<TargetRates> Sorted(IReadOnlyList<TargetRates> lines)
     {
         string key = SortKey;
         bool descending = SortDescending;
@@ -580,7 +597,7 @@ sealed class OverviewView
             if (key == Columns.NameKey)
             {
                 // "???" sorts as the game writes it, not by the name it hides.
-                var byName = part.OrderBy(r => r.Hidden ? "???" : r.Recipe.DisplayName.Text, StringComparer.OrdinalIgnoreCase).ToList();
+                var byName = part.OrderBy(TargetName, StringComparer.OrdinalIgnoreCase).ToList();
                 if (descending) byName.Reverse();
                 return byName;
             }
@@ -704,7 +721,7 @@ sealed class OverviewView
     {
         foreach (Node child in _rows.GetChildren())
         {
-            if (child is not Button root || root.IsQueuedForDeletion()) continue;
+            if (child is not Button root || !root.Visible || root.IsQueuedForDeletion()) continue;
             var (target, line) = _lines.FirstOrDefault(l => l.Value.Root == root);
             if (line == null) continue;
             string cells = string.Join(" | ", line.Cells.Select((cell, i) => $"{_columns[i].Key}='{cell.Text}' ({Colour(cell)})"));

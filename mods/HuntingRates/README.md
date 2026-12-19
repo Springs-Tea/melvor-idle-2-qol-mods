@@ -78,6 +78,9 @@ animals): the animal's picture, its name, its location, and:
     game to the next. The tooltip says "as the Hunting page last wrote it" for a number kept from an earlier
     game; the page writes it again whenever it shows that animal. The note under the list says in one line
     what fills the `-`, and each line's tooltip says it for that animal.
+- **Search by animal or location.** Try part of an animal name and part of its location together. The
+  count and gold highlights follow the matches. Clear the search with the X in the box to return to your
+  place in the list.
 - **The best number of each column is gold**: the shortest time, the most catches, XP and gold. Traps has no
   best, since the fastest animal always uses the most.
 - **Click a column's name to sort by it.** The first click puts the best animals on top, the next turns the

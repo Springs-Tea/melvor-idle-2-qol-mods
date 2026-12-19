@@ -14,6 +14,10 @@ per hour of stealing there:
   - Food: about how much of the food chosen for Thieving you eat.
   - Safe or Risky: whether one failure can take you from your auto eat point to 0 HP.
 
+Search by target or place. This narrows your chosen list, including Best for. A target
+shown as ??? stays anonymous. The count and gold highlights follow the matches. Clear the
+search with the X in the box to return to your place in the list.
+
 The best number of each column is gold; click a column's name to sort by it, and again to
 turn the order around. The target you are stealing from has a lit outline. A target you
 cannot steal from yet is greyed, with what it still needs; one the game's Thieving cards show

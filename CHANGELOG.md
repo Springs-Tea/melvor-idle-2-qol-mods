@@ -2,6 +2,12 @@
 
 From 0.3.0 on all the mods share one version, the repository's. Before that each mod had its own.
 
+## Unreleased
+
+- **Fishing Rates, Mining Rates, Woodcutting Rates, Firemaking Rates, Hunting Rates and Thieving Overview**
+  let you search by name, place or category. Gold highlights compare the matches. Clear the search to
+  return to your place in the list.
+
 ## 0.6.0
 
 - For **Melvor Idle 2 0.11.9-alpha.6**, install **Melvor Mod Loader 0.3.2** before updating the mods.

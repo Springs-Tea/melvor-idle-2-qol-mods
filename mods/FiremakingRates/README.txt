@@ -19,6 +19,10 @@ their chances (the doubling chance doubles them) and gives its coins (not double
 has measured them on a character's burning yet. Chances count as their long-run average.
 It is an estimate, not a promise.
 
+Search by log or category. You can combine parts of both names in either order. The count
+and gold highlights follow the matches. Clear the search with the X in the box to return
+to your place in the list.
+
 The best XP, gold and time are gold (the most XP and gold, the least time; a best of 0 is
 not marked; the input and the cost have no best); click a column's name to sort by it,
 and again to turn the order around. A log you cannot burn yet is greyed, with the level

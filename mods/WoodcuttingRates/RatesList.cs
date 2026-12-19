@@ -129,6 +129,7 @@ sealed class RatesList
     }
 
     readonly GameStyle _s;
+    readonly SkillListSearch _search;
     readonly List<RateColumn> _columns;
     readonly Func<string, string?> _bonusName;
     readonly Action<string, bool> _sorted;
@@ -149,7 +150,7 @@ sealed class RatesList
 
     /// <param name="bonusName">The game's name of a chance that is not counted, once it has been read (BonusNames).</param>
     /// <param name="clicked">A line was clicked: its tree, to show on the Woodcutting page.</param>
-    public RatesList(GameStyle style, List<RateColumn> columns, string sort, bool descending,
+    public RatesList(GameStyle style, SkillListSearch.Query query, Action<Action> guard, List<RateColumn> columns, string sort, bool descending,
         Func<string, string?> bonusName, Action<string, bool> sorted, Action<TreeRates> clicked)
     {
         _s = style;
@@ -194,6 +195,10 @@ sealed class RatesList
         _empty.Hide();
         body.AddChild(_empty);
 
+        _search = new SkillListSearch(_s, query, "Search by tree or category...", _scroll, _empty, guard);
+        body.AddChild(_search.Root);
+        body.MoveChild(_search.Root, 0);
+
         // Why whole columns show "-", when they do, said once (OverviewView's note: wrapped, grey, 12).
         _note = _s.Text("", GameStyle.TextGrey, 12);
         _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -216,6 +221,23 @@ sealed class RatesList
     /// </summary>
     public bool Show(IReadOnlyList<TreeRates> trees, string note)
     {
+        _search.Show(trees, static row => (row.Name, row.Category), DrawRows);
+        // Other words may take another number of lines: the window is fitted again then too.
+        bool said = _note.Text != note || _noteShown != (note != "");
+        if (_note.Text != note) _note.Text = note;
+        _note.Visible = note != "";
+        _noteShown = _note.Visible;
+        // Size the window from the whole list so it stays put while typing.
+        int shown = Math.Clamp(trees.Count, 1, MostRows);
+        if (shown == _shownRows && !said) return false;
+        _shownRows = shown;
+        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
+        _empty.CustomMinimumSize = _scroll.CustomMinimumSize;
+        return true;
+    }
+
+    void DrawRows(IReadOnlyList<TreeRates> all, IReadOnlyList<TreeRates> trees)
+    {
         PaintHeaders();
         var gone = new HashSet<WoodcuttingTree>(_rows.Keys, ReferenceEqualityComparer.Instance);
         var best = Best(trees);
@@ -229,10 +251,15 @@ sealed class RatesList
                 _lines.AddChild(row.Button);
                 _rows.Add(tree.Tree, row);
             }
+            row.Button.Visible = true;
             Fill(row, tree, best);
             if (row.Button.GetIndex() != index) _lines.MoveChild(row.Button, index);
             index++;
         }
+        // Keep the buttons hidden only by the search, ready for the next keystroke.
+        if (trees.Count < all.Count)
+            foreach (var item in all)
+                if (gone.Remove(item.Tree)) _rows[item.Tree].Button.Hide();
         // A tree the page no longer shows (another character's, one hidden by the player, or hidden again by a game update).
         foreach (WoodcuttingTree tree in gone)
         {
@@ -241,18 +268,6 @@ sealed class RatesList
             old.QueueFree();
             _rows.Remove(tree);
         }
-        _empty.Visible = index == 0;
-        _scroll.Visible = index > 0;
-        // Other words may take another number of lines: the window is fitted again then too.
-        bool said = _note.Text != note || _noteShown != (note != "");
-        if (_note.Text != note) _note.Text = note;
-        _note.Visible = note != "";
-        _noteShown = _note.Visible;
-        int shown = Math.Clamp(index, 1, MostRows);
-        if (shown == _shownRows && !said) return false;
-        _shownRows = shown;
-        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
-        return true;
     }
 
     // ---- sorting (SimViewColumns.cs: SortedBy, SortBy, Sorted) -------------------------------------------------------
@@ -521,7 +536,7 @@ sealed class RatesList
 #if DEVTOOLS
     /// <summary>Development: the lines as they are drawn, top to bottom, with the picture each shows.</summary>
     public IEnumerable<(TreeRates Tree, Button Button, string Drawn, Texture2D? Picture)> DevLines() => _lines.GetChildren().OfType<Button>()
-        .Where(b => !b.IsQueuedForDeletion())
+        .Where(b => b.Visible && !b.IsQueuedForDeletion())
         .Select(b => _rows.Values.First(r => r.Button == b))
         .Select(r => (r.Tree!, r.Button,
             $"'{r.Name.Text}' ({Colour(r.Name)}) '{r.Place.Text}' ({Colour(r.Place)}) '{r.Level.Text}' | " +

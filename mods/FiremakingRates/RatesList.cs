@@ -100,6 +100,7 @@ sealed class RatesList
     }
 
     readonly GameStyle _s;
+    readonly SkillListSearch _search;
     readonly List<RateColumn> _columns;
     readonly Func<string, string?> _bonusName;
     readonly Action<string, bool> _sorted;
@@ -119,7 +120,7 @@ sealed class RatesList
 
     /// <param name="bonusName">The game's name of a chance that is not counted, once it has been read (BonusNames).</param>
     /// <param name="clicked">A line was clicked: its log, to open on the Firemaking page.</param>
-    public RatesList(GameStyle style, List<RateColumn> columns, string sort, bool descending,
+    public RatesList(GameStyle style, SkillListSearch.Query query, Action<Action> guard, List<RateColumn> columns, string sort, bool descending,
         Func<string, string?> bonusName, Action<string, bool> sorted, Action<LogRates> clicked)
     {
         _s = style;
@@ -163,6 +164,10 @@ sealed class RatesList
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.Hide();
         body.AddChild(_empty);
+
+        _search = new SkillListSearch(_s, query, "Search by log or category...", _scroll, _empty, guard);
+        body.AddChild(_search.Root);
+        body.MoveChild(_search.Root, 0);
     }
 
     public int ScrollAt
@@ -177,6 +182,18 @@ sealed class RatesList
     /// </summary>
     public bool Show(IReadOnlyList<LogRates> logs)
     {
+        _search.Show(logs, static row => (row.Name, row.CategoryName), DrawRows);
+        // Size the window from the whole list so it stays put while typing.
+        int shown = Math.Clamp(logs.Count, 1, MostRows);
+        if (shown == _shownRows) return false;
+        _shownRows = shown;
+        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
+        _empty.CustomMinimumSize = _scroll.CustomMinimumSize;
+        return true;
+    }
+
+    void DrawRows(IReadOnlyList<LogRates> all, IReadOnlyList<LogRates> logs)
+    {
         PaintHeaders();
         var gone = new HashSet<ActiveFiremakingRecipe>(_rows.Keys, ReferenceEqualityComparer.Instance);
         var best = Best(logs);
@@ -190,10 +207,15 @@ sealed class RatesList
                 _lines.AddChild(row.Button);
                 _rows.Add(log.Active, row);
             }
+            row.Button.Visible = true;
             Fill(row, log, best);
             if (row.Button.GetIndex() != index) _lines.MoveChild(row.Button, index);
             index++;
         }
+        // Keep the buttons hidden only by the search, ready for the next keystroke.
+        if (logs.Count < all.Count)
+            foreach (var item in all)
+                if (gone.Remove(item.Active)) _rows[item.Active].Button.Hide();
         // A log the page no longer shows (another character's, or hidden again by a game update).
         foreach (ActiveFiremakingRecipe log in gone)
         {
@@ -202,13 +224,6 @@ sealed class RatesList
             old.QueueFree();
             _rows.Remove(log);
         }
-        _empty.Visible = index == 0;
-        _scroll.Visible = index > 0;
-        int shown = Math.Clamp(index, 1, MostRows);
-        if (shown == _shownRows) return false;
-        _shownRows = shown;
-        _scroll.CustomMinimumSize = new Vector2(0, _s.Px(RowHeight) * shown + _s.Px(RowGap) * (shown - 1));
-        return true;
     }
 
     // ---- sorting (SimViewColumns.cs: SortedBy, SortBy, Sorted) -------------------------------------------------------
@@ -481,7 +496,7 @@ sealed class RatesList
 #if DEVTOOLS
     /// <summary>Development: the lines as they are drawn, top to bottom, with the picture each shows.</summary>
     public IEnumerable<(LogRates Log, Button Button, string Drawn, Texture2D? Picture)> DevLines() => _lines.GetChildren().OfType<Button>()
-        .Where(b => !b.IsQueuedForDeletion())
+        .Where(b => b.Visible && !b.IsQueuedForDeletion())
         .Select(b => _rows.Values.First(r => r.Button == b))
         .Select(r => (r.Log!, r.Button,
             $"'{r.Name.Text}' ({Colour(r.Name)}) '{r.Place.Text}' ({Colour(r.Place)}) '{r.Level.Text}' | " +

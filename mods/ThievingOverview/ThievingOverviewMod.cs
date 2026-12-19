@@ -71,6 +71,7 @@ public partial class ThievingOverviewMod : IMod
     OverviewView? _view;
     GameMarks? _marks;
     Settings _settings = new();
+    SkillListSearch.Query _query = new();
     Units _units = new();
     // The window's size at 100%, measured from the window itself (AstrologyOverviewMod.BuildWindow).
     Vector2 _fullSize;
@@ -509,7 +510,7 @@ public partial class ThievingOverviewMod : IMod
             _window?.Free();
             _window = new GameWindow(_ctx.Tree, Title, size, at, canMinimise: true, minimised: folded,
                 bottomInset: footer, foldedRight: _settings.FoldedRight);
-            _view = new OverviewView(_window, _settings, items, Record, SaveSettings, () => Click(Refresh), () => Click(Rebuild), Click,
+            _view = new OverviewView(_window, _settings, _query, items, Record, SaveSettings, () => Click(Refresh), () => Click(Rebuild), Click,
                 place => !_clicksOff && CanOpen(place), place => Click(() => OpenPlace(place)));
         }
         // Measured open, as it is when it is unfolded; folded, it is made once more as the player left it.
@@ -618,6 +619,7 @@ public partial class ThievingOverviewMod : IMod
 
     void Detach()
     {
+        _query = new();
 #if DEVTOOLS
         try { DevListen(false); } catch { }
 #endif
