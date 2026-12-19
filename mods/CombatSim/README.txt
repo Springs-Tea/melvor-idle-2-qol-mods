@@ -8,6 +8,8 @@ it without fighting.
 It does not re-create the game's combat formulas. It loads a copy of your character into a second,
 invisible game and runs the game's own combat on it, in the background. An hour of fighting takes
 a fraction of a second; a copy of the character takes about one. Nothing the copy does is saved.
+Simulate copies the open character in memory. It never asks the game to save or looks for a
+save file, so an old or missing file date cannot stop a scan.
 
   - The round chart button on the right edge opens and closes the window. Click the button
     beside the red X to fold it down to its title. Until you run a scan after loading your
