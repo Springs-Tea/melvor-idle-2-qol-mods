@@ -25,6 +25,9 @@ olasılıklarını bulabilirsin. Üretim tariflerinin seviyesi ve malzemeleri, s
 alışverişler, görevler ve eşyanın kullanıldığı yerler de burada görünür. Malzemeye tıklayarak onun
 sayfasını aç. **Geri** düğmesiyle önceki eşyaya dön.
 
+Sandık gibi açılabilen eşyalarda olası ödüllerin üzerine gel. Ödülün kartı ansiklopedinin önünde açılır.
+Elindeki miktar değiştiğinde ayrıntıları kaldığın yerden okumaya devam edebilirsin.
+
 Ganimet olasılığının üzerine geldiğinde bunun kaç düşmana veya denemeye denk geldiğini görürsün.
 **Eşya özelliklerini göster** düğmesi donanımı üzerindeki parçayla karşılaştırır. Bunun için eşyaya
 sahip olman gerekmez. Diğer donanım düzenlerini **Tab** ile inceleyebilirsin. Karşılaştırma açıkken
@@ -42,7 +45,9 @@ Kaynakların yüklenmesi kısa sürebilir. Yuvarlak düğme kaybolursa **F9** ku
 
 ## Kurulum ve Türkçe seçeneği
 
-1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 veya daha yeni bir sürümü kur.
+Melvor Idle 2 0.11.9-alpha.6 için
+
+1. [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 veya daha yeni bir sürümü kur.
 2. Steam kütüphanesinde Melvor Idle 2’ye sağ tıkla. **Yönet → Yerel dosyalara göz at** seçeneğini aç.
 3. Modun ZIP dosyasını bu klasöre çıkar. DLL’nin yolu `mods\ItemEncyclopedia\ItemEncyclopedia.dll` olmalı.
 4. Steam’de oyunun **Özellikler → Genel → Başlatma seçenekleri** alanına `-- --qol-language=tr` yaz ve oyunu başlat.

@@ -111,7 +111,7 @@ sealed class MakeRecipes
 
     public MakeStep Read(INamespacedObject material, HashSet<ICraftingRecipe> selected, MakeInputs inputs)
     {
-        if (material is not Item item) return new(UiText.Get("Currency"), []);
+        if (material is not Item item) return new("Currency", []);
         var sources = _index.For(item)?.Sources ?? [];
         var notes = new List<MakeNote>();
         // Of several recipes: the one selected in its skill, else one that always gives the item (a chance
@@ -130,7 +130,7 @@ sealed class MakeRecipes
                 elsewhere -= group.Count();
                 foreach (var place in group.Take(room))
                 {
-                    notes.Add(new(group.Key + ": " + place.Name));
+                    notes.Add(new(UiText.Get(group.Key) + ": " + place.Name));
                     if (place.Ref.Owner is ThievingRecipe t)
                         notes.AddRange(Unmet(inputs, t.Requirements, t.AccessRequirements, t.Category?.Requirements));
                     shown++;
@@ -140,7 +140,7 @@ sealed class MakeRecipes
             if (elsewhere > 0) notes.Add(new(UiText.Format($"and {elsewhere:N0} more elsewhere")));
             // In the words of Item Sources' own "Found in" list.
             notes.Insert(0, new(places.Count == 0 ? UiText.Get("Nothing in the game's data gives this item.") : UiText.Get("Get this item separately.")));
-            return FromFooter(places.FirstOrDefault()?.Group ?? UiText.Get("Items"), sources.Select(r => r.Owner));
+            return FromFooter(places.FirstOrDefault()?.Group ?? "Items", sources.Select(r => r.Owner));
         }
 
         string skill = _lines.SkillOf(pick);

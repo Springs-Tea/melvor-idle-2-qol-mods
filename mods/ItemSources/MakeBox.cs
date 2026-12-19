@@ -177,15 +177,18 @@ public partial class ItemSourcesMod
         {
             if (group != step.Step.Group)
             {
-                _rows!.AddChild(GroupTitle(step.Step.Group, GameStyle.Icon(step.Step.Group.Replace(" ", "")), group == null));
+                // Only the heading is translated. The icon uses the game's original file name.
+                var icon = GameStyle.Icon(step.Step.Group.Replace(" ", ""));
+                _rows!.AddChild(GroupTitle(UiText.Get(step.Step.Group), icon, group == null));
                 group = step.Step.Group;
             }
             // A step the bank already covers is done: in the quiet grey, with nothing left and no time.
             var name = _style.Spaced(new HBoxContainer(), RowGap);
             name.AddChild(_style.Picture(step.Material is Item i ? i.Icon : ((Currency)step.Material).Icon, PictureSize));
             name.AddChild(_style.Text(step.Name, step.Covered ? GameStyle.TextDim : null));
-            var row = TableRow(name, step.Covered ? GameStyle.TextDim : GameStyle.TextGrey, $"{step.Needed:N0}", $"{step.Bank:N0}",
-                step.Covered ? MakePlan.Nothing : $"{step.Left:N0}", step.Time);
+            var row = TableRow(name, step.Covered ? GameStyle.TextDim : GameStyle.TextGrey,
+                step.Needed.ToString("N0", UiText.Culture), step.Bank.ToString("N0", UiText.Culture),
+                step.Covered ? MakePlan.Nothing : step.Left.ToString("N0", UiText.Culture), step.Time);
             _rows!.AddChild(row);
             columns.Add(row.GetChildren().Cast<Control>().ToArray());
 #if DEVTOOLS

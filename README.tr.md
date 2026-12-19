@@ -1,6 +1,10 @@
 # Melvor Idle 2 modları için Türkçe kılavuz
 
-Bu on modda Türkçe menüler, açıklamalar ve ipuçları bulunur. Steam kütüphanende **Melvor Idle 2 →
+Melvor Idle 2 0.11.9-alpha.6 için [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2)
+0.3.2 veya daha yeni bir sürümü kur. Paketteki 16 moddan aşağıdaki 10 tanesi Türkçeyi destekler.
+Diğer altı mod İngilizce kalır.
+
+Steam kütüphanende **Melvor Idle 2 →
 Özellikler → Genel → Başlatma seçenekleri** alanına `-- --qol-language=tr` yazıp oyunu başlat.
 İlk `--` işareti, ardından gelen dil seçeneğini modlara iletir. Başka Godot seçeneklerin varsa onları ilk
 `--` işaretinin önünde tut. Bu işaret zaten varsa sonuna yalnızca `--qol-language=tr` ekle.

@@ -391,7 +391,7 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
             _placed.Remove(name);
         }
         _used.Add(name);
-        GameStyle.CountOf(tag)!.Text = count.ToString("N0");
+        GameStyle.CountOf(tag)!.Text = count.ToString("N0", UiText.Culture);
         if (tag.TooltipText != words) tag.TooltipText = words;
         GameStyle.PlaceAfterText(name, tag);
         // A window that has only just opened is not laid out yet: it is looked at again on the next round.

@@ -30,6 +30,40 @@ Things that make a report easy to act on:
 
 Something that could harm a player is not for a public issue: see [SECURITY.md](SECURITY.md).
 
+## Translating a mod
+
+You can contribute one correction, one guide or a whole language. Open a pull request for the mod you
+use and name the language and the screen in the description. If you prefer to suggest wording first,
+[open an idea](https://github.com/Springs-Tea/melvor-idle-2-qol-mods/issues/new/choose) and include the
+original English line, your translation and where it appears. A screenshot helps when space is tight.
+
+The game supplies its own item names and descriptions. The words added by each mod live in UTF-8 JSON
+files beside its code. The shared buttons and tooltips are in `mods/Shared`. For example, the
+[Turkish text for Combat Goals](mods/CombatGoals/Turkish.json) includes this line for a duration.
+
+```json
+{
+  "{0}h {1}m": "{0} sa. {1} dk."
+}
+```
+
+- Keep the English key on the left exactly as written. Translate the value on the right. Keep placeholders
+  such as `{0}` and `{1:N0}` intact. You can change their order. Preserve line breaks (`\n`), spaces at the
+  ends of fragments and formatting tags such as `[color={0}]` and `[/color]`.
+- To add a language, start with the mod's and Shared's catalogs, for example `Spanish.json`. Give the new
+  files the same name in both folders, register the language option and culture in
+  [LocalizedText.cs](mods/Shared/LocalizedText.cs), and add the resources in
+  [Directory.Build.props](mods/Directory.Build.props). Include the new language in the catalog check in
+  [check-repo.ps1](tools/check-repo.ps1). A guide named `README.<language code>.md`, such as
+  [README.es.md](mods/CombatGoals/README.es.md), goes into the mod's zip automatically.
+- Run `pwsh tools/check-repo.ps1` and say which screens you could check in the game. To try Spanish, use
+  `-- --qol-language=es` in Steam's launch options. If you already have `--`, append only the language
+  option. For Turkish use `--qol-language=tr` after the separator. Restart the game after each change.
+
+You can also publish an independent translation. Credit Springs-Tea and include the copyright and
+permission notice from the [MIT license](LICENSE) when distributing copies or substantial portions of
+this project. Keep game files out of the translation.
+
 ## Setting up
 
 You need:

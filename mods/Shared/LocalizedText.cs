@@ -47,7 +47,7 @@ internal static class LocalizedText
                 messages[entry.Key] = entry.Value;
             return new Catalog(CultureInfo.GetCultureInfo(culture), messages);
         }
-        catch (JsonException error)
+        catch (Exception error) when (error is JsonException or CultureNotFoundException)
         {
             GD.PushWarning($"Could not read the {resource} text for {assembly.GetName().Name}: {error.Message}");
             return null;

@@ -391,7 +391,7 @@ public partial class CombatSimMod
         static Color? FromScene(out string scene)
         {
             scene = CombatActiveView.ScenePath;
-            SceneData.Spot grid = SceneData.Follow(SceneData.Root(scene), UiText.Get("Equipment"));
+            SceneData.Spot grid = SceneData.Follow(SceneData.Root(scene), "Equipment");
             SceneData.Spot view = SceneData.Scene(grid, "EquipmentSlotViewScene");
             return SceneData.TryProperty(view, "OccupiedColor", out Variant value) && value.VariantType == Variant.Type.Color ? value.AsColor() : null;
         }

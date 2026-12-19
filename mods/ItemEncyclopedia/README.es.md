@@ -26,6 +26,9 @@ probabilidad. También incluyen los niveles e ingredientes de las recetas, cofre
 compras, misiones y usos del objeto. Haz clic en un ingrediente para abrir su ficha y pulsa **Volver**
 para regresar. Si pasas el cursor sobre una probabilidad, verás su equivalente en bajas o intentos.
 
+En los cofres y otros objetos que se pueden abrir, pasa el cursor sobre una posible recompensa para ver
+su ficha delante de la enciclopedia. Si cambia la cantidad que tienes, puedes seguir leyendo donde estabas.
+
 En el equipo de combate, **Ver estadísticas del objeto** abre la comparación del juego con la pieza que
 llevas puesta. Puedes comparar objetos que aún no tienes. Usa **Tab** para consultar otros conjuntos.
 Mientras se ve la comparación, la enciclopedia se aparta. Cierra la comparación o pulsa **F9** para volver.
@@ -42,7 +45,9 @@ Las fuentes de los objetos pueden tardar un momento en aparecer. Si falta el bot
 
 ## Instalación e idioma
 
-1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.1.3 o posterior.
+Para Melvor Idle 2 0.11.9-alpha.6
+
+1. Instala [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) 0.3.2 o posterior.
 2. En la biblioteca de Steam, haz clic derecho en Melvor Idle 2 y elige **Administrar → Ver archivos locales**.
 3. Extrae el ZIP del mod en esa carpeta. Debe quedar en `mods\ItemEncyclopedia\ItemEncyclopedia.dll`.
 4. En **Propiedades → General → Opciones de lanzamiento**, escribe `-- --qol-language=es` e inicia el juego.
