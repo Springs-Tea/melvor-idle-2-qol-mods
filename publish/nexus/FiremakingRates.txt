@@ -11,7 +11,7 @@ REQUIREMENT
 Melvor Mod Loader, 0.3.2 or newer
 
 PICTURES
-none yet
+docs/img/firemaking-rates.png (main), firemaking-rates-clicked.png, firemaking-rates-tooltip.png
 
 SUMMARY (the short line under the name, at most 350 characters)
 Which log gives the most per hour? On the Firemaking page, a round button opens a window with one line per log: the time of a fire, and the input, Firemaking XP, cost and gold of an hour, the best in gold, sortable. Each line's tooltip has the whole hour with every item and its chance. A click opens the log on the page.

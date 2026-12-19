@@ -54,5 +54,34 @@
     "recipe-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/23/23-1795293750-265261722.png",
     "combat-goals.png": "https://staticdelivery.nexusmods.com/mods/11155/images/23/23-1795293752-698398032.png",
     "kills-in-combat.png": "https://staticdelivery.nexusmods.com/mods/11155/images/23/23-1795293752-2029959629.png"
+  },
+  "FishingRates": {
+    "fishing-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/124/124-1797715600-901077942.png",
+    "fishing-rates-sorted.png": "https://staticdelivery.nexusmods.com/mods/11155/images/124/124-1797715600-6873384.png",
+    "fishing-rates-tooltip.png": "https://staticdelivery.nexusmods.com/mods/11155/images/124/124-1797715602-1119957702.png"
+  },
+  "MiningRates": {
+    "mining-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/125/125-1797715613-318741270.png",
+    "mining-rates-clicked.png": "https://staticdelivery.nexusmods.com/mods/11155/images/125/125-1797715613-658313796.png",
+    "mining-rates-tooltip.png": "https://staticdelivery.nexusmods.com/mods/11155/images/125/125-1797715615-1349176352.png"
+  },
+  "WoodcuttingRates": {
+    "woodcutting-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/126/126-1797715632-708678241.png",
+    "woodcutting-rates-clicked.png": "https://staticdelivery.nexusmods.com/mods/11155/images/126/126-1797715632-1779941001.png",
+    "woodcutting-rates-tooltip.png": "https://staticdelivery.nexusmods.com/mods/11155/images/126/126-1797715634-25558503.png"
+  },
+  "FiremakingRates": {
+    "firemaking-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/127/127-1797715639-1321057391.png",
+    "firemaking-rates-clicked.png": "https://staticdelivery.nexusmods.com/mods/11155/images/127/127-1797715639-495424245.png",
+    "firemaking-rates-tooltip.png": "https://staticdelivery.nexusmods.com/mods/11155/images/127/127-1797715641-1904853908.png"
+  },
+  "HuntingRates": {
+    "hunting-rates.png": "https://staticdelivery.nexusmods.com/mods/11155/images/128/128-1797715579-688389047.png",
+    "hunting-rates-clicked.png": "https://staticdelivery.nexusmods.com/mods/11155/images/128/128-1797715579-492039701.png",
+    "hunting-rates-tooltip.png": "https://staticdelivery.nexusmods.com/mods/11155/images/128/128-1797715581-2020523866.png"
+  },
+  "ThievingOverview": {
+    "thieving-overview.png": "https://staticdelivery.nexusmods.com/mods/11155/images/129/129-1797715646-960923208.png",
+    "thieving-overview-best-for.png": "https://staticdelivery.nexusmods.com/mods/11155/images/129/129-1797715646-1111714102.png"
   }
 }

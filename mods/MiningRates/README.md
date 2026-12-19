@@ -4,6 +4,8 @@
   <a href="../../README.md"><img src="../../docs/img/art/btn-all-mods.svg" alt="All mods" height="46"></a>
   &nbsp;
   <a href="https://github.com/Springs-Tea/melvor-idle-2-qol-mods/releases"><img src="../../docs/img/art/btn-download.svg" alt="Download" height="46"></a>
+  &nbsp;
+  <a href="https://www.nexusmods.com/melvoridle2/mods/125"><img src="../../docs/img/art/btn-nexus.svg" alt="On Nexus Mods" height="46"></a>
 </p>
 
 > Where do I mine for the most XP, ore or gold per hour?
