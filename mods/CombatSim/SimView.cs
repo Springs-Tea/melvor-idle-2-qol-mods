@@ -407,7 +407,7 @@ sealed partial class SimView
         var supplies = _s.Spaced(new HBoxContainer(), 4);
         var group = new ButtonGroup();
         _unlimited = Toggle(UiText.Get("Unlimited"), group, UiText.Get("Food, ammo, runes and prayer points never run out: the rates of a fight that is kept supplied"));
-        _fromBank = Toggle(UiText.Get("From bank"), group, UiText.Get("Uses what you have right now: the fight ends when something runs out"));
+        _fromBank = Toggle(UiText.Get("From bank"), group, UiText.Get("Shows when supplies first run short in the simulation. Your live fight stays unchanged."));
         _unlimited.ButtonPressed = _state.Unlimited;
         _fromBank.ButtonPressed = !_state.Unlimited;
         _unlimited.Pressed += () => { _state.Unlimited = true; _changed(); Refresh(); };

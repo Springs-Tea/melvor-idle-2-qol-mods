@@ -547,11 +547,13 @@ start. Tick fewer areas to keep it short.
 
 - **Unlimited** hands food, runes, arrows and prayer points back as they are used. These are the rates of a
   fight that is kept supplied: use it to compare places, equipment and spells.
-- **From bank** uses what you own right now. Use it with a long duration to see how far your supplies get
-  you: the note on the result says what ran out and when. Without arrows or runes the fight ends there.
-  After the food runs out, the fight continues until the time is up or you die ten times in a row without a
-  kill. If it ends early, the note says why and the rates cover the time fought. "Your food lasts" in the
-  details says how many kills the food was enough for.
+- **From bank** uses what you own right now. Look for **First shortage** in Details to see when the
+  copy ran out of food or equipped ammunition, or had too few runes for another cast. The note shows
+  how much of that ammunition was still in the bank. For a spell it shows the cost of one cast and how
+  many of each missing rune were left. Try another stack or spell in Setup to compare.
+  The copy may keep fighting without food. Ten deaths in a row without food or a kill end the fight.
+  "Your food lasts" tells you how many kills the food covered. The rates cover the time fought.
+  A supply warning never changes equipment or spells or stops your live fight.
 
 Either way, "Used" in the details tells you what an hour costs.
 
@@ -667,10 +669,9 @@ Fight does what it does unticked. It can always be ticked and unticked.
   the two died, which goes as Deaths does (Low HP, First death, Safe), or the game's own numbers decide it
   (Safe, Max hit). Go on until ± 2% sure narrows the ranges where it is close. Compare and Find upgrades fight
   with the same dice, which takes the luck the two meet alike off the bar.
-- **Can I leave this running overnight?** From bank, 12 hours. No deaths, and no "Ran out of" or "Stopped
-  at" note, means yes; the enemy's card in the combat areas menu then says Safe. Low HP tells you how close it
-  was. Columns > Idle puts Safe, the deaths, the first death and the enemy's biggest hit side by side for
-  every fight.
+- **Can I leave this running overnight?** Try From bank for 12 hours. Check First shortage, deaths and
+  Low HP, and make sure the copy fought the full 12 hours. Your own fight can go differently. Columns >
+  Idle puts Safe, deaths, the first death and the enemy's biggest hit side by side for every fight.
 - **Which fight makes my food last longest?** Click Food/kill: the top line eats the least for each kill.
   "Your food lasts" in its details says how many kills the food in your bank is enough for.
 - **Which spell?** Simulate once per spell and compare. Columns > Supplies shows the runes each one uses.
@@ -800,7 +801,8 @@ Everything is in `mods\CombatSim`:
 | Ranged XP is zero with a bow | Check the bow and arrows in Setup. In Details, read the stance, Ranged XP and arrows used. Include those readings and the log when reporting the result. |
 | The Offhand of a two-handed weapon is as faint as an empty slot | The game's look for it could not be read from its combat screen: `MelvorModLoader.log` has a line `[CombatSim] The game's tint for a slot that a two-handed weapon fills`, and a game update changed that screen. Once you have opened the game's own equipment screen, the simulator takes the look from there. |
 | A two-handed weapon fills only the Weapon slot | Look for `[CombatSim] Two-handed weapons cannot be read` in `MelvorModLoader.log`: a game update changed what the simulator reads. Every slot works on its own, as before, the result says so when the copy wears something else, and Wear this setup first is off. |
-| "Ran out of ... after ..." | From bank: that supply was used up. Without arrows or runes the fight ended there; without food it went on. |
+| "First shortage" | Check the time and supply in the note. The copy can keep fighting after the last bite of food. |
+| "Ran out of ... after ..." | A supply ran out in the simulation. |
 | "Stopped at ... after 10 deaths without food or a kill" | From bank: the food was gone and you died ten times in a row without killing anything. The fight ended there; the numbers are of the time until then. |
 | "The fight could not be started" | The game refused to start it for the copy, usually an unmet requirement of the area. |
 | With Go on until, fights of 12 hours | A number of the list could get within the size, or the next larger one, but only just in 12 hours. Show fewer columns, or choose a larger size. |
