@@ -205,6 +205,10 @@ there too, with the same guide and the same zip, and there is one for
 
 <h2 align="center"><a name="install"></a><img src="docs/img/art/h-install.svg" alt="Install" width="720"></h2>
 
+These steps cover **Steam on Windows**, the platform listed in the
+[loader's installation guide](https://github.com/falorfrozen-cmd/MelvorModLoader#readme).
+We have not verified the mods on Linux or macOS.
+
 For Melvor Idle 2 **0.11.9-alpha.6**, install [Melvor Mod Loader 0.3.2](https://www.nexusmods.com/melvoridle2/mods/2)
 or newer. Update the loader first if you used an earlier version. An old loader can crash before any
 mod has a chance to load.
