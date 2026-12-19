@@ -22,10 +22,10 @@ sealed class BonusList
 {
     const float Width = 400;
 
-    sealed record Source(string Name, Texture2D? Icon, double Value, string Text);
+    sealed record Source(string Name, Type Kind, Texture2D? Icon, double Value, string Text);
     sealed record Stat(string Name, Texture2D? Icon, string Total, List<Source> Sources, bool Other)
     {
-        public string Key => $"{Name}={Total}:{Other}:{string.Join(",", Sources.Select(s => s.Name + "=" + s.Text))}";
+        public string Key => $"{Name}={Total}:{Other}:{string.Join(",", Sources.Select(s => $"{s.Kind}:{s.Name}={s.Text}"))}";
     }
 
     readonly GameWindow _window;
@@ -130,14 +130,20 @@ sealed class BonusList
         _shown = stats;
         foreach (Node old in _rows.GetChildren()) { _rows.RemoveChild(old); old.QueueFree(); }
         if (stats.Count == 0) { if (note != null) _rows.AddChild(Note(note)); return; }
+        // Group the already formatted values once per redraw. As in Read, two unrelated sources can
+        // share a display name, so their kind belongs in the key too.
+        var tips = stats.SelectMany(stat => stat.Sources.Select(s => (s.Kind, s.Name, Line: $"{stat.Name}  {s.Text}")))
+            .GroupBy(s => (s.Kind, s.Name))
+            .ToDictionary(g => g.Key, g => g.Key.Name + "\n" + string.Join("\n", g.Select(s => s.Line)));
         foreach (Stat stat in stats)
         {
             bool quiet = stat.Sources.Count == 0 && !stat.Other;
             _rows.AddChild(Heading(stat, quiet));
             if (quiet) continue;
             var box = _s.Spaced(new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass }, 2);
-            foreach (Source source in stat.Sources) box.AddChild(Line(source.Icon, source.Name, source.Text, false));
-            if (stat.Other) box.AddChild(Line(null, UiText.Get("Other"), "", true));
+            foreach (Source source in stat.Sources)
+                box.AddChild(Line(source.Icon, source.Name, source.Text, tips[(source.Kind, source.Name)]));
+            if (stat.Other) box.AddChild(Line(null, UiText.Get("Other"), "", null));
             _rows.AddChild(box);
         }
     }
@@ -146,14 +152,14 @@ sealed class BonusList
     // stat nodes the page shows.
     Stat? Read(ModifierStatLabel label, ModifierStatView panel, bool pageText)
     {
-        if (SkillStats.Nodes(label) is not { } nodes) return null;
+        if (SkillStats.Values(label) is not { } values) return null;
         ModifierValueFormat format = label.ValueFormat;
         string name = SkillStats.Name(label)?.Text is { Length: > 0 } shown ? shown : label.StatName;
         Texture2D? icon = _pictures.Shown(SkillStats.Icon(label)?.Texture);
-        double total = nodes.Total.Value;
+        double total = values.Total;
         // The page's own text; a row that has not written it yet is formatted the same way.
         string totalText = pageText && SkillStats.Number(label)?.Text is { Length: > 0 } page ? page : Format(total, format, panel, label);
-        IReadOnlySet<ModifierEntry> entries = nodes.Sources.Value ?? new HashSet<ModifierEntry>();
+        IReadOnlySet<ModifierEntry> entries = values.Sources ?? new HashSet<ModifierEntry>();
         string zero = Format(0, format, panel, label);
         // One line per source: what one source gives this stat in several parts is one bonus, and so are sources
         // of the same kind and name. What adds nothing at the game's precision is left out.
@@ -161,7 +167,7 @@ sealed class BonusList
             .Where(e => e.Source != null)
             .GroupBy(e => (e.Source.DisplayName.Text, e.Source.GetType()))
             .Select(g => (Name: g.Key.Text, g.First().Source, Value: g.Sum(e => e.Value)))
-            .Select(s => new Source(s.Name, _pictures.Of(s.Source), s.Value, Format(s.Value, format, panel, label)))
+            .Select(s => new Source(s.Name, s.Source.GetType(), _pictures.Of(s.Source), s.Value, Format(s.Value, format, panel, label)))
             .Where(s => s.Text != zero)
             .OrderByDescending(s => Math.Abs(s.Value)).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -232,15 +238,15 @@ sealed class BonusList
     }
 
     // "[icon] Source                         value", on one of the game's stat lines.
-    Control Line(Texture2D? icon, string name, string value, bool other)
+    Control Line(Texture2D? icon, string name, string value, string? tip)
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass };
         panel.AddThemeStyleboxOverride("panel", _s.StatLine());
         var line = _s.Spaced(new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass }, 6);
         // Without a picture the place stays, empty: the names of all lines start in one column.
         line.AddChild(_s.Picture(icon, 20));
-        Label what = Clipped(_s.Text(name, other ? GameStyle.TextDim : (Color?)null));
-        what.TooltipText = other ? UiText.Get("The bonuses listed here do not add up to the total. The game names no source for the rest.") : name;
+        Label what = Clipped(_s.Text(name, tip == null ? GameStyle.TextDim : (Color?)null));
+        panel.TooltipText = what.TooltipText = tip ?? UiText.Get("The bonuses listed here do not add up to the total. The game names no source for the rest.");
         line.AddChild(what);
         Label number = _s.Text(value, GameStyle.TextWhite, 14, GameStyle.Bold);
         number.HorizontalAlignment = HorizontalAlignment.Right;

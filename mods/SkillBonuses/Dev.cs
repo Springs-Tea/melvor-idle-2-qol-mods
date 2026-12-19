@@ -44,8 +44,6 @@ public partial class SkillBonusesMod
 {
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Tooltip")]
     static extern TextTooltip? StatTooltip(ModifierStatLabel label);
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    static extern ref List<string> Content(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Text")]
     static extern RichTextLabel? TooltipText(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Title")]
@@ -300,13 +298,13 @@ public partial class SkillBonusesMod
                  $"{labels.Count} rows bound, shows {shows}");
         foreach (ModifierStatLabel label in labels)
         {
-            var nodes = SkillStats.Nodes(label)!;
-            var sources = nodes.Sources.Value ?? new HashSet<GamesByMalcs.Melvor2.Modifiers.ModifierEntry>();
+            if (SkillStats.Values(label) is not { } values) continue;
+            var sources = values.Sources ?? new HashSet<GamesByMalcs.Melvor2.Modifiers.ModifierEntry>();
             TextTooltip? tooltip = StatTooltip(label);
             _ctx.Log($"Dev:     {SkillStats.Name(label)?.Text} ({label.StatName}, {label.ValueFormat}): page '{SkillStats.Number(label)?.Text}', " +
-                     $"total {nodes.Total.Value.ToString("R", CultureInfo.InvariantCulture)}, sum {sources.Sum(s => s.Value).ToString("R", CultureInfo.InvariantCulture)}; " +
+                     $"total {values.Total.ToString("R", CultureInfo.InvariantCulture)}, sum {sources.Sum(s => s.Value).ToString("R", CultureInfo.InvariantCulture)}; " +
                      string.Join(", ", sources.Select(s => $"{s.Source?.DisplayName.Text} [{s.Source?.GetType().Name}] {s.Value.ToString("R", CultureInfo.InvariantCulture)}")));
-            _ctx.Log($"Dev:       its own tooltip: content '{label.StatTooltipContent}', text '{(tooltip == null ? "" : string.Join(" ", Content(tooltip) ?? []))}', " +
+            _ctx.Log($"Dev:       its own tooltip: content '{label.StatTooltipContent}', text '{(tooltip == null ? "" : string.Join(" ", DevTooltipLines.Read(tooltip)))}', " +
                      $"shown as '{(tooltip == null ? "" : TooltipText(tooltip)?.GetParsedText())}'");
         }
     }

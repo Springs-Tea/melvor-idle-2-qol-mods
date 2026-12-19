@@ -1,4 +1,6 @@
 {
+  "Knowledge left: {0:#,##0.##} · Studies left: {1:N0}": "Conocimiento restante: {0:#,##0.##} · Estudios restantes: {1:N0}",
+  "Knowledge left: {0:#,##0.##}": "Conocimiento restante: {0:#,##0.##}",
   "Astrology Overview": "Resumen de astrología",
   "Astrology Overview: which constellation is closest to its next unlock": "Resumen de astrología: en qué constelación falta menos para desbloquear un nodo",
   "Constellations": "Constelaciones",

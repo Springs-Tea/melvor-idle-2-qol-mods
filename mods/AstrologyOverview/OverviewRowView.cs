@@ -22,7 +22,7 @@ internal sealed class OverviewRowView
     public Label MajorCost { get; }
     readonly string _displayName;
     readonly GameWords _words;
-    readonly Label _name, _time, _ready, _bonus, _note;
+    readonly Label _name, _time, _ready, _progress, _bonus, _note;
     readonly Control _timeBox;
     readonly VBoxContainer _requirements;
     Condition[] _missing = [];
@@ -98,6 +98,7 @@ internal sealed class OverviewRowView
         foreach (string length in new[] { "outline_size", "shadow_offset_x", "shadow_offset_y", "line_separation" })
             Cost.AddThemeConstantOverride(length, (int)MathF.Round(nativeCost.GetThemeConstant(length) * style.Scale));
         column.AddChild(Cost);
+        _progress = Text(column, "", GameStyle.TextGrey, 12);
         MajorCost = Text(column, "", GameStyle.TextGrey, 12);
         // What every minor node gives, under the constellation screen's own heading for it.
         string bonus = ConstellationRow.Bonuses(c.PerMinorNodeBonuses, words);
@@ -141,6 +142,7 @@ internal sealed class OverviewRowView
             Cost.Value = goal;
             if (UiText.IsLocalized) Cost.Text = UiText.Format($"Knowledge needed for the next unlock: {goal:N0}");
         }
+        Set(_progress, row.Progress);
         Set(MajorCost, row.MajorCost);
         _bonus.Visible = _bonus.Text.Length > 0 && !locked && !complete;
         string completeText = complete ? (UiText.IsLocalized ? UiText.Get("All nodes unlocked") : Native.AllUnlocked(null!).Text) : "";
@@ -191,7 +193,7 @@ internal sealed class OverviewRowView
 #if DEVTOOLS
     public string DevText => $"name '{_name.Text}' ({(_nameColor == GameStyle.Highlight ? "gold" : _nameColor == GameStyle.TextGrey ? "grey" : "paper")}) | " +
         $"time '{(_time.Visible ? _time.Text : "")}' | ready '{(_ready.Visible ? _ready.Text.Replace("\n", " / ") : "")}' | " +
-        $"cost '{(Cost.Visible ? Cost.GetParsedText() : "")}' | major '{(MajorCost.Visible ? MajorCost.Text : "")}' | " +
+        $"cost '{(Cost.Visible ? Cost.GetParsedText() : "")}' | progress '{_progress.Text}' | major '{(MajorCost.Visible ? MajorCost.Text : "")}' | " +
         $"bonus '{(_bonus.Visible ? _bonus.Text : "")}' | note '{(_note.Visible ? _note.Text : "")}' | requirements {_requirements.GetChildCount()} | " +
         $"opens={!Button.Disabled} | tooltip '{Button.TooltipText}'";
 #endif

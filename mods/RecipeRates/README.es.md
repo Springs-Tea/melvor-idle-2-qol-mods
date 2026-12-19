@@ -4,9 +4,14 @@
 debajo de la XP de cada receta aparece su XP por hora. La que más da en esa lista se resalta en dorado.
 Puedes comparar las recetas antes de empezar a producir.
 
-Pasa el cursor sobre la etiqueta de XP para ver la previsión de una hora. Incluye los objetos que producirías,
-los materiales que gastarías, el valor de venta de los productos, cuánto dura una acción y para cuánto
-tiempo alcanzan los materiales del banco.
+Pasa el cursor sobre la etiqueta de XP. En Herboristería también puedes hacerlo con la poción elegida
+antes de prepararla. Debajo del desglose de XP del juego aparece **Por hora (estimación)**. Verás los
+objetos que producirías, los materiales que gastarías, el valor de venta de los productos, cuánto dura
+una acción y para cuánto tiempo alcanzan los materiales del banco.
+
+**Se agotará primero** indica qué ingrediente o moneda limita la producción y cuánto cuesta un intento.
+Si aún no puedes empezar, verás cuánto tienes, cuánto necesitas y cuánto te falta del primer recurso
+insuficiente.
 
 Funciona en Herrería, Artesanía, Fabricación de flechas, Creación de runas, Artesanía de bestias, Cocina,
 Dominio del fuego y Herboristería. Los nombres que aparezcan en el menú dependen del idioma del juego.

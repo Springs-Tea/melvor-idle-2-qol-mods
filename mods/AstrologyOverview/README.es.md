@@ -8,6 +8,9 @@ Cada fila indica cuánto conocimiento necesitas para el siguiente nodo, cuántos
 el siguiente mayor y qué bonificación da cada nodo menor. Las constelaciones bloqueadas muestran los
 requisitos que te faltan. Las que ya completaste aparecen al final.
 
+Debajo del objetivo de conocimiento verás cuántos puntos te faltan y cuántos estudios necesitas
+a tu ritmo actual. La cifra incluye el estudio en curso.
+
 El tiempo se calcula en estudios completos, con tu intervalo actual y el conocimiento que ganas por estudio.
 Para la constelación que estás estudiando, cuenta solo lo que queda del estudio en curso. Los eventos
 aleatorios y el tiempo necesario para cumplir otros requisitos quedan fuera del cálculo.

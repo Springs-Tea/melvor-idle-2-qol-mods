@@ -12,6 +12,9 @@ knowledge of the next unlock as the constellation screen shows it, the minor nod
 needs and the bonus every minor node gives. Locked constellations show only what they still miss.
 Finished constellations come last.
 
+Below the next knowledge target, see how much knowledge and how many studies you still need.
+The count includes a study already in progress.
+
 The time counts whole studies at your current knowledge per study and interval. For the constellation
 you are studying, it counts the time left on the current study. Random events and time spent meeting
 other requirements are left out.

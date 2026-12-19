@@ -4,9 +4,17 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 ## Unreleased
 
+- **Skill Bonuses** reads the skill panels in 0.11.9 again, including bonuses for recipes with several
+  products. The five skill rates windows can read the game's bonus names again.
+- **Recipe Rates** restores the hourly breakdown under the game's XP tooltip in 0.11.9, including the
+  selected potion in Herblore.
+- **Recipe Rates** names the cost that runs out first or shows how much more you need to start.
+- **Skill Bonuses** shows every stat a source affects for the selected recipe when you hover over it.
+- **Astrology Overview** shows the knowledge and studies left until the next minor node.
 - **Fishing Rates, Mining Rates, Woodcutting Rates, Firemaking Rates, Hunting Rates and Thieving Overview**
   let you search by name, place or category. Gold highlights compare the matches. Clear the search to
   return to your place in the list.
+
 
 ## 0.6.0
 

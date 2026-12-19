@@ -122,24 +122,26 @@ sealed class Rates
         return r;
     }
 
+    public readonly record struct Limit(Line Cost, long Have, double Attempts);
+
     /// <summary>
-    /// Expected attempts until the first cost runs short. A spare ingredient that cannot pay for
+    /// The first cost to run short and the expected attempts until then. A spare ingredient that cannot pay for
     /// another whole batch gives no XP, even when preservation is high.
     /// </summary>
-    public double? Attempts(BankEntity bank)
+    public Limit? MaterialLimit(BankEntity bank)
     {
-        double? rewards = null;
+        Limit? limit = null;
         foreach (Line line in Used)
         {
             long have = line.Item != null ? bank.Inventory.GetQuantity(line.Item)
                         : line.Currency != null ? bank.Wallet.GetQuantity(line.Currency) : 0;
-            if (have < line.Needed) return 0;
+            if (have < line.Needed) return new(line, have, 0);
             if (line.PerReward == 0) continue;
             long batches = have / line.Needed;
             double possible = batches / (-line.PerReward / line.Needed);
-            rewards = rewards == null ? possible : Math.Min(rewards.Value, possible);
+            if (limit == null || possible < limit.Value.Attempts) limit = new(line, have, possible);
         }
-        return rewards;
+        return limit;
     }
 
     public string LevelEstimate(double attempts)

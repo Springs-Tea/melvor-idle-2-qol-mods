@@ -13,7 +13,8 @@ internal enum UnlockStatus { Ready, Study, Waiting, Locked, Complete }
 
 /// <summary>What one row says about a constellation, read from the game's own state for it.</summary>
 internal sealed record ConstellationRow(AstrologyConstellation Constellation, UnlockStatus Status,
-    int MinorChoices, int MajorChoices, int? KnowledgeGoal, int? MinorNodesToMajor, double Milliseconds)
+    int MinorChoices, int MajorChoices, int? KnowledgeGoal, int? MinorNodesToMajor, double Milliseconds,
+    double KnowledgeLeft = 0, double StudiesLeft = 0)
 {
     public static bool Locked(AstrologyConstellation c) =>
         c.Requirements?.AreMet == false || c.SecondaryRequirements?.AreMet == false;
@@ -43,12 +44,15 @@ internal sealed record ConstellationRow(AstrologyConstellation Constellation, Un
             if (active.MinorNodeUnlockCount + left <= c.MinorNodes.Count) toMajor = left;
         }
 
-        double ms = goal > active.Knowledge ? StudyTime(active, action, goal.Value) : double.PositiveInfinity;
+        double remaining = goal > active.Knowledge ? goal.Value - active.Knowledge : 0;
+        double gain = remaining > 0 ? active.Stats.Knowledge.Value : 0;
+        double studies = gain > 0 && double.IsFinite(gain) ? Math.Ceiling(remaining / gain) : 0;
+        double ms = studies > 0 && double.IsFinite(studies) ? StudyTime(active, action, studies) : double.PositiveInfinity;
         UnlockStatus status;
         if (minor > 0 || major > 0) status = UnlockStatus.Ready;
         else if (minorDone && majorDone) status = UnlockStatus.Complete;
         else status = double.IsFinite(ms) ? UnlockStatus.Study : UnlockStatus.Waiting;
-        return new(c, status, minor, major, goal, toMajor, ms);
+        return new(c, status, minor, major, goal, toMajor, ms, remaining, studies);
     }
 
     /// <summary>
@@ -65,14 +69,12 @@ internal sealed record ConstellationRow(AstrologyConstellation Constellation, Un
 
     // Whole studies at the knowledge one study gives now, each as long as the game's interval in whole ticks; the
     // one being studied first finishes the study that is running.
-    static double StudyTime(ActiveAstrologyConstellation active, AstrologyActionComponent action, int goal)
+    static double StudyTime(ActiveAstrologyConstellation active, AstrologyActionComponent action, double studies)
     {
-        double gain = active.Stats.Knowledge.Value, interval = active.Stats.Interval.Value;
-        if (!double.IsFinite(gain) || gain <= 0 || !double.IsFinite(interval) || interval <= 0)
-            return double.PositiveInfinity;
+        double interval = active.Stats.Interval.Value;
+        if (!double.IsFinite(interval) || interval <= 0) return double.PositiveInfinity;
         double cycle = TickTimer.TicksToMS(TickTimer.MSToTicks(interval));
         if (cycle <= 0) return double.PositiveInfinity;
-        double studies = Math.Ceiling((goal - active.Knowledge) / gain);
         double first = ReferenceEquals(active, action.StudiedConstellation) && action.ActionTimer.IsRunning
             ? TickTimer.TicksToMS(action.ActionTimer.TicksLeft) : cycle;
         double ms = first + (studies - 1) * cycle;
@@ -83,6 +85,11 @@ internal sealed record ConstellationRow(AstrologyConstellation Constellation, Un
     public string Time() => Status == UnlockStatus.Study
         ? TimeFormatUtils.FormatMostSignificantUnits(TimeSpan.FromMilliseconds(Milliseconds), 2, TimeUnits.Seconds, true, true, false)
         : "";
+
+    public string Progress => KnowledgeLeft <= 0 || !double.IsFinite(KnowledgeLeft) ? ""
+        : StudiesLeft > 0 && double.IsFinite(StudiesLeft)
+            ? UiText.Format($"Knowledge left: {KnowledgeLeft:#,##0.##} · Studies left: {StudiesLeft:N0}")
+            : UiText.Format($"Knowledge left: {KnowledgeLeft:#,##0.##}");
 
     /// <summary>"Minor Nodes: 1 node available to unlock", with the game's tab name and its own words.</summary>
     public string Ready(GameWords words)

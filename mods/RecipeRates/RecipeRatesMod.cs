@@ -12,6 +12,7 @@ using GamesByMalcs.Melvor2.Entities.Bank;
 using GamesByMalcs.Melvor2.Entities.Cooking;
 using GamesByMalcs.Melvor2.Entities.Firemaking;
 using GamesByMalcs.Melvor2.Entities.Herblore;
+using GamesByMalcs.Melvor2.Localization;
 using GamesByMalcs.Melvor2.Tooltips;
 using Godot;
 using MelvorModLoader;
@@ -29,8 +30,8 @@ namespace RecipeRates;
 public class RecipeRatesMod : IMod
 {
     const string LabelName = "RecipeRatesLabel";
-    // Our block in a tooltip starts with this, which is how it is found again.
-    static readonly string Marker = UiText.Get("[color=#b5b5b5]Per hour (estimate)");
+    // Keep the blank line in our own entry so a reused XP tag can drop the whole block at once.
+    static readonly string Marker = "\n\n" + UiText.Get("[color=#b5b5b5]Per hour (estimate)") + "[/color]";
     // The game's own colours for gains, losses and highlighted words in its tooltips and footer.
     const string Gain = "green", Loss = "#ff4500", Quiet = "#b5b5b5";
     static readonly string Highlight = "#" + GameStyle.Highlight.ToHtml(false);
@@ -41,7 +42,7 @@ public class RecipeRatesMod : IMod
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_XPTooltip")]
     static extern TextTooltip? TooltipOf(SkillXPPanel panel);
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_contentText")]
-    static extern ref List<string> ContentOf(TextTooltip tooltip);
+    static extern ref List<(string? Message, ILocalizedString? Localized)> ContentOf(TextTooltip tooltip);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "UpdateContent")]
     static extern void Redraw(TextTooltip tooltip);
 
@@ -117,6 +118,7 @@ public class RecipeRatesMod : IMod
             {
                 // A reused tag that now shows something else.
                 if (panel.FindChild(LabelName, true, false) is Control stale) stale.Visible = false;
+                if (_tooltips) ShowInTooltip(panel, null, false);
                 continue;
             }
             _shown.Add((panel, rates, InRecipeList(panel)));
@@ -225,24 +227,30 @@ public class RecipeRatesMod : IMod
 
     // ---- the tooltip: the whole hour ----------------------------------------------------------------------
 
-    // The game rewrites the tooltip whenever its numbers change, which drops our block: put it back, and
-    // replace it in place when only our own numbers moved.
-    void ShowInTooltip(SkillXPPanel panel, Rates rates, bool isBest)
+    // Since 0.11.9 a tooltip entry can hold a translation instead of a plain message. Only our own
+    // plain entry belongs to us. Leave the game's localized lines intact when its XP or our rates change.
+    static bool IsHourly((string? Message, ILocalizedString? Localized) line) =>
+        line.Localized == null && line.Message?.StartsWith(Marker, StringComparison.Ordinal) == true;
+
+    void ShowInTooltip(SkillXPPanel panel, Rates? rates, bool isBest)
     {
         try
         {
             if (TooltipOf(panel) is not { } tooltip) return;
-            List<string> content = ContentOf(tooltip);
-            string block = TooltipBlock(rates, isBest);
-            int at = content.FindIndex(line => line.Contains(Marker));
-            if (at < 0)
+            var content = ContentOf(tooltip);
+            int at = content.FindIndex(IsHourly);
+            if (rates == null)
             {
-                tooltip.AddContentNewline();
-                tooltip.AppendContent(block);
+                if (at < 0) return;
+                content.RemoveAt(at);
+                Redraw(tooltip);
+                return;
             }
-            else if (content[at] != block)
+            string block = TooltipBlock(rates, isBest);
+            if (at < 0) tooltip.AppendContent(block);
+            else if (content[at].Message != block)
             {
-                content[at] = block;
+                content[at] = (block, null);
                 Redraw(tooltip);
             }
         }
@@ -256,8 +264,7 @@ public class RecipeRatesMod : IMod
     string TooltipBlock(Rates rates, bool isBest)
     {
         double perHour = rates.RewardsPerHour;
-        var sb = new StringBuilder();
-        sb.Append('\n').Append(Marker).Append("[/color]");
+        var sb = new StringBuilder(Marker);
         sb.Append(UiText.Format($"\nSkill XP: [color={Gain}]{Rates.Number(rates.XpPerHour)}[/color]"));
         foreach (Rates.Line made in rates.Made)
         {
@@ -276,13 +283,20 @@ public class RecipeRatesMod : IMod
 
         // Whole minutes: the bank changes with every item made, and a line that ticks would redraw the
         // tooltip all the time.
-        if (_bank != null && rates.Attempts(_bank) is { } attempts && double.IsFinite(attempts))
+        if (_bank != null && rates.MaterialLimit(_bank) is { } limit && double.IsFinite(limit.Attempts))
         {
-            double seconds = attempts * rates.SecondsPerReward;
+            double seconds = limit.Attempts * rates.SecondsPerReward;
             sb.Append(seconds <= 0 ? UiText.Format($"\n[color={Loss}]Not enough materials[/color]")
                     : seconds < 60 ? UiText.Format($"\n[color={Quiet}]Materials for less than a minute[/color]")
                     : UiText.Format($"\n[color={Quiet}]Materials for {Whole(seconds)}[/color]"));
-            string level = rates.LevelEstimate(attempts);
+            // Show changing stock only for a shortfall. While the recipe runs its full cost stays put.
+            string name = limit.Cost.Item?.DisplayName.GetPluralText(1) ?? limit.Cost.Name;
+            long needed = limit.Cost.Needed;
+            string detail = limit.Have < needed
+                ? UiText.Format($"{name}: {limit.Have:N0}/{needed:N0} · {needed - limit.Have:N0} missing")
+                : UiText.Format($"First to run out: {name} ({needed:N0} per attempt)");
+            sb.Append($"\n[color={Quiet}]{detail}[/color]");
+            string level = rates.LevelEstimate(limit.Attempts);
             if (level.Length > 0) sb.Append($"\n[color={Highlight}]{level}[/color]");
         }
         if (isBest) sb.Append(UiText.Format($"\n[color={Highlight}]Most XP per hour in this list[/color]"));
@@ -316,9 +330,19 @@ public class RecipeRatesMod : IMod
                              string.Join(", ", rates.Made.Concat(rates.Used).Select(i => $"{i.Name} {i.PerReward * rates.RewardsPerHour:+0.#;-0.#}")));
             }
         }
-        bool open = _shown.Any(s => TooltipOf(s.Panel) is { IsShown: true });
-        _tipScans = open ? _tipScans + 1 : 0;
-        if (_tipScans == 2) Save("shot-tooltip.png");
+        if (!_tooltips) return;
+        var current = _shown.FirstOrDefault(s => TooltipOf(s.Panel) is { IsShown: true });
+        _tipScans = current.Panel != null ? _tipScans + 1 : 0;
+        if (_tipScans == 2 && current.Panel != null && TooltipOf(current.Panel) is { } tip)
+        {
+            var lines = ContentOf(tip);
+            string heading = Marker.Trim().Replace("[color=#b5b5b5]", "").Replace("[/color]", "");
+            bool rendered = tip.FindChildren("*", "RichTextLabel", true, false).OfType<RichTextLabel>()
+                .Any(label => label.IsVisibleInTree() && label.GetParsedText().Contains(heading, StringComparison.Ordinal));
+            _ctx.Log($"Dev: XP tooltip ({(current.InList ? "list" : "selected")}): {lines.Count(IsHourly)} hourly block(s), " +
+                     $"heading visible={rendered}, {current.Rates.XpPerHour:N0} XP/hr.");
+            Save("shot-tooltip.png");
+        }
     }
 
     void Save(string file)
