@@ -98,6 +98,7 @@ public class ItemEncyclopediaMod : IMod
             TakeIndex();
             if (_stats.Waiting) FollowStats();
             if (IsOpen && !_window!.Minimised && _owned.Due() && _catalog != null && _catalog.RefreshOwned()) _view?.OwnedChanged();
+            _view?.FollowTooltip();
             if (_unsaved && _save.Due()) WriteSettings();
 #if DEVTOOLS
             // A request that goes wrong is the helper's fault, not the mod's: it is logged and dropped, and the
@@ -302,6 +303,7 @@ public class ItemEncyclopediaMod : IMod
 
     void Build()
     {
+        var scroll = _window is { IsAlive: true } ? _view?.ScrollPositions : null;
         _view?.Release();
         _window?.Free();
         Vector2? at = _settings is { X: { } x, Y: { } y } ? new Vector2(x, y) : null;
@@ -326,6 +328,7 @@ public class ItemEncyclopediaMod : IMod
             Rebuild();
         };
         _view = new EncyclopediaView(_window, _catalog!, _state, Remember, Rebuild, _ctx.Log, _stats, ShowStats);
+        if (scroll.HasValue) _view.ScrollPositions = scroll.Value;
     }
 
     // The window is 1312 by 743 at full size. It is never larger than the screen, whatever size was chosen on

@@ -104,6 +104,10 @@ with its result: opened an item, pressed Reset, or put the window away. The step
 
 ## The details
 
+When the number of items you have changes, **Details** keeps your place and any lists you expanded.
+Choose another item to start at the top again. For a chest, geode or nest, move the pointer over a
+possible reward to see its item card above the window.
+
 On top is the game's own item panel, the one of the bank and of every tooltip: picture, name, price, what
 kind of thing it is, its stats and bonuses, what it asks for and whether you meet it, in the game's words
 and numbers. Under it:
