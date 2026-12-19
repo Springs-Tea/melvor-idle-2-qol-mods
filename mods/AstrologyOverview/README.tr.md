@@ -12,6 +12,8 @@ Listeyi hem takımyıldızlarını seçtiğin ekrandan hem de bir takımyıldız
   süre kalan takımyıldızının adı altın renginde görünür. Süreleri eşit olanlar da aynı renktedir.
 - Adın altında bir sonraki düğüm için gereken bilgi puanı, büyük düğümü açmak için kaç küçük düğüm
   kaldığı ve her küçük düğümün bonusu yer alır.
+- Bilgi hedefinin altında kaç puan eksiğin olduğunu ve şu anki hızınla kaç çalışma daha gerektiğini
+  görürsün. Devam eden çalışma da bu sayıya dahildir.
 - Kilitli bir takımyıldızında yalnızca eksik koşullar görünür. Henüz keşfetmediklerin listeye girmez.
   Tüm düğümlerini açtıkların en sona gider.
 

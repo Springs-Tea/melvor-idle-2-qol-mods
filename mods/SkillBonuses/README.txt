@@ -10,6 +10,10 @@ shop purchase, a constellation. Where a page has many trees, rocks, targets or p
 drop-down picks which one. "Other" under a total means the listed sources do not add up
 to it. The window only reads: nothing is bought, worn, selected or started from it.
 
+Hover a source to see all the stats it affects for the selected recipe and how much it
+adds to each one. Where one row covers several products, the sources are for the first
+product, the one whose bonus the game shows.
+
 Drag the window to move it, drag its bottom right corner to resize it, fold it down to
 its title with the button beside the X. Its place, size and fold are kept in
 settings.json in the mod's folder.

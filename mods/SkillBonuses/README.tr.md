@@ -20,7 +20,11 @@ yürüttüğü işi değiştirmez.
 İki kat ürün, malzemeyi koruma olasılığı, XP ve eylem süresi gibi değerler beceri sayfasındaki sırayla
 gelir. Her toplamın altında kaynaklar, katkısı en büyük olandan başlayarak sıralanır. Oyun bir kaynak
 için simge sağlıyorsa yanında görünür. Aynı tür ve addaki katkılar birleştirilir. Katkısı o anda sıfır
-olan kaynak gösterilmez. Hiçbir kaynağın etkilemediği değer gri görünür.
+olan kaynak gösterilmez. Hiçbir kaynağın etkilemediği değer gri görünür. Bir satır birden çok ürünü
+kapsıyorsa oyun ilk ürünün bonusunu gösterir. Satırın altındaki kaynaklar da o ürüne aittir.
+
+Bir kaynağın üzerine gelerek seçili tarifte hangi değerleri ne kadar etkilediğini tek kutuda
+görebilirsin. Böylece aynı eşyanın verdiği farklı bonusları listede tek tek araman gerekmez.
 
 **Diğer**, kaynağı tek tek gösterilen katkıların ekrandaki hassasiyetle toplandığında genel toplamı
 karşılamadığı anlamına gelir. Oyun kalan paya bir kaynak adı vermiyordur. Henüz edinmediğin eşya veya

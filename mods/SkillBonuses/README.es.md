@@ -5,6 +5,10 @@ Cada fila muestra una de las cifras de esa página, como la probabilidad de dupl
 de materiales, la XP o el tiempo por acción. Debajo del total aparecen las fuentes de la bonificación,
 de mayor a menor: equipo, mascotas, compras, constelaciones y otras fuentes que identifique el juego.
 
+Pasa el cursor sobre una fuente para ver juntas todas las estadísticas de la receta seleccionada
+a las que afecta y cuánto aporta a cada una. Si una fila agrupa varios productos, el juego muestra
+la bonificación del primero. Las fuentes que aparecen debajo corresponden a ese mismo producto.
+
 Si la página contiene varios árboles, rocas, objetivos o parcelas, usa el menú desplegable para cambiar
 de tarjeta. Esto solo cambia lo que estás consultando. Cuando el juego aún no haya cargado las estadísticas,
 pasa una vez el cursor por el icono de estadísticas de la tarjeta. **Otros** aparece bajo el total cuando el

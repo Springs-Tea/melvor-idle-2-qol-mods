@@ -27,6 +27,8 @@ constellations or while looking at one of them.
   choice is ready, the name with the shortest time is in gold, and so are any with the same time.
 - Under the name: the knowledge of the next unlock as the constellation screen shows it ("Next unlock at
   ... Knowledge"), how many more minor nodes the next major node needs, and the bonus every minor node gives.
+- Below the knowledge target, see how much knowledge you still need and how many studies that takes
+  at your current rate. The count includes a study already in progress.
 - A locked constellation shows only the requirements it still misses, in the game's own requirement view.
   Constellations the game has not revealed yet are not listed. Finished constellations come last.
 

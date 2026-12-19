@@ -21,6 +21,7 @@ using GamesByMalcs.Melvor2.GameMenus;
 using GamesByMalcs.Melvor2.GameMenus.Pages;
 using GamesByMalcs.Melvor2.InfoLabels;
 using GamesByMalcs.Melvor2.Localization;
+using GamesByMalcs.Melvor2.Modifiers;
 using GamesByMalcs.Melvor2.Stats.Nodes;
 using Godot;
 using MelvorMods.Shared;
@@ -51,8 +52,10 @@ static class SkillStats
     internal static extern Game? GameOf(GameView view);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_CurrentPage")]
     internal static extern (GamePage, ActiveGamePage)? Page(GameView view);
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stat")]
+    static extern ModifierStatNodes? Nodes(ModifierStatLabel label);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Stats")]
-    internal static extern ModifierStatNodes? Nodes(ModifierStatLabel label);
+    static extern ModifierStatsNodes? Group(ModifierStatLabel label);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_StatNameLabel")]
     internal static extern Label? Name(ModifierStatLabel label);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Icon")]
@@ -61,6 +64,17 @@ static class SkillStats
     internal static extern DoubleLabel? Number(ModifierStatLabel label);
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_StatLabelScene")]
     internal static extern PackedScene? LabelScene(ModifierStatView view);
+
+    internal static bool Bound(ModifierStatLabel label) => Nodes(label) != null || Group(label) != null;
+
+    // ModifierStatLabel.Update shows the first total for a group, such as a recipe's product quantities.
+    // Its sources have the same index. Adding the sources for other products would count unrelated bonuses.
+    internal static (double Total, IReadOnlySet<ModifierEntry>? Sources)? Values(ModifierStatLabel label)
+    {
+        if (Nodes(label) is { } stat) return (stat.Total.Value, stat.Sources.Value);
+        if (Group(label) is not { } group || group.Totals.Values.Count == 0) return null;
+        return (group.Totals.Values[0].Value, group.Sources.Values.FirstOrDefault()?.Value);
+    }
 
     // ---- the cards whose stats are in a hover tooltip -----------------------------------------------------------
 
@@ -233,7 +247,7 @@ static class SkillStats
             {
                 Node child = node.GetChild(i);
                 if (child.IsQueuedForDeletion() || child is CanvasItem { Visible: false }) continue;
-                if (child is ModifierStatLabel label) { if (Nodes(label) != null) labels.Add(label); }
+                if (child is ModifierStatLabel label) { if (Bound(label)) labels.Add(label); }
                 else Collect(child);
             }
         }
@@ -297,7 +311,7 @@ sealed class PanelCopy
             ((IView)View).Unbind();
             foreach (ModifierStatLabel label in View.FindChildren("*", "", true, false).OfType<ModifierStatLabel>())
             {
-                if (SkillStats.Nodes(label) == null) continue;
+                if (!SkillStats.Bound(label)) continue;
                 label.UnhandleEvents();
                 label.Unbind();
             }

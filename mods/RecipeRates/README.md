@@ -43,8 +43,8 @@ them.
 
 ## In the XP tooltip
 
-Put the pointer on a recipe's XP tag. Under the game's own lines is a block that begins with
-"Per hour (estimate)":
+Hover over a recipe's XP tag. In Herblore you can also hover over the XP tag of the selected potion
+before you brew it. **Per hour (estimate)** appears below the game's own XP breakdown.
 
 | Line | What it is |
 | --- | --- |
@@ -55,6 +55,10 @@ Put the pointer on a recipe's XP tag. Under the game's own lines is a block that
 | **One every 12.5s** | How long one result takes on average. A success chance below 100% is named here. |
 | **Materials for 2h 15m** | How long what is in your bank lasts at that pace. "Not enough materials", in red, when you cannot start one. |
 | **Most XP per hour in this list** | Only on the best recipe. |
+
+**First to run out** names the ingredient or currency that limits the estimate and gives the full cost
+of one attempt. If you cannot start, you see your stock, the amount needed and the shortfall for the
+first missing cost.
 
 **Will I reach the next level?** Below the time left, **Estimated level 42 (+3)** means the materials
 in your bank should take you from level 39 to 42. If they fall short of the next level, you see how much
@@ -103,7 +107,7 @@ is the average you get in an hour, with doubling included.
 | You see | What it means |
 | --- | --- |
 | No number under a recipe | The game does not show that recipe's XP tag (a locked recipe), or the skill is not one of the eight. |
-| The list has numbers, the tooltip has no "Per hour" block | A game update changed the tooltip. The log says "the hourly breakdown is left out"; the list keeps working. |
+| The tooltip shows only the game's XP breakdown | Update Recipe Rates for game version 0.11.9. If the block is still missing, look for "the hourly breakdown is left out" in `MelvorModLoader.log`. |
 | No numbers anywhere | Look for a line starting with `[RecipeRates] Stopped` in `MelvorModLoader.log`: the mod switched itself off after a game update. |
 
 ## Install

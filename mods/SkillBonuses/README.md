@@ -34,9 +34,12 @@ combat) it steps aside, and it is back on the next skill page.
   Mining and Thieving it opens on the one your character is cutting, mining or stealing from; pick another to
   compare.
 - **Every stat of the page's stats panel**, in the panel's order, with its picture and its total as the page
-  writes it.
+  writes it. When one row covers several products, the game shows the first product's bonus. The
+  sources below that row belong to the same product.
 - **Under each stat, every source of it**, the largest first, with the game's own picture of it where the game
   has one, and what it gives. A stat that nothing adds to is greyed out.
+  Hover a source to see all the stats it affects for the selected recipe. For example, you can check
+  both the XP and the preservation bonus from one piece of equipment without scrolling between them.
 - **Other**, under a total that the listed sources do not add up to at the page's precision: part of it has no
   source the game names. The window says so instead of making up the rest.
 

@@ -10,7 +10,8 @@ kısalır ve gerekirse saat birimi gizlenir.
 
 ## Bir saatte ne üretilir?
 
-Tarifin XP etiketinin üzerine gel. Oyunun açıklamasının altında **Bir saatte (tahmini)** bölümünü göreceksin.
+Tarifin XP etiketinin üzerine gel. Herblore sayfasında seçtiğin iksiri hazırlamaya başlamadan da XP
+etiketinin üzerine gelebilirsin. **Bir saatte (tahmini)** bölümü oyunun XP açıklamasının altında görünür.
 
 | Satır | Nasıl okunur? |
 | --- | --- |
@@ -20,6 +21,10 @@ Tarifin XP etiketinin üzerine gel. Oyunun açıklamasının altında **Bir saat
 | Satış değeri | Bir saatlik üretimin satış bedeli. Malzeme maliyeti henüz düşülmemiştir. |
 | Ürün süresi ve başarı olasılığı | Bir ürün almak için geçen ortalama süre. Başarı kesin değilse olasılığı da görünür. |
 | Malzemelerle üretim süresi | Bankandaki stokun ne kadar yeteceği. Tek bir üretime bile yetmiyorsa kırmızı uyarı çıkar. |
+
+**İlk tükenecek malzeme** satırında hangi malzemenin veya paranın önce biteceğini ve bir deneme için
+ne kadar gerektiğini görürsün. Başlayamıyorsan ilk eksik malzeme için elindeki miktar, gereken miktar
+ve aradaki fark görünür.
 
 ## Malzemelerle kaç seviye atlarım?
 

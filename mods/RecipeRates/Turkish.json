@@ -1,4 +1,6 @@
 {
+  "{0}: {1:N0}/{2:N0} · {3:N0} missing": "{0}: {1:N0}/{2:N0} · {3:N0} eksik",
+  "First to run out: {0} ({1:N0} per attempt)": "İlk tükenecek malzeme: {0} (deneme başına {1:N0})",
   "Level {0} (at cap)": "Seviye {0} (üst sınır)",
   "Estimated level {0} (+{1})": "Tahmini seviye {0} (+{1})",
   "About {0:N0} XP short of level {1}": "{1}. seviye için yaklaşık {0:N0} XP eksik",

@@ -1,4 +1,6 @@
 {
+  "{0}: {1:N0}/{2:N0} · {3:N0} missing": "{0}: {1:N0}/{2:N0} · Faltan {3:N0}",
+  "First to run out: {0} ({1:N0} per attempt)": "Se agotará primero: {0} ({1:N0} por intento)",
   "Level {0} (at cap)": "Nivel {0} (máximo)",
   "Estimated level {0} (+{1})": "Nivel estimado {0} (+{1})",
   "About {0:N0} XP short of level {1}": "Faltarán unos {0:N0} XP para el nivel {1}",
