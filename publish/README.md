@@ -12,7 +12,7 @@ page of its own, so players take the ones they want; one more page holds all of 
    packaging fills it in.
 2. Run `.\tools\check-repo.ps1`.
 3. Run `.\tools\package.ps1`. It builds every mod in Release and writes into `dist\`:
-   - `<Mod>-<version>.zip` for each mod: `mods\<Mod>\<Mod>.dll` and `README.txt`, nothing else. Never the
+   - `<Mod>-<version>.zip` for each mod: `mods\<Mod>\<Mod>.dll` and `README.txt`, plus translated guides where available. Never the
      game's, Godot's or the loader's files.
    - `MelvorIdle2-QoL-Mods-<version>.zip`: all the mods in one zip.
    - `nexus\<Mod>.txt`: the page texts with the version filled in.
@@ -37,7 +37,7 @@ The texts are in `dist\nexus\<Mod>.txt` after packaging: name, version, summary 
 2. **Media**: the header is `dist\nexus\headers\<Mod>.png` (`python tools/nexus-headers.py` draws them from
    the README art); the gallery is the mod's pictures from `docs/img`.
 3. Upload `dist\<Mod>-<version>.zip` as the main file, with the same version number.
-4. Under **Requirements**, add **Melvor Mod Loader** (minimum 0.1.3) as a required file.
+4. Under **Requirements**, add **Melvor Mod Loader** (minimum 0.3.2) as a required file.
 5. **The description is the mod's guide**, so the page says what its `README.md` says. Nexus shows a picture
    only from a web address: `nexus/images.json` holds, per page, the address each gallery picture got. After
    uploading a new picture, add its address there. Then run `python tools/nexus-pages.py`: it writes

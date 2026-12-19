@@ -85,6 +85,7 @@ Take the ones you want. Each has a guide with pictures and details.
       Every fishing spot side by side, from a round button on the Fishing page: its fish, the time of a
       catch, and catches, Fishing XP, gold and bait per hour, the best of each column in gold. Hover a
       line for the whole hour there; click it to go to that spot on the page.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/124">Also on Nexus Mods</a>
     </td>
   </tr>
   <tr>
@@ -94,6 +95,7 @@ Take the ones you want. Each has a guide with pictures and details.
       Every rock side by side, from a round button on the Mining page: the time of one ore, and ore,
       Mining XP and gold per hour, worked out by the game's own rule for breaking a rock, the best of each
       column in gold. Hover a line for the whole hour there; click it to see that rock's card on the page.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/125">Also on Nexus Mods</a>
     </td>
   </tr>
   <tr>
@@ -103,6 +105,7 @@ Take the ones you want. Each has a guide with pictures and details.
       Every tree side by side, from a round button on the Woodcutting page: the time of one log, and logs,
       Woodcutting XP and gold per hour, with the hits a cut takes and the XP of a cut as measured in the game,
       the best of each column in gold. Hover a line for the whole hour there; click it to see that tree's card.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/126">Also on Nexus Mods</a>
     </td>
   </tr>
   <tr>
@@ -112,12 +115,17 @@ Take the ones you want. Each has a guide with pictures and details.
       Every log and lantern side by side, from a round button on the Firemaking page: the time of a fire, and
       what an hour burns, gives in Firemaking XP, costs and brings in gold, the best of each column in gold.
       Hover a line for the whole hour; click it to open that log on the page while nothing burns.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/127">Also on Nexus Mods</a>
+    </td>
+  </tr>
+  <tr>
     <td><a href="mods/HuntingRates"><img src="docs/img/hunting-rates.png" alt="Hunting Rates"></a></td>
     <td>
       <h3><a href="mods/HuntingRates">Hunting Rates</a></h3>
       Every animal side by side, from a round button on the Hunting page: the time of a catch, and catches,
       Hunting XP, gold and traps per hour, with surveying, tracking, trapping and escapes as measured in the
       game, the best of each column in gold. Hover a line for the whole hour; click it to open that animal.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/128">Also on Nexus Mods</a>
     </td>
   </tr>
   <tr>
@@ -128,6 +136,7 @@ Take the ones you want. Each has a guide with pictures and details.
       page: success, time per try, and XP, gold, rare items and food per hour, Safe or Risky, the best of
       each column in gold. Find the targets that give an item, hover a line for the whole hour, and see the
       number per hour of every reward in View Possible Rewards.
+      <br><a href="https://www.nexusmods.com/melvoridle2/mods/129">Also on Nexus Mods</a>
     </td>
   </tr>
   <tr>

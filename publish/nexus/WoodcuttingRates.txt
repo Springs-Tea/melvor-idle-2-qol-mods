@@ -11,7 +11,7 @@ REQUIREMENT
 Melvor Mod Loader, 0.3.2 or newer
 
 PICTURES
-none yet
+docs/img/woodcutting-rates.png (main), woodcutting-rates-clicked.png, woodcutting-rates-tooltip.png
 
 SUMMARY (the short line under the name, at most 350 characters)
 Which tree gives the most XP? On the Woodcutting page, a round button opens a window with one line per tree: the time of a log, and logs, Woodcutting XP and gold per hour, the best in gold, sortable. Each line's tooltip has the hits a cut takes and every item a hit or a cut can bring with its chance. A click shows the tree's card on the page.
