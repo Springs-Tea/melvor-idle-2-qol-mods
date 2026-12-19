@@ -484,12 +484,14 @@ public class CombatGoalsMod : IMod
         row.RateLabel = _style.Text("", GameStyle.TextWhite, 14, GameStyle.Bold);
         row.RateLabel.HorizontalAlignment = HorizontalAlignment.Right;
         row.RateLabel.CustomMinimumSize = new Vector2(_style.Px(56), 0);
+        row.RateLabel.MouseFilter = Control.MouseFilterEnum.Pass;
         line.AddChild(row.RateLabel);
         line.AddChild(_style.Text(UiText.Get("/hr"), GameStyle.TextWhite, 12));
 
         row.TimeLabel = _style.Text("", GameStyle.TextPaper, 14, GameStyle.SemiBold);
         row.TimeLabel.HorizontalAlignment = HorizontalAlignment.Right;
         row.TimeLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.TimeLabel.MouseFilter = Control.MouseFilterEnum.Pass;
         line.AddChild(row.TimeLabel);
         line.AddChild(_style.Text(UiText.Get("left to"), GameStyle.TextGrey, 12));
 
@@ -663,7 +665,13 @@ public class CombatGoalsMod : IMod
                 }
 
                 var table = row.Experience.Table;
-                double xp = row.Experience.Xp, from = table.GetXpForLevel(level), goal = table.GetXpForLevel((int)row.Target.Value);
+                int target = (int)row.Target.Value;
+                double xp = row.Experience.Xp, from = table.GetXpForLevel(level), goal = table.GetXpForLevel(target);
+                string Remaining(int to, double threshold) =>
+                    UiText.Format($"{Math.Ceiling(Math.Max(0, threshold - xp)):N0} XP to level {to}");
+                string tip = Remaining(target, goal);
+                if (target > level + 1) tip = Remaining(level + 1, table.GetXpForLevel(level + 1)) + "\n" + tip;
+                row.TimeLabel.TooltipText = row.RateLabel.TooltipText = tip;
                 row.LevelLabel.Text = level.ToString();
                 row.RateLabel.Text = (rate * 3600).ToString("N0", UiText.Culture);
                 row.TimeLabel.Text = goal <= xp ? UiText.Get("now") : FormatTime((goal - xp) / rate);

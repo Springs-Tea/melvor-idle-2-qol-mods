@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Entities;
 using GamesByMalcs.Melvor2.Entities.Combat;
@@ -21,6 +22,7 @@ public class KillsInCombatMod : IMod
     readonly GameStyle _style = new();
     Game? _game;
     CombatEntity? _combat;
+    Dictionary<Enemy, double>? _atStart;
     Label? _name;            // the game's enemy name label
     PanelContainer? _tag;    // our tag, a child of it
     Label? _count;
@@ -38,10 +40,19 @@ public class KillsInCombatMod : IMod
     {
         if (!_tick.Due()) return;   // four times a second is plenty
         Game? game = GameAccess.CurrentGame;
-        if (game is not { IsSaveLoaded: true }) { _game = null; _combat = null; _name = null; return; }
+        if (game is not { IsSaveLoaded: true })
+        {
+            _game = null;
+            _combat = null;
+            _atStart = null;
+            _name = null;
+            return;
+        }
+        if (GameAccess.IsComputingOffline || game.Flags.IsOffline) return;
         if (!ReferenceEquals(game, _game))
         {
             _game = game;
+            _atStart = null;
             _combat = game.Entities.TryGetObjectById("MelvorBase:Combat", out GameEntity? e) ? e as CombatEntity : null;
             _name = null;
         }
@@ -57,13 +68,17 @@ public class KillsInCombatMod : IMod
 
     void Update(CombatEntity combat)
     {
+        // Take one snapshot after offline progress, even if the combat screen has yet to open.
+        _atStart ??= new(combat.Statistics.EnemyKilled.Values);
         if (!EnsureTag()) return;
         Enemy? enemy = combat.Enemy.Enemy;
         if (enemy == null || !_name!.IsVisibleInTree()) { _tag!.Visible = false; return; }
 
         double kills = combat.Statistics.EnemyKilled.GetValue(enemy);
         _count!.Text = kills.ToString("N0", UiText.Culture);
-        _tag!.TooltipText = UiText.Format($"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}");
+        string total = UiText.Format($"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}");
+        double session = Math.Max(0, kills - _atStart.GetValueOrDefault(enemy));
+        _tag!.TooltipText = total + "\n" + UiText.Format($"This session: {session:N0}");
         _tag.Visible = true;
         GameStyle.PlaceAfterText(_name, _tag);
     }

@@ -6,6 +6,9 @@ Shows how many times you have killed the enemy you are fighting, in a small tag 
 on the combat screen. The number is the game's own statistic, so it is right after offline
 progress too.
 
+Hover over the tag to see how many times you have killed this enemy since opening the
+character. This session starts after the game adds offline progress.
+
 INSTALL
   Extract this zip into the game folder (Steam > Melvor Idle 2 > Manage > Browse local files),
   so that the file ends up as  mods\KillsInCombat\KillsInCombat.dll

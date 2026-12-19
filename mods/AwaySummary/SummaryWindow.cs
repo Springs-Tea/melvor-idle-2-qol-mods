@@ -298,7 +298,14 @@ public sealed partial class AwaySummaryMod
                 {
                     string title = line.Category.DisplayName.Text;
                     if (title != heading) AddCategory(style, _rows, heading = title);
-                    _rows.AddChild(ChangeRow(style, line));
+                    Control row = ChangeRow(style, line);
+                    if (line.Balance is { } balance)
+                    {
+                        long net = balance.After - balance.Before;
+                        string change = (net > 0 ? "+" : "") + net.ToString("N0", UiText.Culture);
+                        row.TooltipText = UiText.Format($"When you left: {balance.Before:N0}\nOn return: {balance.After:N0}\nNet change: {change}");
+                    }
+                    _rows.AddChild(row);
                 }
                 if (summary.Events.Count != 0)
                 {

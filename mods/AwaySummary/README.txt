@@ -13,6 +13,9 @@ READING THE SUMMARY
   appear. Stops and defeats come last: a stop shows the game's reason and how long after you left it
   happened, and a defeat names the item and quantity you lost when the game reports a loss.
 
+  Hover over a bank item or gold for the amounts when you left and returned, and the net change.
+  If you both gained and used an item, either row shows the same net change.
+
 OPENING IT AGAIN
   The round Away Summary button on the right opens the last summary and its settings. Change Minutes
   away to a whole number from 1 to 1,440 (one day), or clear Away summaries to stop collecting and

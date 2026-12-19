@@ -41,6 +41,8 @@ Por ejemplo, se ordenará de más a menos XP o de menos a más muertes. Otro cli
 - En **Detalles** verás la XP por habilidad, cada objeto de botín, lo gastado, el daño recibido, el momento
   de la primera muerte y para cuántos enemigos te alcanzaría la comida. **Seguro** exige dos cosas: que no
   hayas muerto y que el golpe más fuerte del enemigo quede por debajo del umbral de comida automática.
+- Desplázate por **Consumo** y **Botín** para consultar las listas completas. Junto a la tasa por hora
+  verás cuánto gastaste u obtuviste en total durante el combate simulado.
 - Las tasas muestran un intervalo de confianza del 95 %. Si no moriste en una hora de prueba, el límite
   superior de la tasa de muertes puede seguir por encima de cero. Un botín raro que nunca cayó tampoco se
   refleja en la estimación. Si de ese objeto depende buena parte del oro, prueba un combate de doce horas.

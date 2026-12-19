@@ -3,6 +3,9 @@
 Durante un combate, mira la etiqueta junto al nombre del enemigo. Indica cuántas veces has derrotado
 a ese enemigo con tu personaje. Pasa el cursor sobre la etiqueta para leer el nombre y el recuento.
 
+La línea **Esta sesión** muestra cuántas veces has derrotado a ese enemigo desde que abriste el
+personaje. El recuento comienza después de que el juego sume el progreso sin conexión.
+
 El contador toma el dato de las estadísticas del juego, incluidas las bajas obtenidas mientras estabas
 sin conexión. Al cambiar de enemigo muestra el historial del nuevo oponente. Se ve en la propia pantalla
 de combate, sin abrir otra ventana ni configurar una tecla.

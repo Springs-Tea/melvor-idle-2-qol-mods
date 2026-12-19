@@ -1,4 +1,6 @@
 {
+  "{0:N0} used in total": "Toplam {0:N0} tüketildi",
+  "{0:N0} gained in total": "Toplam {0:N0} kazanıldı",
   "The game is still changing loadouts. Wait for the new setup.": "Oyun hâlâ donanım setini değiştiriyor. Yeni set yüklenene kadar bekle.",
   "\"Wear this setup first\" timed out waiting for the loadout change. Check your equipment.": "Donanım değişikliği zamanında tamamlanamadı. Üzerindeki eşyaları kontrol et.",
   "Current equipment": "Üzerindeki donanım",

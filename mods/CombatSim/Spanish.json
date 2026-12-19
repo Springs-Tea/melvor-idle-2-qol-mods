@@ -1,4 +1,6 @@
 {
+  "{0:N0} used in total": "Total gastado: {0:N0}",
+  "{0:N0} gained in total": "Total obtenido: {0:N0}",
   "The game is still changing loadouts. Wait for the new setup.": "El juego está cambiando de conjunto. Espera a que termine.",
   "\"Wear this setup first\" timed out waiting for the loadout change. Check your equipment.": "El cambio de conjunto tardó demasiado. Revisa qué llevas equipado.",
   "Current equipment": "Equipo actual",

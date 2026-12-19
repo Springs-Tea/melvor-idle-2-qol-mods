@@ -4,6 +4,9 @@ Tek bir savaşta birden fazla beceri gelişebilir. **F10** tuşuyla veya sağdak
 Son ölçüm döneminde XP kazanan her savaş becerisi için seviyeni, saatlik XP’yi ve hedef seviyeye
 kalan süreyi görürsün. Hedef kutusuna istediğin seviyeyi gir. Hedefler karaktere göre hatırlanır.
 
+Saatlik XP’nin veya kalan sürenin üzerine gelerek bir sonraki seviye için kaç XP gerektiğini gör.
+Daha yüksek bir hedef seçtiysen ikinci satırda o hedefe kalan XP de görünür.
+
 Örneğin can becerin 28. seviyedeyse hedefi 29 yap. Süre o anki XP hızına göre hesaplanır. Alttaki çubuk,
 mevcut seviyenin başından hedefe kadar olan ilerlemeyi gösterir. Hedefe ulaştıysan **şimdi**, tahmin
 çok uzunsa **yıllar** yazar. Yeni karakterde veya XP ölçülemiyorsa önce bekleme iletisi görünür.
@@ -17,6 +20,16 @@ hiç vuruş yapmamış olabilirsin ya da gelişen becerilerin seviye sınırına
 Pencereyi boş bir yerinden taşı, sağ alt köşeden %70 ile %200 arasında büyütüp küçült.
 **X** yanındaki düğme pencereyi başlığına kadar daraltır. F10 veya yuvarlak düğme, daraltılmış pencereyi
 yeniden genişletir. Konum ve seçimler modun `settings.json` dosyasındadır.
+
+## Bu turda kalan süre
+
+Beceri değiştirmeden önce alt çubuğun sonuna bak. **2,4 sn. · bu tur** gibi bir ifade, başka bir
+becerinin sayfasına geçsen bile devam eden eylemin bu turunda ne kadar süre kaldığını gösterir.
+Süre doğrudan oyunun sayacından gelir. Hunting, Agility ve Herblore gibi becerilerde süresi belli olan
+aşamalarda görünür. Sayaç duraklatıldığında veya süre belirsizse gizlenir.
+
+Alt çubukta durma koşuluna kalan süre görünüyorsa bu turun süresini okumak için üzerine gel.
+Çubuğun açık olması ve sonunda yer kalması gerekir. Ne zaman beceri değiştireceğine sen karar verirsin.
 
 ## Üretimde durma koşulu
 

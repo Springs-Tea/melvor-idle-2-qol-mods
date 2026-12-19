@@ -25,6 +25,9 @@ On the combat screen, right after the enemy's name. Put the pointer on the tag f
 It follows the fight: change enemy and the number changes with it. In a dungeon it shows the count of the
 enemy of the moment.
 
+Hover over the tag to see how many times you have killed this enemy since opening the
+character. **This session** starts after the game adds offline progress.
+
 ## What the number is
 
 The game's own statistic for that enemy, the same one its statistics and completion pages count with. So:

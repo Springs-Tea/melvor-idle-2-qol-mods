@@ -5,6 +5,9 @@ Bir zindan seçtiğinde aynı sayı ayrıntı panelinin başlığında da görü
 **Hobgolbin Camp — 14 kez tamamladın** gibi bir açıklama açılır. Henüz bitirmediğin bir zindanda
 sayı **0** olur. Normal savaş bölgelerinde sayaç bulunmaz.
 
+Sayının üzerine geldiğinde **Bu oturumda** satırında karakteri açtığından beri bu zindanı kaç kez
+tamamladığını da görürsün. Oturum sayacı çevrimdışı ilerleme işlendikten sonra başlar.
+
 Oyun, karakterini oluşturduğundan beri tamamladığın turları sayar. Yarıda çıktığın bir tur sayılmaz.
 Çevrimdışıyken biten turlar, oyun ilerlemeyi işlediğinde eklenir. Her karakterin sayısı ayrıdır.
 Listeyi kaydırdığında veya kategori değiştirdiğinde sayaç doğru zindanı izler.

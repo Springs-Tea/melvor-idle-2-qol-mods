@@ -9,6 +9,8 @@ en az 15 dakika sonra döndüğünde, geçen süreyi ve bu sırada nelerin deği
 - Bankaya giren ve bankadan çıkan eşyalar ayrı gösterilir. Aynı eşya iki listede de yer alabilir.
   Donanımından veya alet kemerinden tüketilen oklar ve diğer eşyalar ayrı başlıklarda görünür.
 - Altın satırı, ayrıldığın andan döndüğün ana kadar bakiyendeki farkı gösterir.
+- Bankadaki bir eşyanın veya altının üzerine gel. Ayrıldığın andaki miktarı, döndüğündeki miktarı ve
+  net değişimi görürsün. Aynı eşyayı hem kazandıysan hem harcadıysan iki satırda da net değişim aynıdır.
 - Duran eylemler ve yenilgiler en sondadır. Eylemin neden durduğunu ve bunun ayrıldıktan ne kadar sonra
   olduğunu okuyabilirsin. Oyun bir eşya kaybettiğini bildirirse eşyanın adı ve miktarı da yazılır.
 

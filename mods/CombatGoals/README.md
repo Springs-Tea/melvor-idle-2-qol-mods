@@ -62,6 +62,9 @@ history.
 | **1m 56s left to [ 29 ]** | The time until the level in the box at that rate. "now" when you are there; "years" when it is that far. |
 | The bar | How far you are from your current level's start to the goal. |
 
+Hover over the XP rate or the time left to see how much XP you still need for the next level.
+If your goal is higher, a second line shows the XP left to reach it.
+
 Only skills that are **gaining XP right now** are listed, so a melee fight shows three or four lines and
 not eight. A skill at its level cap is left out.
 
@@ -102,6 +105,14 @@ whether it is folded or closed are remembered.
 
 ## While skilling
 
+Before switching skills, look at the end of the footer. **2.4s · this cycle** is the time left on the
+action the footer names, even while you browse another skill. It comes from the game's running timer.
+Hunting, Agility and Herblore can show it when the current step has a definite duration. The countdown
+disappears while the timer is paused or the duration is unknown. You choose when to switch.
+
+When a stop estimate occupies that space, hover over the estimate to read the cycle time. Both need
+the footer to be open with room at the end.
+
 Set a stop on the skill's page and start making something. About ten seconds later the end of the footer,
 after the game's own parts, says how long until the stop ends the action, worded the way the footer words its
 own times:
@@ -134,7 +145,8 @@ narrow game window), it is left out. The window is for combat: it does not open 
 | No window in combat | It is closed: press F10 or the round button. |
 | Only the window's title in combat | It is folded: the button beside the X, F10 or the round button opens it. |
 | No window while skilling | The window is for combat. While skilling, look at the end of the footer. |
-| No time at the end of the footer while skilling | It needs a stop set in one of the skills listed at the top, and about ten seconds of progress towards it. It is only there while the footer shows the action's name, and only when the footer has room left at its end: in a narrow game window it is left out. |
+| No cycle time | The footer needs to show a running action with a definite timer and enough space at the end. If a stop estimate is there, hover over it. |
+| No stop estimate | Set a stop in one of the skills listed above and allow about ten seconds of progress. |
 | A time without the stop's words in its tooltip | The words come from the stop panel on the skill's page: open that page once. |
 | No round button | The log says "The game's widget strip was not found": a game update moved it. F10 still works. |
 | Nothing at all | Look for `[CombatGoals] Stopped` in `MelvorModLoader.log`: the mod switched itself off after a game update. |

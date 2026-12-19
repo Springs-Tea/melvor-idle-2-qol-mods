@@ -29,6 +29,9 @@ Ordinary combat areas get no tag: an area is not something you complete. A dunge
 shows `0`. Put the pointer on a tag for the sentence: "Hobgolbin Camp: completed 14 times", or "not
 completed yet".
 
+Hover over either tag to see how many runs of this dungeon you have finished since opening
+the character. **This session** starts after the game adds offline progress.
+
 ## What the number is
 
 The game's own statistic for that dungeon. So:

@@ -29,6 +29,9 @@ The changes are listed under the same headings as in the game's own summary afte
 - Stops and defeats come last. A stop shows the game's reason and how long after you left it happened. A
   defeat names the item and quantity you lost when the game reports a loss.
 
+Hover over a bank item or gold to see how much you had when you left, how much you had when you returned
+and the net change. If you both gained and used an item, either row shows the same net change.
+
 Only changes appear. If nothing happened, the summary just shows the time away.
 
 ## Opening it again

@@ -721,7 +721,7 @@ sealed partial class SimView
         if (used.Count > 0)
         {
             _details.AddChild(_s.Section(UiText.Get("Used")));
-            foreach (Amount item in used.OrderByDescending(u => new[] { ra, rb }.OfType<SimResult>().Max(r => UsedPerHour(r, u.Id))).Take(8))
+            foreach (Amount item in used.OrderByDescending(u => new[] { ra, rb }.OfType<SimResult>().Max(r => UsedPerHour(r, u.Id))))
                 _details.AddChild(PairRow(UsedColumn(item), ra, rb, item.Name, _lookup.AmountIcon(item), judged: false));
         }
 
