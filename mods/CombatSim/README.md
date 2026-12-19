@@ -683,7 +683,7 @@ Fight does what it does unticked. It can always be ticked and unticked.
 
 ```mermaid
 flowchart LR
-    A["Your character<br/>in the running game"] -->|"the game writes its save,<br/>the way autosave does"| B[("Snapshot")]
+    A["Your character<br/>in the running game"] -->|"copy in memory"| B[("Snapshot")]
     B --> C["Hidden copy<br/>a second Game object"]
     C -->|"choose loadout, items,<br/>stance, spell and enemy"| D["The game's own ticks<br/>on background threads"]
     D --> E["Kills, XP, loot,<br/>food, deaths"]
@@ -691,6 +691,8 @@ flowchart LR
     D -.->|"never saved"| G(("Discarded"))
 ```
 
+- **Simulate** takes a snapshot of the open character in memory. It works even when your save file has
+  an old or missing date. It never reads a save file or asks the game to save.
 - Every fight starts from a **fresh copy** of the same snapshot, so one result cannot leak into the next. Its
   dice are set from the fight and the setup, so the same setup and the same character give the same numbers
   again (see [below](#the-same-setup-and-the-same-character-give-the-same-numbers)).
@@ -808,8 +810,8 @@ Everything is in `mods\CombatSim`:
 | "A and B are the same setup" above Simulate | B is still a copy of A. Press B and change its loadout, an item or its spell, or in Fights its stance: Simulate waits until the two differ. In Best for, which tries every stance, two setups that differ only in the stance chosen in Fights are the same. |
 | With Compare, a line with `-` for one setup | That setup has no result for the fight: you changed it after the scan, or its fight could not be simulated. Press Simulate again. |
 | With Compare, a loadout's name cut short | Beside A and B the drop-down has less room than alone. Put the pointer on A or B for the whole name. |
-| "The game did not write a fresh save to simulate from" | The snapshot could not be taken. Try again; if it stays, report it with the log. |
-| "This game version loads saves differently" or "copies are not being released" | A game update changed something the simulator depends on. It needs an update; the rest of the game is unaffected. |
+| "Could not take a snapshot of the character" | Report the error from MelvorModLoader.log. For the old "fresh save" message, update the simulator. |
+| "copies are not being released" | Restart the game to free the memory and report the game and mod versions. |
 | No tag on an enemy card | That enemy has no scan yet (scans made before the tags existed do not count), its fight failed, it belongs to a dungeon, or the tags are switched off at the bottom of History. If no card ever gets one, look for `[CombatSim] The tags on the enemy cards are switched off` in `MelvorModLoader.log`: a game update changed the menu; the simulator itself keeps working. |
 | "Other setup" right after a scan, with nothing changed | Report it with the log: your setup was read differently from the scan's. |
 | "Skips Gold Ring (not in your bank)" above Fight, or "Gold Ring did not go on" after it | Wear this setup first only puts on what is in your bank. The other pieces go on, the fight starts with them, and the window stays open to say what stayed. |

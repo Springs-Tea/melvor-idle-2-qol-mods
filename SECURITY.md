@@ -9,9 +9,8 @@ They are DLLs that the Melvor Mod Loader loads into the game. To make it easy to
 - They make **no network requests**.
 - They write **only in their own folder** under the game's `mods` folder: settings such as a window's
   place, and the Combat Simulator's earlier scans.
-- They read the game's own data while it runs, and one file outside the game folder: the Combat Simulator
-  asks the game to write its save the way autosave does, then reads that save file (in the game's own
-  user-data folder) to make its in-memory copy. It never writes there.
+- They read the game's own data while it runs. The Combat Simulator uses the game's reader and writer
+  in memory. It never searches for save files or asks the game to save.
 - They never modify the save or the game's files.
 
 Download the mods only from this repository's [releases](https://github.com/Springs-Tea/melvor-idle-2-qol-mods/releases)

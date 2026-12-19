@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using GamesByMalcs.Melvor2;
@@ -22,7 +21,7 @@ using GamesByMalcs.Melvor2.Entities;
 using GamesByMalcs.Melvor2.Entities.Bank;
 using GamesByMalcs.Melvor2.Entities.Combat;
 using GamesByMalcs.Melvor2.Saves;
-using Godot;
+using GamesByMalcs.Melvor2.Saves.Serializers;
 
 namespace CombatSim;
 
@@ -44,8 +43,6 @@ sealed class SimEngine
     // A character that dies within moments of every restart would otherwise spin through the whole fight.
     const int MaxRestarts = 5_000;
     const int MaxDeathsWithoutFoodOrKill = 10;
-    // The save the game writes on request must be this fresh to be taken as the snapshot.
-    const double SaveMaxAgeSeconds = 10;
     // A run is stopped when the game has grown by this much since it began: copies are not being released.
     const long MemoryLimit = 4L << 30;
 
@@ -54,10 +51,6 @@ sealed class SimEngine
         "MelvorBase:Attack", "MelvorBase:Strength", "MelvorBase:Defence", "MelvorBase:Hitpoints",
         "MelvorBase:Ranged", "MelvorBase:Magic", "MelvorBase:Prayer", "MelvorBase:Slayer",
     };
-
-    // SaveManager is a static class, which an [UnsafeAccessor] cannot name: one reflection call per copy.
-    static readonly MethodInfo? s_loadState = typeof(SaveManager).GetMethod("LoadGameStateFromStream",
-        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, [typeof(Stream), typeof(Game)]);
 
     // The entities the game advances on every tick.
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_TickingEntities")]
@@ -88,11 +81,8 @@ sealed class SimEngine
     MusicScan _musicScan = null!;
 #endif
 
-    public static bool IsSupported => s_loadState != null;
-
     /// <summary>
-    /// Call on the game's thread. Has the game write its save the way its autosave does, takes that file as
-    /// the snapshot and starts simulating the targets, a few of them side by side.
+    /// Call on the game's thread. Take one snapshot of the open character before starting the workers.
     /// </summary>
     public bool Start(Game real, IReadOnlyList<SimTarget> targets, SimOptions options, int workers, out string error) =>
         Start(real, targets.Select(t => new SimJob(t, options)).ToList(), workers, out error);
@@ -106,20 +96,18 @@ sealed class SimEngine
     {
         error = "";
         if (Running) { error = UiText.Get("A simulation is already running."); return false; }
-        if (!IsSupported) { error = UiText.Get("This game version loads saves differently: the simulator needs an update."); return false; }
+        if (!real.IsSaveLoaded) { error = UiText.Get("Open a character before starting a simulation."); return false; }
         byte[] save;
         try
         {
-            DateTime asked = DateTime.UtcNow;
-            real.LocalSave();
-            string? file = NewestSave();
-            if (file == null) { error = UiText.Get("The character's save file was not found."); return false; }
-            // Only the save that was just written: an older file is another moment, or another character.
-            if (File.GetLastWriteTimeUtc(file) < asked.AddSeconds(-SaveMaxAgeSeconds))
-            { error = UiText.Get("The game did not write a fresh save to simulate from."); return false; }
-            save = File.ReadAllBytes(file);
+            save = Snapshot(real);
         }
-        catch (Exception e) { error = UiText.Get("Could not take a snapshot of the character: ") + e.Message; return false; }
+        catch (Exception e)
+        {
+            error = UiText.Get("Could not take a snapshot of the character. See MelvorModLoader.log.");
+            LogOnce("Could not take a snapshot of the character: " + e);
+            return false;
+        }
 
         while (Finished.TryDequeue(out _)) { }
         Volatile.Write(ref _done, 0);
@@ -205,21 +193,28 @@ sealed class SimEngine
 
     public void Cancel() => _cancel?.Cancel();
 
-    static string? NewestSave()
+    // File dates can be missing, and a newer file can belong to a different character. Use the game's
+    // writer directly. The copy has no save slot and the buffer never goes to disk.
+    static byte[] Snapshot(Game real)
     {
-        string root = Path.Combine(OS.GetUserDataDir(), "steam");
-        if (!Directory.Exists(root)) return null;
-        return Directory.EnumerateFiles(root, "save_*.sav", SearchOption.AllDirectories)
-            .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        using var stream = new MemoryStream();
+        using (var writer = new SaveWriter(stream, SaveManager.CurrentSaveVersion, SerializerConfig.Default, real.Data))
+        {
+            writer.Write(real.GetSaveHeader(Guid.Empty));
+            writer.Write(real);
+        }
+        return stream.ToArray();
     }
 
-    static void LoadState(Stream stream, Game game)
+    static void LoadState(byte[] snapshot, Game game)
     {
-        try { s_loadState!.Invoke(null, [stream, game]); }
-        catch (TargetInvocationException e) when (e.InnerException != null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
+        using var stream = new MemoryStream(snapshot, writable: false);
+        using var reader = new SaveReader(stream, game.Data, game.Entities, SerializerConfig.Default);
+        game.LoadSaveHeader(reader.Read<SaveHeader>());
+        reader.ReadState(game);
     }
 
-    // A copy's combat action tells the game's audio manager which playlist to play whenever its state changes:
+    // In older builds the copy's combat action told the game's audio manager which playlist to play:
     // a fight that starts, a death, a restart. There is one audio manager, shared with the running game, so a
     // simulated fight changed the music the player hears, and the news of the new track reached the game's
     // music button from a background thread: with the hundreds of deaths of a long scan, a crash. The action
@@ -235,6 +230,8 @@ sealed class SimEngine
 #if DEVTOOLS
         _musicScan.LogSubscribers(handlers, action);
 #endif
+        // On 0.11.9 there is no subscriber on a newly loaded copy.
+        if (handlers.Length == 0) return true;
         bool removed = false;
         foreach (var handler in handlers)
         {
@@ -287,7 +284,7 @@ sealed class SimEngine
             _musicScan.CountCopy();
 #endif
             sim.LoadForSave();
-            using (var stream = new MemoryStream(save)) LoadState(stream, sim);
+            LoadState(save, sim);
             // The fight's own dice, or another key's kept in step (Find upgrades: the setup as it is; Compare: the fight's,
             // the same for A and B).
             string diceKey = options.FightDice(result.Target);

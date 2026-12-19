@@ -4,6 +4,9 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 
 ## Unreleased
 
+- **Combat Simulator** copies the open character in memory. A missing or old save file date can no longer
+  stop a scan or select the wrong character.
+
 - Ten mods now include Turkish and Spanish text and player guides. To use them, set the Steam launch options to
   `-- --qol-language=tr` or `-- --qol-language=es`.
 

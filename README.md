@@ -224,8 +224,8 @@ goals) are in that folder too, so nothing is left behind.
 <summary><b>Is my save safe?</b></summary>
 
 Yes. No mod changes what is in your save, and none adds or removes anything in the game. The Combat
-Simulator asks the game to save the way its autosave does, reads that file, and works on a copy of the
-character that exists only in memory and is thrown away after every fight. The one button that acts on the
+Simulator copies the open character in memory without asking the game to save. Each fight gets its own
+copy, which is thrown away afterwards. The one button that acts on the
 game, "Fight", does what the game's own area menu does: it starts a fight.
 </details>
 
