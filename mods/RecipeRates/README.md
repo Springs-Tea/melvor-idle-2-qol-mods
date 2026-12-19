@@ -56,6 +56,14 @@ Put the pointer on a recipe's XP tag. Under the game's own lines is a block that
 | **Materials for 2h 15m** | How long what is in your bank lasts at that pace. "Not enough materials", in red, when you cannot start one. |
 | **Most XP per hour in this list** | Only on the best recipe. |
 
+**Will I reach the next level?** Below the time left, **Estimated level 42 (+3)** means the materials
+in your bank should take you from level 39 to 42. If they fall short of the next level, you see how much
+XP you would still need. At the skill cap you see your level and **at cap**.
+
+The estimate uses your current XP, the game's level table and the first ingredient or currency to run
+out. It counts whole batches, including the average effect of preservation and failed cooking attempts.
+It assumes your bonuses stay the same. Recipes with no limiting cost have no final level estimate.
+
 ## What is counted
 
 The numbers start from the game's own values for the recipe, which already contain every bonus you have:

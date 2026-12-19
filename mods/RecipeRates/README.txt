@@ -9,6 +9,9 @@ takes 20 seconds for 3? This shows it before you make anything.
     in the list is gold.
   - Hover the XP tag for the whole hour: XP, the items made, the items used, what the products
     sell for, how long one takes, and how long the materials in your bank will last.
+  - Below the time left, see the level you should reach and how many levels you gain, or the
+    XP still needed for the next level. It counts whole batches at your current bonuses, up to
+    the skill cap. There is no final estimate if no material runs out.
 
 Works for Smithing, Crafting, Fletching, Runecrafting, Beastcrafting, Cooking, Firemaking and
 Herblore.

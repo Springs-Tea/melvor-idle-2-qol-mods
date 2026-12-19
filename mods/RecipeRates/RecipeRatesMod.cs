@@ -272,10 +272,15 @@ public class RecipeRatesMod : IMod
 
         // Whole minutes: the bank changes with every item made, and a line that ticks would redraw the
         // tooltip all the time.
-        if (_bank != null && rates.SecondsOfMaterials(_bank) is { } seconds)
+        if (_bank != null && rates.Attempts(_bank) is { } attempts)
+        {
+            double seconds = attempts * rates.SecondsPerReward;
             sb.Append(seconds <= 0 ? UiText.Format($"\n[color={Loss}]Not enough materials[/color]")
                     : seconds < 60 ? UiText.Format($"\n[color={Quiet}]Materials for less than a minute[/color]")
                     : UiText.Format($"\n[color={Quiet}]Materials for {Whole(seconds)}[/color]"));
+            string level = rates.LevelEstimate(attempts);
+            if (level.Length > 0) sb.Append($"\n[color={Highlight}]{level}[/color]");
+        }
         if (isBest) sb.Append(UiText.Format($"\n[color={Highlight}]Most XP per hour in this list[/color]"));
         return sb.ToString();
     }
