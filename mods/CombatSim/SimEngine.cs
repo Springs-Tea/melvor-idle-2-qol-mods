@@ -649,11 +649,50 @@ sealed class SimEngine
         // The tick the dice in step count from (SimDice.InStep): the one after the last kill, or after a restart.
         long stepFrom = 0;
         double ammoUsed = 0;
+        bool checkSupplies = false, shortage = false, ammoGone = false, runesShort = false;
+        Item? lastAmmo = null;
 
         void Add(Dictionary<string, Amount> into, string id, string name, double quantity, double sellsFor, bool isCurrency) =>
             into[id] = into.TryGetValue(id, out Amount? old) ? old with { Quantity = old.Quantity + quantity } : new Amount(id, name, quantity, sellsFor, isCurrency);
         static double Price(Item item) => item.SellsFor is { Currency.Id: Gold } price ? price.Quantity : 0;
         static string ItemName(Item item) => item.DisplayName.GetPluralText(2);
+
+        void ReportShortage(string message)
+        {
+            string first = shortage ? "" : UiText.Get("First shortage") + " · ";
+            notes.Add($"{first}{Clock(ticks)} · {message}");
+            shortage = true;
+            result.Note = string.Join(" ", notes);
+        }
+
+        // Check after the tick that consumed a supply, once the game's inventory and equipment
+        // events have settled. A fight can carry on after the first shortage, especially without food.
+        void CheckSupplies()
+        {
+            checkSupplies = false;
+            if (result.FoodGoneSeconds < 0 && eaten != null && result.FoodEaten > 0 && bank.Inventory.GetQuantity(eaten) == 0)
+            {
+                result.FoodGoneSeconds = ticks / (double)TicksPerSecond;
+                result.FoodGoneKills = result.Kills;
+                ReportShortage(UiText.Format($"No {ItemName(eaten)} left."));
+            }
+            if (!ammoGone && lastAmmo != null && combat.Equipment.GetEquippedQuantity(lastAmmo) == 0)
+            {
+                ammoGone = true;
+                int left = bank.Inventory.GetQuantity(lastAmmo);
+                ReportShortage(UiText.Format($"Equipped {ItemName(lastAmmo)} ran out. {left:N0} in the bank."));
+            }
+            // The selected spell's active costs already include equipment and other modifiers.
+            if (runesShort || !combat.MagicSpells.CanUseSpells || combat.MagicSpells.SelectedSpell is not { } spell) return;
+            foreach (ItemQuantity rune in spell.RuneCosts)
+            {
+                int left = bank.Inventory.GetQuantity(rune.Item);
+                if (left >= rune.Quantity) continue;
+                runesShort = true;
+                string name = rune.Item.DisplayName.GetPluralText(rune.Quantity);
+                ReportShortage(UiText.Format($"{spell.DisplayName.Text} needs {rune.Quantity:N0} {name} per cast. {left:N0} left."));
+            }
+        }
 
         int deathsWithoutFoodOrKill = 0;
         combat.Enemy.Killed += (_, _) => { result.Kills++; deathsWithoutFoodOrKill = 0; stepFrom = ticks + 1; };
@@ -668,6 +707,7 @@ sealed class SimEngine
         };
         combat.Food.FoodEaten += (_, e) =>
         {
+            if (!options.UnlimitedSupplies) checkSupplies = true;
             result.FoodEaten += e.Quantity;
             result.Healed += e.Healing;
             deathsWithoutFoodOrKill = 0;
@@ -689,6 +729,7 @@ sealed class SimEngine
         bank.Inventory.ItemQuantityChanged += (_, e) =>
         {
             if (refilling || e.QuantityChange >= 0) return;
+            if (!options.UnlimitedSupplies) checkSupplies = true;
             Add(used, e.Item.Id, ItemName(e.Item), -e.QuantityChange, Price(e.Item), false);
             bankDebt[e.Item] = bankDebt.GetValueOrDefault(e.Item) - e.QuantityChange;
         };
@@ -699,6 +740,11 @@ sealed class SimEngine
             Add(used, e.Item.Id, ItemName(e.Item), 1, Price(e.Item), false);
             ammoDebt[e.Item] = ammoDebt.GetValueOrDefault(e.Item) + 1;
             ammoUsed++;
+            if (!options.UnlimitedSupplies)
+            {
+                lastAmmo = e.Item;
+                checkSupplies = true;
+            }
         };
         // Money in is income (coins from drops, slayer coins); money out is a supply (prayer points).
         bank.Wallet.CurrencyQuantityChanged += (_, e) =>
@@ -740,7 +786,14 @@ sealed class SimEngine
             return sim.ActionManager.HasActiveAction;
         }
 
-        if (!Begin()) { result.Failed = true; result.Note = UiText.Get("The fight could not be started (requirements not met?)."); return null; }
+        if (!options.UnlimitedSupplies) CheckSupplies();
+        if (!Begin())
+        {
+            result.Failed = true;
+            notes.Add(UiText.Get("The fight could not be started (requirements not met?)."));
+            result.Note = string.Join(" ", notes);
+            return null;
+        }
         if (notes.Count > 0) result.Note = string.Join(" ", notes);
 #if DEVTOOLS
         string devGear = DevGear(sim, combat, options, result, null);
@@ -763,6 +816,7 @@ sealed class SimEngine
         {
             step?.Roll(result.Kills, result.Deaths, ticks - stepFrom);
             sim.PropagateTick();
+            if (checkSupplies) CheckSupplies();
             if (marking && result.Kills != marked) parts.Killed(ticks, marked = result.Kills);
             if (ticks % CheckEvery != 0) continue;
 #if DEVTOOLS
@@ -771,14 +825,6 @@ sealed class SimEngine
             if (options.UnlimitedSupplies) Refill();
             card?.Sample();
             if (cancel.IsCancellationRequested) break;
-            // Food from the bank can run out while the fight goes on; what follows is a fight without food.
-            if (!options.UnlimitedSupplies && result.FoodGoneSeconds < 0 && eaten != null && result.FoodEaten > 0 && bank.Inventory.GetQuantity(eaten) == 0)
-            {
-                result.FoodGoneSeconds = ticks / (double)TicksPerSecond;
-                result.FoodGoneKills = result.Kills;
-                notes.Add(UiText.Format($"Ran out of {ItemName(eaten)} after {Clock(ticks)}."));
-                result.Note = string.Join(" ", notes);
-            }
             // A part ends here when one is due; simulated longer, the fight ends with it once its ranges are small
             // enough, unless it has just ended by itself and is told below why.
             if (parts.Step(ticks) && sim.ActionManager.HasActiveAction) break;
@@ -790,8 +836,9 @@ sealed class SimEngine
             deathsSeen = result.Deaths;
             if (!died)
             {
-                // The food that ran out has its note already.
-                Amount? empty = used.Values.FirstOrDefault(u => !u.IsCurrency && !(result.FoodGoneSeconds >= 0 && u.Id == eaten?.Id)
+                // A stopped fight alone does not tell us the cause. Only report a shortage we can see.
+                if (!options.UnlimitedSupplies) CheckSupplies();
+                Amount? empty = ammoGone || runesShort ? null : used.Values.FirstOrDefault(u => !u.IsCurrency && !(result.FoodGoneSeconds >= 0 && u.Id == eaten?.Id)
                                                                 && sim.Data.GetDataRegistryOutput<Item>().TryGetObjectById(u.Id, out Item? item)
                                                                 && bank.Inventory.GetQuantity(item) == 0 && combat.Equipment.GetEquippedQuantity(item) == 0);
                 notes.Add(empty != null ? UiText.Format($"Ran out of {empty.Name} after {Clock(ticks)}.") : UiText.Format($"The fight stopped after {Clock(ticks)}."));

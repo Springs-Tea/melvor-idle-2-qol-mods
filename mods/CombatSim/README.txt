@@ -202,9 +202,11 @@ save file, so an old or missing file date cannot stop a scan.
 
 Good to know
   - "Unlimited" supplies hand food, ammo, runes and prayer points back as they are used. "From
-    bank" uses what you have and says what ran out, and when. Without ammo or runes the fight
-    ends there. After the food runs out, ten deaths in a row without a kill end the fight. The
-    note says why it stopped and the rates cover the time fought.
+    bank" uses what you have. First shortage in Details shows when food or equipped ammo ran
+    out or the copy had too few runes for another cast. It shows spare ammo in the bank, or
+    each missing rune's cost per cast and how many were left. The warning never switches gear
+    or spells or stops a live fight. Once food runs out, ten deaths in a row without a kill
+    end the simulated fight. The rates cover the time fought.
   - Farming and Ranching are paused in the copy, so their items do not show up as supplies.
   - Fights are random, but the dice of each fight are set from the fight and the setup: the
     same setup and the same character give the same numbers again. In Compare, A and B get

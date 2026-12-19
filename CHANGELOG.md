@@ -19,6 +19,8 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 - **Combat Simulator**: the simulator follows the loadout, equipment and stance you wear. When your choices on the
   left differ from what you now wear, Setup shows both and asks: **Use worn equipment** or **Keep my choices**.
   Results stay with the equipment they were simulated with, and nothing is cleared without a word.
+- **Combat Simulator** shows the first supply shortage in From bank scans, including spare ammunition
+  in the bank or the runes still needed for another cast. Your live fight stays unchanged.
 - **Firemaking Rates**, a new mod: on the Firemaking page, a round button opens one line per log and lantern, with
   its picture, its category, the time of a fire, and what an hour burns, gives in Firemaking XP (the same number the
   page writes on each log), costs and brings in gold from the ash, charcoal and other items a fire gives. The best of
