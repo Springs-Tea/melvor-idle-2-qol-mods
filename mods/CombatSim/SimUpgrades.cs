@@ -113,7 +113,7 @@ sealed class UpgradeSearch(SimTarget target, SimState state, SimOptions options)
     /// time are worth about one and a half). A scan of the list keeps the number chosen for it.
     /// </summary>
     public const int Workers = 1;
-    public const string Status = "the setup as it is";
+    public static readonly string Status = UiText.Get("the setup as it is");
 
     public readonly string Id = DateTime.UtcNow.Ticks.ToString();
     public readonly SimTarget Target = target;
@@ -388,11 +388,11 @@ public partial class CombatSimMod : IUpgradeLookup
             .Select(s => nameOf(s.Value.Item.Id)).Distinct().ToList();
         // A slot that held an item of its own and holds nothing now; the Offhand a two-handed weapon filled is not one.
         var emptied = before.Slots.Where(s => s.Key != slotId && s.Value.FilledFrom == null && after[s.Key] == null).Select(s => SlotName(s.Key)).Distinct().ToList();
-        string words = off.Count == 0 ? SimView.EmptySlot : "in place of " + Joined(off);
-        return emptied.Count == 0 ? words : $"{words}, which leaves the {Joined(emptied)} {(emptied.Count == 1 ? "slot" : "slots")} empty";
+        string words = off.Count == 0 ? SimView.EmptySlot : UiText.Get("in place of ") + Joined(off);
+        return emptied.Count == 0 ? words : UiText.Format($"{words}, which leaves the {Joined(emptied)} {(emptied.Count == 1 ? UiText.Get("slot") : UiText.Get("slots"))} empty");
     }
 
-    static string Joined(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names[..^1]) + " and " + names[^1];
+    static string Joined(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names[..^1]) + UiText.Get(" and ") + names[^1];
 
     // ---- which of them: the choice of the panel -------------------------------------------------------------
 
@@ -426,11 +426,11 @@ public partial class CombatSimMod : IUpgradeLookup
 
         var offered = new List<(string Id, string Name, string Tip)>
         {
-            (Owned, "Owned", "In your bank or worn now"),
+            (Owned, UiText.Get("Owned"), UiText.Get("In your bank or worn now")),
         };
         if (known)
         {
-            offered.Add((ThisArea, "Drops in " + target.AreaName, $"Dropped by an enemy of {target.AreaName}, or its reward"));
+            offered.Add((ThisArea, UiText.Get("Drops in ") + target.AreaName, UiText.Format($"Dropped by an enemy of {target.AreaName}, or its reward")));
             var present = plan.Tries.SelectMany(t => KindsOf(t.ItemId).Kinds).ToHashSet();
             offered.AddRange(ItemLines.Kinds.Where(k => present.Contains(k.Id)).Select(k => (k.Id, k.Name, k.Tip)));
         }
@@ -463,7 +463,7 @@ public partial class CombatSimMod : IUpgradeLookup
         if (slots.Count > 0) parts.Add(string.Join(", ", slots));
         if (kinds.Count > 0) parts.Add(string.Join(", ", kinds));
         if (c.Search.Trim() != "") parts.Add($"\"{c.Search.Trim()}\"");
-        return parts.Count == 0 ? "every item that fits a slot" : string.Join("  ·  ", parts);
+        return parts.Count == 0 ? UiText.Get("every item that fits a slot") : string.Join("  ·  ", parts);
     }
 
     // Read once an item, on the game's thread: the places that give it (ItemIndex) as Item Sources' kinds, and the areas
@@ -501,7 +501,7 @@ public partial class CombatSimMod : IUpgradeLookup
         // Also a scan that has ended but whose end has not been taken in yet (Pump).
         if (_game == null || _engine.Running || _run != null || _upgradesOff) return;
         // The item list in the panel was for the setup shown when it opened.
-        if (!ReadyForSetup("Find upgrades")) return;
+        if (!ReadyForSetup(UiText.Get("Find upgrades"))) return;
         UpgradePlan plan = SafePlan();
         if (_upgradesOff) { RefreshShown(); return; }
         UpgradePick pick = Pick(plan, target, _state.UpgradeChoice);
@@ -524,7 +524,7 @@ public partial class CombatSimMod : IUpgradeLookup
         foreach (UpgradeTry t in pick.ToTry)
         {
             search.Add(t.Copy());
-            SimOptions with = TryOptions(options, t.SetupKey, $"{options.SetupLabel}, {t.ItemName} in {t.SlotName}", t.Overrides, t.Shown, t.ItemName,
+            SimOptions with = TryOptions(options, t.SetupKey, UiText.Format($"{options.SetupLabel}, {t.ItemName} in {t.SlotName}"), t.Overrides, t.Shown, t.ItemName,
                 SimOptions.SideItem);
 #if DEVTOOLS
             with.DevGear = t.DevSlots;   // what the slots would show with it, for SimEngine.DevGear
@@ -691,8 +691,8 @@ public partial class CombatSimMod : IUpgradeLookup
     UpgradeSource IUpgradeLookup.SourceOf(string itemId)
     {
         if (_itemIndex is not { } index || _itemLines is not { } names || _game == null)
-            return _itemIndexFailed ? new UpgradeSource("-", "", Array.Empty<ItemLine>(), "The game's data could not be read: see MelvorModLoader.log.")
-                : new UpgradeSource("...", "", Array.Empty<ItemLine>(), "Reading the game's data...");
+            return _itemIndexFailed ? new UpgradeSource("-", "", Array.Empty<ItemLine>(), UiText.Get("The game's data could not be read: see MelvorModLoader.log."))
+                : new UpgradeSource("...", "", Array.Empty<ItemLine>(), UiText.Get("Reading the game's data..."));
         if (_sources.TryGetValue(itemId, out UpgradeSource? known)) return known;
         UpgradeSource made;
         try
@@ -700,18 +700,18 @@ public partial class CombatSimMod : IUpgradeLookup
             List<ItemRef> refs = _game.Data.GetDataRegistryOutput<Item>().TryGetObjectById(itemId, out Item? item) ? index.For(item)?.Sources ?? new() : new();
             // Combat first, then the rest by name, the likeliest on top inside a group: as Item Sources' tooltip.
             List<ItemLine> lines = names.Sorted(refs);
-            var groups = lines.GroupBy(l => l.Group).Select(g => (Group: g.Key, Count: g.Count())).ToList();
-            made = lines.Count == 0 ? new UpgradeSource("No source", "", lines, "Nothing in the game's data gives this item.")
+            var groups = lines.GroupBy(l => l.Group).Select(g => (Group: UiText.Get(g.Key), Count: g.Count())).ToList();
+            made = lines.Count == 0 ? new UpgradeSource(UiText.Get("No source"), "", lines, UiText.Get("Nothing in the game's data gives this item."))
                 : new UpgradeSource(string.Join(", ", groups.Select(g => g.Group)),
-                    "Found in\n" + string.Join("\n", groups.Select(g => g.Count == 1 ? g.Group : $"{g.Group}  ({g.Count})")) +
-                    "\nClick the line: Details lists every place.", lines, "");
+                    UiText.Get("Found in\n") + string.Join("\n", groups.Select(g => g.Count == 1 ? g.Group : $"{g.Group}  ({g.Count})")) +
+                    UiText.Get("\nClick the line: Details lists every place."), lines, "");
         }
         catch (Exception e)
         {
             // One odd piece of the game's data leaves that item without its sources, not the list without its items.
             if (!_sourcesLogged) _ctx.Log($"Where {itemId} comes from could not be told (the game was updated?): {e.Message}");
             _sourcesLogged = true;
-            made = new UpgradeSource("-", "", Array.Empty<ItemLine>(), "Where it comes from could not be read: see MelvorModLoader.log.");
+            made = new UpgradeSource("-", "", Array.Empty<ItemLine>(), UiText.Get("Where it comes from could not be read: see MelvorModLoader.log."));
         }
         return _sources[itemId] = made;
     }

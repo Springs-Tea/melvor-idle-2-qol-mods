@@ -138,18 +138,18 @@ sealed class Rates
     /// <summary>12 -> "12", 5760 -> "5,760", 123456 -> "123.5K".</summary>
     public static string Number(double value) => Math.Abs(value) switch
     {
-        >= 1_000_000 => (value / 1_000_000).ToString("0.##") + "M",
-        >= 100_000 => (value / 1000).ToString("0.#") + "K",
-        >= 100 => value.ToString("N0"),
-        _ => value.ToString("0.#"),
+        >= 1_000_000 => (value / 1_000_000).ToString("0.##", UiText.Culture) + UiText.Get("M"),
+        >= 100_000 => (value / 1000).ToString("0.#", UiText.Culture) + UiText.Get("K"),
+        >= 100 => value.ToString("N0", UiText.Culture),
+        _ => value.ToString("0.#", UiText.Culture),
     };
 
     /// <summary>The shortest readable form: 5760 -> "5.8K".</summary>
     public static string Compact(double value) => Math.Abs(value) switch
     {
-        >= 1_000_000 => (value / 1_000_000).ToString("0.#") + "M",
-        >= 10_000 => (value / 1000).ToString("0") + "K",
-        >= 1000 => (value / 1000).ToString("0.#") + "K",
-        _ => value.ToString("0"),
+        >= 1_000_000 => (value / 1_000_000).ToString("0.#", UiText.Culture) + UiText.Get("M"),
+        >= 10_000 => (value / 1000).ToString("0", UiText.Culture) + UiText.Get("K"),
+        >= 1000 => (value / 1000).ToString("0.#", UiText.Culture) + UiText.Get("K"),
+        _ => value.ToString("0", UiText.Culture),
     };
 }

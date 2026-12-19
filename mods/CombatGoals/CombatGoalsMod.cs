@@ -24,7 +24,7 @@ namespace CombatGoals;
 /// </summary>
 public class CombatGoalsMod : IMod
 {
-    internal const string Title = "Combat Goals";
+    internal static readonly string Title = UiText.Get("Combat Goals");
 
     static readonly string[] SkillIds =
     {
@@ -33,7 +33,7 @@ public class CombatGoalsMod : IMod
     };
 
     // The XP rate is the average over this much recent play, like the footer's own time period.
-    static readonly (string Label, double Seconds)[] Periods = { ("1 minute", 60), ("5 minutes", 300), ("10 minutes", 600), ("30 minutes", 1800) };
+    static readonly (string Label, double Seconds)[] Periods = { (UiText.Get("1 minute"), 60), (UiText.Get("5 minutes"), 300), (UiText.Get("10 minutes"), 600), (UiText.Get("30 minutes"), 1800) };
     static readonly double LongestPeriod = Periods[^1].Seconds;
     internal const ulong SampleEveryMs = 1000;
     // A longer gap between samples means the game was paused or computed offline progress: that XP did not
@@ -386,7 +386,7 @@ public class CombatGoalsMod : IMod
         var top = _style.Spaced(new HBoxContainer { Name = "Period", Alignment = BoxContainer.AlignmentMode.End, MouseFilter = Control.MouseFilterEnum.Pass }, 8);
         top.AddChild(_style.Picture(GameStyle.Icon("TimeInterval_48"), 16));
         OptionButton period = _style.Dropdown();
-        period.TooltipText = "XP rates are averaged over this much recent play";
+        period.TooltipText = UiText.Get("XP rates are averaged over this much recent play");
         foreach (var p in Periods) period.AddItem(p.Label);
         period.Selected = Math.Clamp(_settings.Period, 0, Periods.Length - 1);
         period.ItemSelected += index => Click(() =>
@@ -404,7 +404,7 @@ public class CombatGoalsMod : IMod
         var list = _style.Spaced(new VBoxContainer { CustomMinimumSize = new Vector2(_style.Px(430), 0) }, 2);
         inner.AddChild(list);
 
-        _empty = _style.Text("Waiting for combat XP...", GameStyle.TextGrey);
+        _empty = _style.Text(UiText.Get("Waiting for combat XP..."), GameStyle.TextGrey);
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
         _empty.CustomMinimumSize = new Vector2(0, _style.Px(28));
         list.AddChild(_empty);
@@ -477,7 +477,7 @@ public class CombatGoalsMod : IMod
         line.AddChild(nameLabel);
         row.LevelLabel = _style.Text("", GameStyle.TextGrey, 12, GameStyle.SemiBold);
         row.LevelLabel.CustomMinimumSize = new Vector2(_style.Px(22), 0);
-        row.LevelLabel.TooltipText = "Current level";
+        row.LevelLabel.TooltipText = UiText.Get("Current level");
         row.LevelLabel.MouseFilter = Control.MouseFilterEnum.Pass;
         line.AddChild(row.LevelLabel);
 
@@ -485,19 +485,19 @@ public class CombatGoalsMod : IMod
         row.RateLabel.HorizontalAlignment = HorizontalAlignment.Right;
         row.RateLabel.CustomMinimumSize = new Vector2(_style.Px(56), 0);
         line.AddChild(row.RateLabel);
-        line.AddChild(_style.Text("/hr", GameStyle.TextWhite, 12));
+        line.AddChild(_style.Text(UiText.Get("/hr"), GameStyle.TextWhite, 12));
 
         row.TimeLabel = _style.Text("", GameStyle.TextPaper, 14, GameStyle.SemiBold);
         row.TimeLabel.HorizontalAlignment = HorizontalAlignment.Right;
         row.TimeLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         line.AddChild(row.TimeLabel);
-        line.AddChild(_style.Text("left to", GameStyle.TextGrey, 12));
+        line.AddChild(_style.Text(UiText.Get("left to"), GameStyle.TextGrey, 12));
 
         int level = row.Experience.Level, cap = row.Experience.LevelCap;
         row.Target = _style.GoalBox();
         row.Target.MinValue = 1;
         row.Target.MaxValue = Math.Max(cap, 1);
-        row.Target.TooltipText = "Level goal";
+        row.Target.TooltipText = UiText.Get("Level goal");
         if (saved.TryGetValue(row.Id, out int target) && target > level)
         {
             row.Target.Value = Math.Min(target, cap);
@@ -604,7 +604,7 @@ public class CombatGoalsMod : IMod
                 ToggleMode = true,
                 // Its tooltip at the game's size, as the strip is: the window's own follows the window's size.
                 Theme = new GameStyle().TooltipTheme(),
-                TooltipText = "Combat Goals: time left to a level goal for each combat skill (F10)",
+                TooltipText = UiText.Get("Combat Goals: time left to a level goal for each combat skill (F10)"),
             };
             _stripButton.Pressed += () => Click(ToggleWindow);
             strip.AddChild(_stripButton);
@@ -665,8 +665,8 @@ public class CombatGoalsMod : IMod
                 var table = row.Experience.Table;
                 double xp = row.Experience.Xp, from = table.GetXpForLevel(level), goal = table.GetXpForLevel((int)row.Target.Value);
                 row.LevelLabel.Text = level.ToString();
-                row.RateLabel.Text = (rate * 3600).ToString("N0");
-                row.TimeLabel.Text = goal <= xp ? "now" : FormatTime((goal - xp) / rate);
+                row.RateLabel.Text = (rate * 3600).ToString("N0", UiText.Culture);
+                row.TimeLabel.Text = goal <= xp ? UiText.Get("now") : FormatTime((goal - xp) / rate);
                 row.Bar.Value = goal > from ? Math.Clamp((xp - from) / (goal - from), 0, 1) : 1;
             }
         }
@@ -692,12 +692,12 @@ public class CombatGoalsMod : IMod
 
     static string FormatTime(double seconds)
     {
-        if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds > 3650.0 * 86400) return "years";
+        if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds > 3650.0 * 86400) return UiText.Get("years");
         var t = TimeSpan.FromSeconds(seconds);
-        if (t.TotalDays >= 1) return $"{(int)t.TotalDays}d {t.Hours}h {t.Minutes}m";
-        if (t.TotalHours >= 1) return $"{t.Hours}h {t.Minutes}m";
-        if (t.TotalMinutes >= 1) return $"{t.Minutes}m {t.Seconds}s";
-        return $"{t.Seconds}s";
+        if (t.TotalDays >= 1) return UiText.Format($"{(int)t.TotalDays}d {t.Hours}h {t.Minutes}m");
+        if (t.TotalHours >= 1) return UiText.Format($"{t.Hours}h {t.Minutes}m");
+        if (t.TotalMinutes >= 1) return UiText.Format($"{t.Minutes}m {t.Seconds}s");
+        return UiText.Format($"{t.Seconds}s");
     }
 
     // ---- settings.json in the mod's folder --------------------------------------------------------------

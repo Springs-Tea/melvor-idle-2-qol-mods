@@ -1,0 +1,22 @@
+{
+  "Combat Goals": "Savaş hedefleri",
+  "1 minute": "1 dakika",
+  "5 minutes": "5 dakika",
+  "10 minutes": "10 dakika",
+  "30 minutes": "30 dakika",
+  "XP rates are averaged over this much recent play": "Ortalama XP hızı, son oynadığın bu süreye göre hesaplanır.",
+  "Waiting for combat XP...": "Savaşta XP kazanman bekleniyor…",
+  "Current level": "Şu anki seviye",
+  "/hr": "/sa.",
+  "left to": "kaldı · hedef",
+  "Level goal": "Hedef seviye",
+  "Combat Goals: time left to a level goal for each combat skill (F10)": "Savaş hedefleri — her savaş becerisinde hedef seviyene ne kadar kaldı? (F10)",
+  "now": "şimdi",
+  "years": "yıllar",
+  "{0}d {1}h {2}m": "{0} gün {1} sa. {2} dk.",
+  "{0}h {1}m": "{0} sa. {1} dk.",
+  "{0}m {1}s": "{0} dk. {1} sn.",
+  "{0}s": "{0} sn.",
+  "until Stop Condition": "durma koşuluna kalan süre",
+  "{0} until the stop ends the action, at the recent pace.": "Bu hızla eylem {0} sonra durur."
+}

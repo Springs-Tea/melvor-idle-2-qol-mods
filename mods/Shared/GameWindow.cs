@@ -124,7 +124,7 @@ public sealed class GameWindow
             CustomMinimumSize = new Vector2(closeSize, closeSize),
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-            TooltipText = "Close",
+            TooltipText = UiText.Get("Close"),
         };
         close.AddThemeFontSizeOverride("font_size", Style.Px(18));
         close.Pressed += () => CloseRequested?.Invoke();
@@ -214,7 +214,7 @@ public sealed class GameWindow
         // Folded, the title needs nothing to balance the buttons: the bar is as short as it can be.
         _balance.Visible = !minimised;
         _grip.Visible = !minimised;
-        _fold!.TooltipText = minimised ? "Open the window again" : "Fold down to the title";
+        _fold!.TooltipText = minimised ? UiText.Get("Open the window again") : UiText.Get("Fold down to the title");
         _fold.QueueRedraw();
     }
 
@@ -309,7 +309,7 @@ public sealed class GameWindow
         {
             CustomMinimumSize = new Vector2(size, size), Size = new Vector2(size, size),
             MouseDefaultCursorShape = Control.CursorShape.Fdiagsize,
-            TooltipText = "Drag to resize",
+            TooltipText = UiText.Get("Drag to resize"),
         };
         grip.Draw += () =>
         {

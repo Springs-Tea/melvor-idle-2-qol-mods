@@ -198,7 +198,7 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
         // The kills as Kills in Combat reads them (KillsInCombatMod.Update), named as the game names the statistic.
         EnemyKilledStatistic killed = combat.Statistics.EnemyKilled;
         double kills = killed.GetValue(enemy);
-        Tag(window, name, "Combat", kills, Named(killed.DisplayName, killed.GetFormattedValue(enemy)) ?? $"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}", pastRow: true);
+        Tag(window, name, "Combat", kills, Named(killed.DisplayName, killed.GetFormattedValue(enemy)) ?? UiText.Format($"{enemy.DisplayName.Text}: killed {GameStyle.Times(kills)}"), pastRow: true);
         if (!drops.IsVisibleInTree()) return;
         Walk(drops);
 
@@ -208,11 +208,11 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
             switch (node)
             {
                 case ItemDropTableChanceContainer table:
-                    Group(enemy, table, Rows(table).ToList(), TableChance(table), "kill", "kills");
+                    Group(enemy, table, Rows(table).ToList(), TableChance(table), UiText.Get("kill"), UiText.Get("kills"));
                     return;
                 case ItemDropView row:
                     // A drop outside a table (always, or a fixed item) shows its own chance per kill.
-                    ShowChance(enemy, row, 1, "kill", "kills");
+                    ShowChance(enemy, row, 1, UiText.Get("kill"), UiText.Get("kills"));
                     return;
             }
             foreach (Node child in node.GetChildren()) Walk(child);
@@ -228,7 +228,7 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
         {
             double tries = successful.GetValue(recipe);
             Tag(window, RecipeName(window), "Thieving", tries, Named(successful.DisplayName, successful.GetFormattedValue(recipe))
-                ?? $"{recipe.DisplayName.Text}: {tries:N0} successful tries");
+                ?? UiText.Format($"{recipe.DisplayName.Text}: {tries:N0} successful tries"));
         }
         else Tell("successes", "Thieving rewards get no count: the game's statistic of successful tries was not found.");
 
@@ -245,7 +245,7 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
 
     void Section(ThievingRecipe recipe, DropTableView table, double? chance, string one = "successful try", string many = "successful tries")
     {
-        if (chance is { } c && table.IsVisibleInTree()) Group(recipe, table, Rows(table).ToList(), c, one, many);
+        if (chance is { } c && table.IsVisibleInTree()) Group(recipe, table, Rows(table).ToList(), c, UiText.Get(one), UiText.Get(many));
 #if DEVTOOLS
         else _devTables[table] = table.IsVisibleInTree() ? "no tooltips, its chance is not known as a share (the line 'Thieving rewards: ...' says why)" : "not shown";
 #endif
@@ -345,7 +345,7 @@ sealed class DropWindows(Game game, GameStyle style, Action<string> log)
         // shows the chance inside a table, the count is for another number than the one under the pointer: the
         // tooltip says it first.
         string? luck = ItemLines.Luck(used, one, many);
-        string? words = luck == null ? null : factor == 1 ? luck : $"{ItemLines.Percent(used)} per {one}.\n{luck}";
+        string? words = luck == null ? null : factor == 1 ? luck : UiText.Format($"{ItemLines.Percent(used)} per {one}.\n{luck}");
 #if DEVTOOLS
         Item? item = row.ItemInfoTooltip?.Item;
         ItemRef? indexed = item == null ? null : _index?.For(item)?.Sources.Find(r => ReferenceEquals(r.Owner, owner));

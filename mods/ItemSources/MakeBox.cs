@@ -63,7 +63,7 @@ public partial class ItemSourcesMod
             hint.Reparent(header, false);
             hint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             hint.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            _makeButton = _style.LinkTag(null, "Make");
+            _makeButton = _style.LinkTag(null, UiText.Get("Make"));
             _makeButton.ToggleMode = true;
             header.AddChild(_makeButton);
             header.MoveChild(_makeButton, 0);
@@ -124,7 +124,7 @@ public partial class ItemSourcesMod
             }
             catch (OverflowException)
             {
-                _rows.AddChild(Note("This quantity is too large to plan. Enter a smaller number.", GameStyle.TextPaper, 13));
+                _rows.AddChild(Note(UiText.Get("This quantity is too large to plan. Enter a smaller number."), GameStyle.TextPaper, 13));
             }
             _makeScroll.ScrollVertical = scrollAt;
             Callable.From(FitAfterLayout).CallDeferred();
@@ -139,7 +139,7 @@ public partial class ItemSourcesMod
         _quantity.MinValue = 1;
         _quantity.MaxValue = int.MaxValue;
         _quantity.Value = 100;
-        _quantity.TooltipText = "How many you want in the bank. Press Enter to update.";
+        _quantity.TooltipText = UiText.Get("How many you want in the bank. Press Enter to update.");
         _quantity.GetLineEdit().TooltipText = _quantity.TooltipText;
         header.AddChild(_quantity);
         header.MoveChild(_quantity, 1);
@@ -157,10 +157,10 @@ public partial class ItemSourcesMod
 
         // What the counts leave out is said once, above the table; where a time comes from, in its heading.
         _rows.AddChild(_style.FadingLine());
-        _rows.AddChild(Note("Chances to save materials, double items or skip steps are not counted, so it may take less."));
-        var head = TableRow(_style.Text("Item", GameStyle.TextDim, 13), GameStyle.TextDim, "Needed", "In the bank", "Still to make or get", "Time");
+        _rows.AddChild(Note(UiText.Get("Chances to save materials, double items or skip steps are not counted, so it may take less.")));
+        var head = TableRow(_style.Text(UiText.Get("Item"), GameStyle.TextDim, 13), GameStyle.TextDim, UiText.Get("Needed"), UiText.Get("In the bank"), UiText.Get("Still to make or get"), UiText.Get("Time"));
         var time = (Control)head.GetChild(-1);
-        time.TooltipText = "How long each step takes at your current rate. For an item you gather or find, the rate the bottom bar shows for it.";
+        time.TooltipText = UiText.Get("How long each step takes at your current rate. For an item you gather or find, the rate the bottom bar shows for it.");
         time.MouseFilter = Control.MouseFilterEnum.Pass;
         _rows.AddChild(head);
         _headCells = head.GetChildren().Cast<Control>().ToArray();
@@ -204,14 +204,14 @@ public partial class ItemSourcesMod
             }
             if (step.Cycle)
             {
-                var cycle = Note("This chain uses the item again. Get the remainder separately.", GameStyle.TextPaper, 13);
+                var cycle = Note(UiText.Get("This chain uses the item again. Get the remainder separately."), GameStyle.TextPaper, 13);
                 AddUnder(cycle);
 #if DEVTOOLS
                 _stepSpots.TryAdd("cycle", cycle);
 #endif
             }
             if (step.SharedWith is { } other)
-                AddUnder(Note($"Comes from the same recipe as {other.Name}: the time is not counted twice."));
+                AddUnder(Note(UiText.Format($"Comes from the same recipe as {other.Name}: the time is not counted twice.")));
         }
 
         for (int col = 0; col < columns[0].Length; col++)

@@ -29,10 +29,10 @@ namespace CombatSim;
 /// </summary>
 sealed partial class SimView
 {
-    const string AsTheGameHasIt = "As the game has it", AsGame = "as the game has it";
-    const string StanceTip = "The attack stance to fight in: it decides which skills get the experience. The first choice is\n" +
-                             "the one the game has selected for the weapon. Simulate two of them to compare, or tick Compare\n" +
-                             "to run two at once. Best for tries every stance of the weapon.";
+    static readonly string AsTheGameHasIt = UiText.Get("As the game has it"), AsGame = UiText.Get("as the game has it");
+    static readonly string StanceTip = UiText.Get("The attack stance to fight in: it decides which skills get the experience. The first choice is\n") +
+                             UiText.Get("the one the game has selected for the weapon. Simulate two of them to compare, or tick Compare\n") +
+                             UiText.Get("to run two at once. Best for tries every stance of the weapon.");
 
     OptionButton? _stance;
     Label? _stanceCaption, _spellCaption;
@@ -56,14 +56,14 @@ sealed partial class SimView
         if (!_stanceHolder.Visible) return;
 
         var row = _s.Spaced(new HBoxContainer(), 8);
-        row.AddChild(_stanceCaption = Caption("Stance"));
+        row.AddChild(_stanceCaption = Caption(UiText.Get("Stance")));
         OptionButton stance = _stance = _s.Dropdown();
         stance.ClipText = true;
         stance.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         stance.TooltipText = StanceTip;
         stance.AddThemeConstantOverride("icon_max_width", _s.Px(16));
         stance.GetPopup().AddThemeConstantOverride("icon_max_width", _s.Px(20));
-        stance.AddItem(_state.StanceNow is { } now ? "As now: " + now.Name : AsTheGameHasIt);
+        stance.AddItem(_state.StanceNow is { } now ? UiText.Get("As now: ") + now.Name : AsTheGameHasIt);
         stance.SetItemMetadata(0, "");
         foreach (var (id, name) in _state.Stances)
         {
@@ -211,8 +211,8 @@ sealed partial class SimView
             line.AddChild(picture);
         }
         Label words = (asGame ?? !r.StanceAsAsked)
-            ? OneOrTwo(_s.Text("", GameStyle.TextDim, 12), $"{name} stance, {AsGame}", $"{name} stance,\n{AsGame}")
-            : Whole(_s.Text(name + " stance", GameStyle.TextDim, 12));
+            ? OneOrTwo(_s.Text("", GameStyle.TextDim, 12), UiText.Format($"{name} stance, {AsGame}"), UiText.Format($"{name} stance,\n{AsGame}"))
+            : Whole(_s.Text(name + UiText.Get(" stance"), GameStyle.TextDim, 12));
         words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         words.MouseFilter = Control.MouseFilterEnum.Ignore;
         line.AddChild(words);
@@ -227,12 +227,12 @@ sealed partial class SimView
     // Why a result was fought in its stance, and for the result Fight is for, what Fight does with the stance (FightAs).
     static string StanceWhy(SimResult r, bool fight)
     {
-        string why = r.StanceMissing != null ? TipLines($"{r.StanceMissing} was asked for, but this weapon does not have it: it fought in the stance the game had selected for the weapon.")
-            : r.Target.StanceId != null ? "Best for tries every stance of the weapon: this line is the one in this stance."
-            : r.StanceChosen ? "Chosen in the Stance box on the left."
-            : "As the game has it: the stance the game had selected for the weapon.";
+        string why = r.StanceMissing != null ? TipLines(UiText.Format($"{r.StanceMissing} was asked for, but this weapon does not have it: it fought in the stance the game had selected for the weapon."))
+            : r.Target.StanceId != null ? UiText.Get("Best for tries every stance of the weapon: this line is the one in this stance.")
+            : r.StanceChosen ? UiText.Get("Chosen in the Stance box on the left.")
+            : UiText.Get("As the game has it: the stance the game had selected for the weapon.");
         if (!fight) return why;
-        return why + (FightAs(r).StanceName is { Length: > 0 } stance ? $"\nFight switches to the {stance} stance, if your weapon has it." : "\nFight leaves your stance as it is.");
+        return why + (FightAs(r).StanceName is { Length: > 0 } stance ? UiText.Format($"\nFight switches to the {stance} stance, if your weapon has it.") : UiText.Get("\nFight leaves your stance as it is."));
     }
 
     // The two results fought in the same stance, asked for or as the game has it alike: their stance does not tell them apart.
@@ -251,7 +251,7 @@ sealed partial class SimView
     // The first line of a line's tooltip: "Stance: Accurate", with ", as the game has it" when none was asked for, and the
     // stance asked for that the weapon did not have.
     static string? StanceTipLine(SimResult r) =>
-        r.StanceShown == "" ? null : $"Stance: {StanceWords(r)}{(r.StanceMissing != null ? $" (no {r.StanceMissing} with this weapon)" : "")}";
+        r.StanceShown == "" ? null : UiText.Format($"Stance: {StanceWords(r)}{(r.StanceMissing != null ? UiText.Format($" (no {r.StanceMissing} with this weapon)") : "")}");
 
     // The fight as Fight starts it: the line's own, with the stance its result was put in when that was chosen in the
     // Stance box, as the target of a Best for line names its own. Fight switches to the stance of such a target, and the

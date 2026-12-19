@@ -48,10 +48,10 @@ sealed record SimColumn(string Key, string Group, string Title, string Name, str
     /// </summary>
     public string NoRangeTip { get; init; } = Rate != null || Better == Better.Neither ? "" : Unranged switch
     {
-        CombatSim.Unranged.Death => "No range: grey where two fights differ, unless only one of them died",
-        CombatSim.Unranged.Hit => "No range: grey where two fights differ, unless both are known to be the game's own number",
-        CombatSim.Unranged.Safe => "No range: grey where two fights differ, unless the game's own numbers decide it or only one of them died",
-        CombatSim.Unranged.Moment => "No range: grey where two fights differ",
+        CombatSim.Unranged.Death => UiText.Get("No range: grey where two fights differ, unless only one of them died"),
+        CombatSim.Unranged.Hit => UiText.Get("No range: grey where two fights differ, unless both are known to be the game's own number"),
+        CombatSim.Unranged.Safe => UiText.Get("No range: grey where two fights differ, unless the game's own numbers decide it or only one of them died"),
+        CombatSim.Unranged.Moment => UiText.Get("No range: grey where two fights differ"),
         _ => "",
     };
 
@@ -68,13 +68,13 @@ sealed record SimColumn(string Key, string Group, string Title, string Name, str
     public string About => string.Join("\n", new[]
     {
         Tip,
-        Dash == "" ? "" : "Shows - " + Dash,
+        Dash == "" ? "" : UiText.Get("Shows - ") + Dash,
         NoRangeTip,
         Way ?? Better switch
         {
-            Better.More => "More is better",
-            Better.Less => "Less is better",
-            _ => "Neither more nor less is better",
+            Better.More => UiText.Get("More is better"),
+            Better.Less => UiText.Get("Less is better"),
+            _ => UiText.Get("Neither more nor less is better"),
         },
     }.Where(line => line != ""));
 }
@@ -86,8 +86,8 @@ sealed record SimColumn(string Key, string Group, string Title, string Name, str
 /// </summary>
 static class SimColumns
 {
-    public const string Offence = "Offence", Defence = "Defence", Supplies = "Supplies", Economy = "Economy",
-        Experience = "Experience", Dungeons = "Dungeons", Time = "Time";
+    public static readonly string Offence = UiText.Get("Offence"), Defence = UiText.Get("Defence"), Supplies = UiText.Get("Supplies"), Economy = UiText.Get("Economy"),
+        Experience = UiText.Get("Experience"), Dungeons = UiText.Get("Dungeons"), Time = UiText.Get("Time");
     public static readonly string[] Groups = { Offence, Defence, Supplies, Economy, Experience, Dungeons, Time };
 
     /// <summary>The list as it was before the columns could be chosen, in that order: what everybody starts with.</summary>
@@ -98,21 +98,21 @@ static class SimColumns
 
     public static readonly (string Name, string Tip, string[] Keys)[] Presets =
     {
-        ("Default", "The list as it starts: kills, XP, gold, food, food per kill, deaths and the lowest HP", Default),
-        ("Idle", "Can I leave this running? Safe or risky, deaths, the first death, the lowest HP, the enemy's biggest hit, food per kill",
+        (UiText.Get("Default"), UiText.Get("The list as it starts: kills, XP, gold, food, food per kill, deaths and the lowest HP"), Default),
+        (UiText.Get("Idle"), UiText.Get("Can I leave this running? Safe or risky, deaths, the first death, the lowest HP, the enemy's biggest hit, food per kill"),
             new[] { "safe", "deaths", "firstDeath", "lowHp", "maxHit", "foodPerKill" }),
-        ("Money", "Where is the gold? Gold, gold per kill, coins, loot, what the supplies cost, the gold left after them, the best drop",
+        (UiText.Get("Money"), UiText.Get("Where is the gold? Gold, gold per kill, coins, loot, what the supplies cost, the gold left after them, the best drop"),
             new[] { "gold", "goldPerKill", "coins", "loot", "cost", "netGold", "bestDrop" }),
-        ("Supplies", "What does it use? Food, food per kill, runes, ammo, prayer points, and what they cost",
+        (UiText.Get("Supplies"), UiText.Get("What does it use? Food, food per kill, runes, ammo, prayer points, and what they cost"),
             new[] { "food", "foodPerKill", "runes", "ammo", "prayer", "cost" }),
-        ("Training", "Where do I level? XP, XP per kill, and the XP of each combat skill that gained any in the list",
+        (UiText.Get("Training"), UiText.Get("Where do I level? XP, XP per kill, and the XP of each combat skill that gained any in the list"),
             new[] { "xp", "xpPerKill" }),
-        ("Dungeons", "Runs per hour, the time a run takes, deaths and gold per run, XP and deaths",
+        (UiText.Get("Dungeons"), UiText.Get("Runs per hour, the time a run takes, deaths and gold per run, XP and deaths"),
             new[] { "runs", "runTime", "deathsPerRun", "goldPerRun", "xp", "deaths" }),
     };
 
     /// <summary>The preset that adds the skills that gained XP to its own columns.</summary>
-    public const string TrainingPreset = "Training";
+    public static readonly string TrainingPreset = UiText.Get("Training");
 
     // Made on first use, not with the class: SimState's own defaults come from here.
     static HashSet<string>? s_known;
@@ -131,9 +131,9 @@ static class SimColumns
     /// <summary>What goes into settings.json: nothing while the list is the default one, so a later default reaches it.</summary>
     public static List<string>? Write(List<string> keys) => keys.SequenceEqual(Default) ? null : keys.ToList();
 
-    const string NoKill = "when nothing was killed";
-    const string NotCounted = "in an earlier scan made before they were counted";
-    const string NoRun = "for a fight that is not a dungeon, and when no run was finished";
+    static readonly string NoKill = UiText.Get("when nothing was killed");
+    static readonly string NotCounted = UiText.Get("in an earlier scan made before they were counted");
+    static readonly string NoRun = UiText.Get("for a fight that is not a dungeon, and when no run was finished");
 
     // "-" for no number, dim; the number in the column's format and colour otherwise.
     static SimColumn Number(string key, string group, string title, string name, string tip, float width,
@@ -160,7 +160,7 @@ static class SimColumns
     static double Cost(SimResult r) => r.Used.Sum(u => u.Quantity * u.SellsFor);
 
     // As "one every 2.4s" in the details; a minute or more as the clock of the other times ("1m 5s").
-    static string Seconds(double seconds) => seconds < 59.95 ? $"{seconds:0.#}s" : SimText.Clock(seconds);
+    static string Seconds(double seconds) => seconds < 59.95 ? UiText.Format($"{seconds:0.#}s") : SimText.Clock(seconds);
 
     /// <summary>
     /// Every column, in the picker's order. The XP columns read <paramref name="state"/>: in "Best for" the XP
@@ -171,126 +171,126 @@ static class SimColumns
         var columns = new List<SimColumn>
         {
             // ---- Offence
-            Number("kills", Offence, "Kills", "Kills", "Enemies killed per hour", 58, r => r.KillsPerHour, Better.More,
+            Number("kills", Offence, UiText.Get("Kills"), UiText.Get("Kills"), UiText.Get("Enemies killed per hour"), 58, r => r.KillsPerHour, Better.More,
                 rate: EachHour(SimRanges.Kills)),
-            Number("killTime", Offence, "Kill time", "Time per kill",
-                "Seconds of game time for each kill, waiting for the next enemy included", 66,
+            Number("killTime", Offence, UiText.Get("Kill time"), UiText.Get("Time per kill"),
+                UiText.Get("Seconds of game time for each kill, waiting for the next enemy included"), 66,
                 r => PerKill(r, r.Hours * 3600, Better.Less), Better.Less, Seconds, dash: NoKill, rate: EachKill(SimRanges.Seconds)),
 
             // ---- Defence
-            new("deaths", Defence, "Deaths", "Deaths", "Times you die per hour", 60, r => r.DeathsPerHour,
+            new("deaths", Defence, UiText.Get("Deaths"), UiText.Get("Deaths"), UiText.Get("Times you die per hour"), 60, r => r.DeathsPerHour,
                 r => r.Deaths == 0 ? "0" : SimView.Fmt(r.DeathsPerHour), r => r.Deaths == 0 ? GameStyle.TextDim : SimView.Bad, Better.Less,
                 Rate: EachHour(SimRanges.Deaths)),
-            new("firstDeath", Defence, "First death", "First death",
-                "How far into the fight you died for the first time; none when you never died", 76,
+            new("firstDeath", Defence, UiText.Get("First death"), UiText.Get("First death"),
+                UiText.Get("How far into the fight you died for the first time; none when you never died"), 76,
                 // Never dying is the best there is: it sorts above the latest first death.
                 r => r.Deaths > 0 ? r.FirstDeathSeconds : double.MaxValue,
-                r => r.Deaths > 0 ? SimText.Clock(r.FirstDeathSeconds) : "none",
+                r => r.Deaths > 0 ? SimText.Clock(r.FirstDeathSeconds) : UiText.Get("none"),
                 r => r.Deaths > 0 ? SimView.Bad : GameStyle.TextDim, Better.More, Percent: false, Unranged: Unranged.Death),
-            new("lowHp", Defence, "Low HP", "Lowest hitpoints", "The lowest your hitpoints got, as a share of the maximum", 62,
-                r => r.LowestHpFraction, r => r.LowestHpFraction.ToString("P0"),
+            new("lowHp", Defence, UiText.Get("Low HP"), UiText.Get("Lowest hitpoints"), UiText.Get("The lowest your hitpoints got, as a share of the maximum"), 62,
+                r => r.LowestHpFraction, r => r.LowestHpFraction.ToString("P0", UiText.Culture),
                 r => r.Deaths > 0 || r.LowestHpFraction < 0.15 ? SimView.Bad : r.LowestHpFraction < 0.35 ? GameStyle.TextGold : GameStyle.TextWhite,
                 Better.More, Percent: false, Unranged: Unranged.Death),
             // The words and colours of the enemy's card in the combat areas menu (EnemyCards.Show).
-            new("safe", Defence, "Safe", "Safe or risky",
-                "Safe: you did not die, and no hit of this enemy reaches the point where auto eat steps in, as on the " +
-                "enemy's card in the combat areas menu", 58,
+            new("safe", Defence, UiText.Get("Safe"), UiText.Get("Safe or risky"),
+                UiText.Get("Safe: you did not die, and no hit of this enemy reaches the point where auto eat steps in, as on the ") +
+                UiText.Get("enemy's card in the combat areas menu"), 58,
                 r => r.Safe is { } safe ? safe ? 1 : 0 : null,
-                r => r.Safe is { } safe ? safe ? "Safe" : "Risky" : "-",
+                r => r.Safe is { } safe ? safe ? UiText.Get("Safe") : UiText.Get("Risky") : "-",
                 r => r.Safe is { } safe ? safe ? GameStyle.Good : GameStyle.Bad : GameStyle.TextDim, Better.More, Percent: false,
-                Dash: "for a dungeon, and in an earlier scan made before the enemy cards", Unranged: Unranged.Safe),
-            Number("maxHit", Defence, "Max hit", "Enemy's biggest hit",
-                "The most the enemy's attacks can deal, as the game says, or a bigger loss of hitpoints seen in the fight", 58,
-                r => r.MaxEnemyHit, Better.Less, dash: "for a dungeon, and in an earlier scan made before the enemy cards", unranged: Unranged.Hit),
-            Number("damageTaken", Defence, "Dmg taken", "Damage taken", "Hitpoints you lose per hour", 66,
+                Dash: UiText.Get("for a dungeon, and in an earlier scan made before the enemy cards"), Unranged: Unranged.Safe),
+            Number("maxHit", Defence, UiText.Get("Max hit"), UiText.Get("Enemy's biggest hit"),
+                UiText.Get("The most the enemy's attacks can deal, as the game says, or a bigger loss of hitpoints seen in the fight"), 58,
+                r => r.MaxEnemyHit, Better.Less, dash: UiText.Get("for a dungeon, and in an earlier scan made before the enemy cards"), unranged: Unranged.Hit),
+            Number("damageTaken", Defence, UiText.Get("Dmg taken"), UiText.Get("Damage taken"), UiText.Get("Hitpoints you lose per hour"), 66,
                 r => r.PerHour(r.DamageTaken), Better.Less, rate: EachHour(SimRanges.Damage)),
-            Number("damagePerKill", Defence, "Dmg/kill", "Damage taken per kill", "Hitpoints you lose for each kill", 62,
+            Number("damagePerKill", Defence, UiText.Get("Dmg/kill"), UiText.Get("Damage taken per kill"), UiText.Get("Hitpoints you lose for each kill"), 62,
                 r => PerKill(r, r.DamageTaken, Better.Less), Better.Less, dash: NoKill, rate: EachKill(SimRanges.Damage)),
-            Number("healed", Defence, "Healed", "Healed by food", "Hitpoints food healed per hour", 60,
+            Number("healed", Defence, UiText.Get("Healed"), UiText.Get("Healed by food"), UiText.Get("Hitpoints food healed per hour"), 60,
                 r => r.PerHour(r.Healed), Better.Neither, rate: EachHour(SimRanges.Healed)),
 
             // ---- Supplies
-            Number("food", Supplies, "Food", "Food eaten", "Food eaten per hour", 52, r => r.FoodPerHour, Better.Less,
+            Number("food", Supplies, UiText.Get("Food"), UiText.Get("Food eaten"), UiText.Get("Food eaten per hour"), 52, r => r.FoodPerHour, Better.Less,
                 rate: EachHour(SimRanges.Food)),
-            Number("foodPerKill", Supplies, "Food/kill", "Food per kill", "Food eaten per kill: the less, the longer your food lasts", 66,
+            Number("foodPerKill", Supplies, UiText.Get("Food/kill"), UiText.Get("Food per kill"), UiText.Get("Food eaten per kill: the less, the longer your food lasts"), 66,
                 r => PerKill(r, r.FoodEaten, Better.Less), Better.Less, SimView.PerKill, dash: NoKill, rate: EachKill(SimRanges.Food)),
-            Number("runes", Supplies, "Runes", "Runes used", "Runes used per hour by your spells", 60,
+            Number("runes", Supplies, UiText.Get("Runes"), UiText.Get("Runes used"), UiText.Get("Runes used per hour by your spells"), 60,
                 r => Hourly(r, r.RunesUsed), Better.Less, dash: NotCounted, rate: EachHour(SimRanges.Runes)),
-            Number("runesPerKill", Supplies, "Runes/kill", "Runes per kill", "Runes per kill used by your spells", 70,
-                r => PerKill(r, r.RunesUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + ", or " + NotCounted,
+            Number("runesPerKill", Supplies, UiText.Get("Runes/kill"), UiText.Get("Runes per kill"), UiText.Get("Runes per kill used by your spells"), 70,
+                r => PerKill(r, r.RunesUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + UiText.Get(", or ") + NotCounted,
                 rate: EachKill(SimRanges.Runes)),
-            Number("ammo", Supplies, "Ammo", "Ammo used", "Ammo used per hour: arrows, bolts and the like", 58,
+            Number("ammo", Supplies, UiText.Get("Ammo"), UiText.Get("Ammo used"), UiText.Get("Ammo used per hour: arrows, bolts and the like"), 58,
                 r => Hourly(r, r.AmmoUsed), Better.Less, dash: NotCounted, rate: EachHour(SimRanges.Ammo)),
-            Number("ammoPerKill", Supplies, "Ammo/kill", "Ammo per kill", "Ammo per kill: arrows, bolts and the like", 68,
-                r => PerKill(r, r.AmmoUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + ", or " + NotCounted,
+            Number("ammoPerKill", Supplies, UiText.Get("Ammo/kill"), UiText.Get("Ammo per kill"), UiText.Get("Ammo per kill: arrows, bolts and the like"), 68,
+                r => PerKill(r, r.AmmoUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + UiText.Get(", or ") + NotCounted,
                 rate: EachKill(SimRanges.Ammo)),
-            Number("prayer", Supplies, "Prayer pts", "Prayer points used", "Prayer points used per hour by your prayers", 70,
+            Number("prayer", Supplies, UiText.Get("Prayer pts"), UiText.Get("Prayer points used"), UiText.Get("Prayer points used per hour by your prayers"), 70,
                 r => Hourly(r, r.PrayerPointsUsed), Better.Less, dash: NotCounted, rate: EachHour(SimRanges.Prayer)),
-            Number("prayerPerKill", Supplies, "Pts/kill", "Prayer points per kill", "Prayer points per kill used by your prayers", 62,
-                r => PerKill(r, r.PrayerPointsUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + ", or " + NotCounted,
+            Number("prayerPerKill", Supplies, UiText.Get("Pts/kill"), UiText.Get("Prayer points per kill"), UiText.Get("Prayer points per kill used by your prayers"), 62,
+                r => PerKill(r, r.PrayerPointsUsed, Better.Less), Better.Less, SimView.PerKill, dash: NoKill + UiText.Get(", or ") + NotCounted,
                 rate: EachKill(SimRanges.Prayer)),
-            Number("cost", Supplies, "Cost", "Supplies cost",
-                "Supplies cost: what the food, runes, ammo and potions used in an hour sell for. Prayer points have no price", 60,
+            Number("cost", Supplies, UiText.Get("Cost"), UiText.Get("Supplies cost"),
+                UiText.Get("Supplies cost: what the food, runes, ammo and potions used in an hour sell for. Prayer points have no price"), 60,
                 r => r.PerHour(Cost(r)), Better.Less, tint: (_, _) => GameStyle.TextGold, rate: EachHour(SimRanges.Cost)),
 
             // ---- Economy
-            Number("gold", Economy, "Gold", "Gold", "Coins dropped plus what the dropped items sell for, per hour", 66,
+            Number("gold", Economy, UiText.Get("Gold"), UiText.Get("Gold"), UiText.Get("Coins dropped plus what the dropped items sell for, per hour"), 66,
                 r => r.GoldPerHour, Better.More, tint: (_, _) => GameStyle.TextGold, rate: EachHour(SimRanges.Gold)),
-            Number("goldPerKill", Economy, "Gold/kill", "Gold per kill", "Gold per kill: coins and what the dropped items sell for", 66,
+            Number("goldPerKill", Economy, UiText.Get("Gold/kill"), UiText.Get("Gold per kill"), UiText.Get("Gold per kill: coins and what the dropped items sell for"), 66,
                 r => PerKill(r, r.GoldPerHour * r.Hours, Better.More), Better.More, tint: (_, _) => GameStyle.TextGold, dash: NoKill,
                 rate: EachKill(SimRanges.Gold)),
-            Number("coins", Economy, "Coins", "Coins", "Coins dropped per hour", 60, r => r.CoinsPerHour, Better.More,
+            Number("coins", Economy, UiText.Get("Coins"), UiText.Get("Coins"), UiText.Get("Coins dropped per hour"), 60, r => r.CoinsPerHour, Better.More,
                 tint: (_, _) => GameStyle.TextGold, rate: EachHour(SimRanges.Coins)),
-            Number("loot", Economy, "Loot", "Loot value", "Loot value: what the dropped items sell for, per hour", 60, r => r.LootValuePerHour,
+            Number("loot", Economy, UiText.Get("Loot"), UiText.Get("Loot value"), UiText.Get("Loot value: what the dropped items sell for, per hour"), 60, r => r.LootValuePerHour,
                 Better.More, tint: (_, _) => GameStyle.TextGold, rate: EachHour(SimRanges.Loot)),
-            Number("lootPerKill", Economy, "Loot/kill", "Loot value per kill", "Loot value per kill: what the items dropped for each kill sell for", 66,
+            Number("lootPerKill", Economy, UiText.Get("Loot/kill"), UiText.Get("Loot value per kill"), UiText.Get("Loot value per kill: what the items dropped for each kill sell for"), 66,
                 r => PerKill(r, r.LootValuePerHour * r.Hours, Better.More), Better.More, tint: (_, _) => GameStyle.TextGold, dash: NoKill,
                 rate: EachKill(SimRanges.Loot)),
-            Number("netGold", Economy, "Net gold", "Gold after supplies", "Gold after supplies: gold per hour less what the supplies used sell for", 66,
+            Number("netGold", Economy, UiText.Get("Net gold"), UiText.Get("Gold after supplies"), UiText.Get("Gold after supplies: gold per hour less what the supplies used sell for"), 66,
                 r => r.GoldPerHour - r.PerHour(Cost(r)), Better.More, tint: (_, v) => v < 0 ? SimView.Bad : GameStyle.TextGold,
                 percent: false, rate: EachHour(SimRanges.NetGold)),
-            new("bestDrop", Economy, "Best drop", "Most valuable drop", "Most valuable drop: the item that sells for the most of all that dropped", 110,
-                r => BestDrop(r)?.SellsFor ?? 0, r => BestDrop(r)?.Name ?? "none", r => BestDrop(r) != null ? GameStyle.TextPaper : GameStyle.TextDim,
+            new("bestDrop", Economy, UiText.Get("Best drop"), UiText.Get("Most valuable drop"), UiText.Get("Most valuable drop: the item that sells for the most of all that dropped"), 110,
+                r => BestDrop(r)?.SellsFor ?? 0, r => BestDrop(r)?.Name ?? UiText.Get("none"), r => BestDrop(r) != null ? GameStyle.TextPaper : GameStyle.TextDim,
                 Better.More, Percent: false, Trim: true, Unranged: Unranged.Moment),
-            Number("items", Economy, "Items", "Kinds of items dropped",
-                "Kinds of items dropped in the whole simulated time: the bank slots they need. Not per hour", 52,
+            Number("items", Economy, UiText.Get("Items"), UiText.Get("Kinds of items dropped"),
+                UiText.Get("Kinds of items dropped in the whole simulated time: the bank slots they need. Not per hour"), 52,
                 r => r.Loot.Count(l => !l.IsCurrency), Better.Neither),
 
             // ---- Experience
-            Number("xp", Experience, "XP", "Experience",
-                "Experience per hour: all combat skills together, or the skill you are training", 66, r => state.Xp(r), Better.More,
+            Number("xp", Experience, "XP", UiText.Get("Experience"),
+                UiText.Get("Experience per hour: all combat skills together, or the skill you are training"), 66, r => state.Xp(r), Better.More,
                 rate: () => state.XpRate),
-            Number("xpPerKill", Experience, "XP/kill", "Experience per kill", "Experience per kill, of the XP column", 62,
+            Number("xpPerKill", Experience, UiText.Get("XP/kill"), UiText.Get("Experience per kill"), UiText.Get("Experience per kill, of the XP column"), 62,
                 r => PerKill(r, state.Xp(r) * r.Hours, Better.More), Better.More, dash: NoKill, rate: () => SimRate.PerKill(state.XpRate.Of)),
         };
         foreach (string id in SimEngine.CombatSkills)
         {
             string skill = state.Skills.FirstOrDefault(k => k.Id == id).Name ?? id[(id.IndexOf(':') + 1)..];
-            columns.Add(Number(SkillPrefix + id, Experience, skill, skill + " XP", $"{skill} XP per hour", 66,
+            columns.Add(Number(SkillPrefix + id, Experience, skill, skill + " XP", UiText.Format($"{skill} XP per hour"), 66,
                 r => r.PerHour(r.Xp.GetValueOrDefault(id)), Better.More, rate: EachHour(SimRanges.XpOf(id))));
         }
         columns.AddRange(new[]
         {
             // ---- Dungeons
-            Number("runs", Dungeons, "Runs", "Dungeon runs", "Whole runs of the dungeon per hour", 52,
-                r => r.Target.IsDungeon ? r.PerHour(r.DungeonRuns) : null, Better.More, dash: "for a fight that is not a dungeon",
+            Number("runs", Dungeons, UiText.Get("Runs"), UiText.Get("Dungeon runs"), UiText.Get("Whole runs of the dungeon per hour"), 52,
+                r => r.Target.IsDungeon ? r.PerHour(r.DungeonRuns) : null, Better.More, dash: UiText.Get("for a fight that is not a dungeon"),
                 rate: EachHour(SimRanges.Runs)),
-            Number("runTime", Dungeons, "Run time", "Time per run", "Game time for each run of the dungeon, deaths included", 66,
+            Number("runTime", Dungeons, UiText.Get("Run time"), UiText.Get("Time per run"), UiText.Get("Game time for each run of the dungeon, deaths included"), 66,
                 r => PerRun(r, r.Hours * 3600, Better.Less), Better.Less, SimText.Clock, dash: NoRun, rate: EachRun(SimRanges.Seconds)),
-            Number("deathsPerRun", Dungeons, "Deaths/run", "Deaths per run", "Deaths per run: times you die for each run of the dungeon", 72,
+            Number("deathsPerRun", Dungeons, UiText.Get("Deaths/run"), UiText.Get("Deaths per run"), UiText.Get("Deaths per run: times you die for each run of the dungeon"), 72,
                 r => PerRun(r, r.Deaths, Better.Less), Better.Less, SimView.PerKill, dash: NoRun, rate: EachRun(SimRanges.Deaths)),
-            Number("goldPerRun", Dungeons, "Gold/run", "Gold per run", "Gold per run: coins and what the dropped items sell for", 66,
+            Number("goldPerRun", Dungeons, UiText.Get("Gold/run"), UiText.Get("Gold per run"), UiText.Get("Gold per run: coins and what the dropped items sell for"), 66,
                 r => PerRun(r, r.GoldPerHour * r.Hours, Better.More), Better.More, tint: (_, _) => GameStyle.TextGold, dash: NoRun,
                 rate: EachRun(SimRanges.Gold)),
 
             // ---- Time
             // How long a fight was simulated says how it was run (the time asked, Go on until, supplies From bank, a fight that
             // had to stop), not how good a setup is: neither way better, so never coloured (issue #67).
-            Number("fought", Time, "Fought", "Time simulated",
-                "The game time this fight was simulated for: less than asked when it had to stop", 62,
+            Number("fought", Time, UiText.Get("Fought"), UiText.Get("Time simulated"),
+                UiText.Get("The game time this fight was simulated for: less than asked when it had to stop"), 62,
                 r => r.Hours * 3600, Better.Neither, SimText.Clock),
-            Number("simTime", Time, "Sim time", "Time it took to simulate", "Real seconds this fight took to simulate", 62,
-                r => r.RealMilliseconds / 1000, Better.Neither, s => $"{s:0.0}s", (_, _) => GameStyle.TextGrey),
+            Number("simTime", Time, UiText.Get("Sim time"), UiText.Get("Time it took to simulate"), UiText.Get("Real seconds this fight took to simulate"), 62,
+                r => r.RealMilliseconds / 1000, Better.Neither, s => UiText.Format($"{s:0.0}s"), (_, _) => GameStyle.TextGrey),
         });
         return columns;
     }

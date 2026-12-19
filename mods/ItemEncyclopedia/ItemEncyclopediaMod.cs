@@ -305,7 +305,7 @@ public class ItemEncyclopediaMod : IMod
         _view?.Release();
         _window?.Free();
         Vector2? at = _settings is { X: { } x, Y: { } y } ? new Vector2(x, y) : null;
-        _window = new GameWindow(_ctx.Tree, "Item Encyclopedia", ShownScale(), at, canMinimise: true, minimised: _settings.Minimised);
+        _window = new GameWindow(_ctx.Tree, UiText.Get("Item Encyclopedia"), ShownScale(), at, canMinimise: true, minimised: _settings.Minimised);
         _window.CloseRequested += Close;
         _window.MinimisedChanged += minimised =>
         {
@@ -413,7 +413,7 @@ public class ItemEncyclopediaMod : IMod
             ExpandIcon = true,
             IconAlignment = HorizontalAlignment.Center,
             ToggleMode = true,
-            TooltipText = "Item Encyclopedia: every item, what it does and where it comes from (F9)",
+            TooltipText = UiText.Get("Item Encyclopedia: every item, what it does and where it comes from (F9)"),
         };
         _stripButton.Toggled += open =>
         {

@@ -1,0 +1,17 @@
+{
+  "M": " Mn",
+  "K": " B",
+  "[color=#b5b5b5]Per hour (estimate)": "[color=#b5b5b5]Bir saatte (tahmini)",
+  "/hr": "/sa.",
+  "\nSkill XP: [color={0}]{1}[/color]": "\nBeceri XP’si: [color={0}]{1}[/color]",
+  "\nSell value: [color={0}]{1} {2}[/color]": "\nSatış değeri: [color={0}]{1} {2}[/color]",
+  "\n\n[color={0}]One every {1:0.##}s": "\n\n[color={0}]İşlem başına {1:0.##} sn.",
+  ", {0:P0} success": ", başarı olasılığı {0:P0}",
+  "\n[color={0}]Not enough materials[/color]": "\n[color={0}]Malzeme yetersiz[/color]",
+  "\n[color={0}]Materials for less than a minute[/color]": "\n[color={0}]Malzemeler bir dakika dolmadan tükenir[/color]",
+  "\n[color={0}]Materials for {1}[/color]": "\n[color={0}]Malzemelerle {1} üretim yapabilirsin[/color]",
+  "\n[color={0}]Most XP per hour in this list[/color]": "\n[color={0}]Bu listede saatte en çok XP veren tarif[/color]",
+  "{0:N0}h": "{0:N0} sa.",
+  "{0}h {1}m": "{0} sa. {1} dk.",
+  "{0}m": "{0} dk."
+}

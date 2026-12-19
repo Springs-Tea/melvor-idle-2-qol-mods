@@ -13,9 +13,9 @@ public sealed partial class AwaySummaryMod
 {
     // The column's own title. Not the game's "Welcome Back!": that is the game's window after a restart, and
     // the guides tell the player the two apart.
-    const string Heading = "While You Were Away";
+    static readonly string Heading = UiText.Get("While You Were Away");
     // A heading of the mod's own over the stops and defeats, which the game keeps in its event log.
-    const string EventsHeading = "Event Log";
+    static readonly string EventsHeading = UiText.Get("Event Log");
     // How long a new window may take to be laid out before it is measured anyway (see Settle).
     const ulong SettleLimitMs = 1000;
 
@@ -60,7 +60,7 @@ public sealed partial class AwaySummaryMod
             Icon = GameStyle.Icon("history") ?? GameStyle.Icon("GuideBook"),
             ExpandIcon = true,
             IconAlignment = HorizontalAlignment.Center,
-            TooltipText = "Away Summary: what changed while you were away",
+            TooltipText = UiText.Get("Away Summary: what changed while you were away"),
             ToggleMode = true,
         };
         _button.Toggled += open => Guard(() => { if (open) Open(); else Close(); });
@@ -142,7 +142,7 @@ public sealed partial class AwaySummaryMod
         Vector2? at = !_shownPreview && _settings is { X: { } x, Y: { } y } ? new Vector2(x, y) : null;
         ReleaseWindow();
         // Folded or open from the start, as ItemEncyclopediaMod.Build does.
-        var window = _window = new GameWindow(_ctx.Tree, "Away Summary", scale, at,
+        var window = _window = new GameWindow(_ctx.Tree, UiText.Get("Away Summary"), scale, at,
             canMinimise: true, minimised: folded, bottomInset: _inset);
         BuildBody(window, _shown, _shownPreview);
         window.CloseRequested += Close;
@@ -281,7 +281,7 @@ public sealed partial class AwaySummaryMod
     {
         GameStyle style = window.Style;
         window.Body.AddChild(style.Column(Heading, out var body));
-        if (summary == null) body.AddChild(style.Text("No away summary yet.", GameStyle.TextGrey));
+        if (summary == null) body.AddChild(style.Text(UiText.Get("No away summary yet."), GameStyle.TextGrey));
         else
         {
             body.AddChild(Stat(style, style.Picture(GameStyle.Icon("TimeInterval_48"), 16),
@@ -308,14 +308,14 @@ public sealed partial class AwaySummaryMod
             }
         }
 
-        window.Body.AddChild(style.Column("Settings", out var settings));
-        var enabled = style.TickBox("Away summaries", _settings.Enabled);
+        window.Body.AddChild(style.Column(UiText.Get("Settings"), out var settings));
+        var enabled = style.TickBox(UiText.Get("Away summaries"), _settings.Enabled);
         settings.AddChild(enabled);
         var minutes = style.GoalBox();
         minutes.MinValue = 1;
         minutes.MaxValue = MaxMinutes;
         minutes.Value = _settings.MinutesAway;
-        var caption = style.Text("Minutes away");
+        var caption = style.Text(UiText.Get("Minutes away"));
         caption.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         settings.AddChild(Stat(style, caption, minutes));
         if (preview) return;
@@ -334,7 +334,7 @@ public sealed partial class AwaySummaryMod
         try
         {
             // OfflineSnapshotModal formats milliseconds through the game's localized numbertime formatter.
-            string format = sentence ? "[center][b]You were away for {0:numbertime(ms):auto}[/b][/center]"
+            string format = sentence ? UiText.Get("[center][b]You were away for {0:numbertime(ms):auto}[/b][/center]")
                 : "{0:numbertime(ms):auto}";
             return new LocalizedString(format).Format(elapsed.TotalMilliseconds);
         }
@@ -421,7 +421,7 @@ public sealed partial class AwaySummaryMod
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         // The same sign as the game's rows: its "+{0:N0}" for a gain, and {0:N0} of the negative number for a loss.
-        string amount = (change.Amount > 0 ? "+" : "") + change.Amount.ToString("N0");
+        string amount = (change.Amount > 0 ? "+" : "") + change.Amount.ToString("N0", UiText.Culture);
         return Stat(style, style.Picture(change.Icon, 20), label, style.Text(amount, GameStyle.TextPaper, 14, GameStyle.Bold));
     }
 
@@ -435,7 +435,7 @@ public sealed partial class AwaySummaryMod
         top.AddChild(Wrapped(style, style.Text(note.Title)));
         lines.AddChild(top);
         if (note.Detail is { } detail) lines.AddChild(Small(style, detail));
-        lines.AddChild(Small(style, $"{TimeText(note.At)} after you left"));
+        lines.AddChild(Small(style, UiText.Format($"{TimeText(note.At)} after you left")));
         return Stat(style, lines);
     }
 

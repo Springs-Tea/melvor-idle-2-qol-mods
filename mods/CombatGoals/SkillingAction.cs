@@ -37,7 +37,7 @@ sealed class SkillingAction(ModContext ctx)
 
     // The words after the time. The footer writes "42m 39s left to Level 45" and "23h 22m 14s until Rune Essence
     // depleted"; the skill's page heads the stop with "Stop Condition:".
-    internal const string Words = "until Stop Condition";
+    internal static readonly string Words = UiText.Get("until Stop Condition");
 
     // Private members of the game's views: what the footer shows and where, the stop panel's text, and the
     // footer's time-to-level formatter.
@@ -363,7 +363,7 @@ sealed class SkillingAction(ModContext ctx)
             _row.CustomMinimumSize = new Vector2(_widest, 0);
             _dirty = true;
         }
-        string tooltip = (stopText == "" ? "" : stopText + "\n") + $"{time} until the stop ends the action, at the recent pace.";
+        string tooltip = (stopText == "" ? "" : stopText + "\n") + UiText.Format($"{time} until the stop ends the action, at the recent pace.");
         if (_tag!.TooltipText != tooltip) _tag.TooltipText = tooltip;
         if (!_wanted || name.IsVisibleInTree() != _nameShown) _dirty = true;
         _wanted = true;

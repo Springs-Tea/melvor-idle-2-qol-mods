@@ -63,7 +63,7 @@ sealed class BonusList
         _picker.FitToLongestItem = false;
         _picker.FocusMode = Control.FocusModeEnum.None;
         _picker.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _picker.TooltipText = "Show the bonuses of another one on this page";
+        _picker.TooltipText = UiText.Get("Show the bonuses of another one on this page");
         _picker.AddThemeConstantOverride("icon_max_width", _s.Px(16));
         _picker.GetPopup().AddThemeConstantOverride("icon_max_width", _s.Px(20));
         _picker.ItemSelected += index => choose((int)index);
@@ -137,7 +137,7 @@ sealed class BonusList
             if (quiet) continue;
             var box = _s.Spaced(new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass }, 2);
             foreach (Source source in stat.Sources) box.AddChild(Line(source.Icon, source.Name, source.Text, false));
-            if (stat.Other) box.AddChild(Line(null, "Other", "", true));
+            if (stat.Other) box.AddChild(Line(null, UiText.Get("Other"), "", true));
             _rows.AddChild(box);
         }
     }
@@ -240,7 +240,7 @@ sealed class BonusList
         // Without a picture the place stays, empty: the names of all lines start in one column.
         line.AddChild(_s.Picture(icon, 20));
         Label what = Clipped(_s.Text(name, other ? GameStyle.TextDim : (Color?)null));
-        what.TooltipText = other ? "The bonuses listed here do not add up to the total. The game names no source for the rest." : name;
+        what.TooltipText = other ? UiText.Get("The bonuses listed here do not add up to the total. The game names no source for the rest.") : name;
         line.AddChild(what);
         Label number = _s.Text(value, GameStyle.TextWhite, 14, GameStyle.Bold);
         number.HorizontalAlignment = HorizontalAlignment.Right;

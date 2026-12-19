@@ -138,11 +138,11 @@ sealed class Catalog
 {
     public static readonly string[] SortNames =
     {
-        "Game order", "Name (A-Z)", "Name (Z-A)", "Level (low first)", "Level (high first)",
-        "Sell price (high first)", "Sell price (low first)", "Owned (most first)",
+        UiText.Get("Game order"), UiText.Get("Name (A-Z)"), UiText.Get("Name (Z-A)"), UiText.Get("Level (low first)"), UiText.Get("Level (high first)"),
+        UiText.Get("Sell price (high first)"), UiText.Get("Sell price (low first)"), UiText.Get("Owned (most first)"),
     };
 
-    public static readonly string[] SkillModes = { "Any", "Gives it", "Uses it", "Tools" };
+    public static readonly string[] SkillModes = { UiText.Get("Any"), UiText.Get("Gives it"), UiText.Get("Uses it"), UiText.Get("Tools") };
 
     public readonly List<Entry> Items = new();
     public readonly Dictionary<Item, Entry> ByItem = new(ReferenceEqualityComparer.Instance);
@@ -226,7 +226,7 @@ sealed class Catalog
         foreach (string id in TypeOrder.Concat(typeNames.Keys.Where(k => !TypeOrder.Contains(k) && k != Material).OrderBy(k => typeNames[k], StringComparer.OrdinalIgnoreCase)).Append(Material))
             // A kind is pictured by the first item of it in the game's order: a sword for the weapons, a log for the materials.
             if (typeNames.TryGetValue(id, out string? name))
-                Types.Add(new Choice(id, name, Items.FirstOrDefault(e => e.Types.Contains(id))?.Item.Icon, TypeTips.GetValueOrDefault(id, "Goes on a skill's tool belt")));
+                Types.Add(new Choice(id, name, Items.FirstOrDefault(e => e.Types.Contains(id))?.Item.Icon, TypeTips.GetValueOrDefault(id, UiText.Get("Goes on a skill's tool belt"))));
         foreach (EquipmentType slot in slotTypes)
             if (Items.Any(e => ReferenceEquals(e.Slot, slot))) Slots.Add(new Choice(slot.Id, slot.DisplayName.Text, slot.Icon));
         foreach (CombatStyle style in _styles)
@@ -246,11 +246,11 @@ sealed class Catalog
     // What each kind means, for the pointer: the kinds are this mod's words for what the game calls capabilities.
     static readonly Dictionary<string, string> TypeTips = new()
     {
-        ["weapon"] = "Held to attack with", ["armour"] = "Worn for protection: helmets, bodies, legs, boots, gloves, capes and shields",
-        ["jewellery"] = "Rings and amulets", ["ammo"] = "Shot or thrown by a ranged weapon", ["food"] = "Eaten in combat to heal",
-        ["chest"] = "Opened in the bank for what is inside: chests, packs, gifts", ["bones"] = "Buried in the bank for prayer points",
-        ["trap"] = "Set in Hunting", ["bait"] = "Used in Fishing", ["compost"] = "Spread on a farming plot",
-        ["outfit"] = "Clothes that go on a skill's tool belt", [Material] = "Made, sold or spent, but not worn or used by itself: ores, logs, bars, runes, seeds",
+        ["weapon"] = UiText.Get("Held to attack with"), ["armour"] = UiText.Get("Worn for protection: helmets, bodies, legs, boots, gloves, capes and shields"),
+        ["jewellery"] = UiText.Get("Rings and amulets"), ["ammo"] = UiText.Get("Shot or thrown by a ranged weapon"), ["food"] = UiText.Get("Eaten in combat to heal"),
+        ["chest"] = UiText.Get("Opened in the bank for what is inside: chests, packs, gifts"), ["bones"] = UiText.Get("Buried in the bank for prayer points"),
+        ["trap"] = UiText.Get("Set in Hunting"), ["bait"] = UiText.Get("Used in Fishing"), ["compost"] = UiText.Get("Spread on a farming plot"),
+        ["outfit"] = UiText.Get("Clothes that go on a skill's tool belt"), [Material] = UiText.Get("Made, sold or spent, but not worn or used by itself: ores, logs, bars, runes, seeds"),
     };
     const string Material = "material";
 
@@ -268,9 +268,9 @@ sealed class Catalog
             entry.Level = Math.Max(entry.Level, LevelOf(worn.Requirements));
             // The game names the slot, not the family: a ring and an amulet are told by the slot's id.
             if (weapon != null) Is("weapon", WeaponCapability.TypeDisplayName);
-            else if (worn.AmmoType != null || worn.Type?.LocalId == "Ammo") Is("ammo", "Ammo");
-            else if (worn.Type?.LocalId is "Ring" or "Amulet") Is("jewellery", "Jewellery");
-            else Is("armour", "Armour");
+            else if (worn.AmmoType != null || worn.Type?.LocalId == "Ammo") Is("ammo", UiText.Get("Ammo"));
+            else if (worn.Type?.LocalId is "Ring" or "Amulet") Is("jewellery", UiText.Get("Jewellery"));
+            else Is("armour", UiText.Get("Armour"));
             entry.Styles.UnionWith(StylesOf(worn, weapon));
             if (combatTag != null) entry.ToolFor.Add(combatTag);
         }
@@ -281,24 +281,24 @@ sealed class Catalog
             ToolbeltSlotCategory? category = belt.FitsInSlot.Category;
             // The clothes of a skill sit in categories named like the equipment slots: one kind, told apart by slot.
             EquipmentType? asSlot = category == null ? null : slotTypes.FirstOrDefault(s => s.LocalId == category.LocalId);
-            if (asSlot != null) { Is("outfit", "Skilling outfit"); entry.Slot ??= asSlot; }
+            if (asSlot != null) { Is("outfit", UiText.Get("Skilling outfit")); entry.Slot ??= asSlot; }
             else if (category != null) Is("belt:" + category.Id, Spaced(category.DisplayName.Text));
-            else Is("belt", "Tool belt");
+            else Is("belt", UiText.Get("Tool belt"));
             foreach (ToolbeltEquippingComponent component in BeltsFor(belt.FitsInSlot))
                 entry.ToolFor.Add(component.Entity.Id);
         }
         if (item.Capabilities.TryGet(out FoodCapability? _)) Is("food", FoodCapability.TypeDisplayName);
         if (item.Capabilities.TryGet(out OpenableCapability? chest))
         {
-            Is("chest", "Chest");
+            Is("chest", UiText.Get("Chest"));
             entry.Level = Math.Max(entry.Level, LevelOf(chest?.Requirements));
         }
-        if (item.Capabilities.TryGet(out BuryCapability? _)) Is("bones", "Bones");
+        if (item.Capabilities.TryGet(out BuryCapability? _)) Is("bones", UiText.Get("Bones"));
         if (item.Capabilities.TryGet(out HuntingTrapCapability? _)) Is("trap", HuntingTrapCapability.TypeDisplayName);
         if (item.Capabilities.TryGet(out FishingBaitCapability? _)) Is("bait", FishingBaitCapability.TypeDisplayName);
         if (item.Capabilities.TryGet(out CompostCapability? _)) Is("compost", CompostCapability.TypeDisplayName);
         // Nothing the game can do with it but make, sell or spend it: ores, logs, bars, runes, seeds.
-        if (entry.Types.Count == 0) Is(Material, "Material");
+        if (entry.Types.Count == 0) Is(Material, UiText.Get("Material"));
     }
 
     // One of the game's categories is written without its space ("SightingsLog").

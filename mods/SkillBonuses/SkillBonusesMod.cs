@@ -22,7 +22,7 @@ namespace SkillBonuses;
 /// </summary>
 public partial class SkillBonusesMod : IMod
 {
-    const string Title = "Skill Bonuses";
+    static readonly string Title = UiText.Get("Skill Bonuses");
 
     sealed class Settings
     {
@@ -155,7 +155,7 @@ public partial class SkillBonusesMod : IMod
         _list.SetChoices(_choices, index);
         var labels = LabelsFor(choice, out bool copied);
         _list.Show(labels, choice.Panel, pageText: !copied, labels.Count == 0
-            ? "The game has not filled in these stats yet. Rest the pointer on the card's stats icon once, and they are shown here."
+            ? UiText.Get("The game has not filled in these stats yet. Rest the pointer on the card's stats icon once, and they are shown here.")
             : null);
         _list.Fit(_ctx.Tree.Root.GetVisibleRect().Size.Y - FooterHeight());
     }
@@ -299,7 +299,7 @@ public partial class SkillBonusesMod : IMod
                 ExpandIcon = true,
                 IconAlignment = HorizontalAlignment.Center,
                 ToggleMode = true,
-                TooltipText = "Skill Bonuses: every bonus of this skill page, and where each one comes from",
+                TooltipText = UiText.Get("Skill Bonuses: every bonus of this skill page, and where each one comes from"),
                 // The words on the game's own dark tooltip panel, as in the mods' windows.
                 Theme = new GameStyle().TooltipTheme(),
             };

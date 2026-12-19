@@ -1,5 +1,6 @@
 COMBAT GOALS {version}
 for Melvor Idle 2 (tested on 0.11.6-alpha.1), needs Melvor Mod Loader
+Player guides: README.tr.md (Turkish), README.es.md (Spanish)
 
 The game's footer tells you how long a skill takes to reach a level goal, but only for one skill.
 Combat trains several at once. This adds a small window that measures the XP per hour of every

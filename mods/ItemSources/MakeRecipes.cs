@@ -111,7 +111,7 @@ sealed class MakeRecipes
 
     public MakeStep Read(INamespacedObject material, HashSet<ICraftingRecipe> selected, MakeInputs inputs)
     {
-        if (material is not Item item) return new("Currency", []);
+        if (material is not Item item) return new(UiText.Get("Currency"), []);
         var sources = _index.For(item)?.Sources ?? [];
         var notes = new List<MakeNote>();
         // Of several recipes: the one selected in its skill, else one that always gives the item (a chance
@@ -135,21 +135,21 @@ sealed class MakeRecipes
                         notes.AddRange(Unmet(inputs, t.Requirements, t.AccessRequirements, t.Category?.Requirements));
                     shown++;
                 }
-                if (group.Count() > room) notes.Add(new($"and {group.Count() - room:N0} more"));
+                if (group.Count() > room) notes.Add(new(UiText.Format($"and {group.Count() - room:N0} more")));
             }
-            if (elsewhere > 0) notes.Add(new($"and {elsewhere:N0} more elsewhere"));
+            if (elsewhere > 0) notes.Add(new(UiText.Format($"and {elsewhere:N0} more elsewhere")));
             // In the words of Item Sources' own "Found in" list.
-            notes.Insert(0, new(places.Count == 0 ? "Nothing in the game's data gives this item." : "Get this item separately."));
-            return FromFooter(places.FirstOrDefault()?.Group ?? "Items", sources.Select(r => r.Owner));
+            notes.Insert(0, new(places.Count == 0 ? UiText.Get("Nothing in the game's data gives this item.") : UiText.Get("Get this item separately.")));
+            return FromFooter(places.FirstOrDefault()?.Group ?? UiText.Get("Items"), sources.Select(r => r.Owner));
         }
 
         string skill = _lines.SkillOf(pick);
         bool gathered = pick is WoodcuttingRecipe or MiningRecipe or FishingRecipe;
         // The bottom bar's rate for a gathered item is the same whichever rock, tree or spot gives it.
         if (choices.Count > 1 && !gathered)
-            notes.Add(new(selected.Contains(pick) ? $"The recipe selected in {skill}, one of {choices.Count:N0}."
-                : $"One of {choices.Count:N0} recipes. The plan follows the one you select in " +
-                  string.Join(" or ", choices.Select(_lines.SkillOf).Distinct()) + "."));
+            notes.Add(new(selected.Contains(pick) ? UiText.Format($"The recipe selected in {skill}, one of {choices.Count:N0}.")
+                : UiText.Format($"One of {choices.Count:N0} recipes. The plan follows the one you select in ") +
+                  string.Join(UiText.Get(" or "), choices.Select(_lines.SkillOf).Distinct()) + "."));
         var category = (pick as IMilestone)?.Category;
         var unmet = Unmet(inputs, pick.Requirements, pick.DisplayRequirements, category?.Requirements, category?.DisplayRequirements);
         notes.AddRange(unmet);
@@ -171,21 +171,21 @@ sealed class MakeRecipes
                 stats = crop.Stats;
                 // One plot's harvest and growing time, planting after planting: more plots of it are faster.
                 notes.Add(new(inputs.Read(() => crop.Stats.Regrows.Value) > 0
-                    ? "Time for one plot, one harvest after another. Regrowth is not counted."
-                    : "Time for one plot, one harvest after another."));
+                    ? UiText.Get("Time for one plot, one harvest after another. Regrowth is not counted.")
+                    : UiText.Get("Time for one plot, one harvest after another.")));
                 break;
             }
         }
         else stats = active?.Stats;
         if (stats == null)
         {
-            notes.Add(new(pick is FarmingRecipe ? "No plot has this crop. Select it on a plot to plan it."
-                : "This recipe is not planned. Get this item separately."));
+            notes.Add(new(pick is FarmingRecipe ? UiText.Get("No plot has this crop. Select it on a plot to plan it.")
+                : UiText.Get("This recipe is not planned. Get this item separately.")));
             return Step();
         }
         if (stats is CookingActionStats cooking && inputs.Read(() => cooking.SuccessChance.Value) < 1)
         {
-            notes.Add(new("Cooking can fail. There is no guaranteed quantity to plan."));
+            notes.Add(new(UiText.Get("Cooking can fail. There is no guaranteed quantity to plan.")));
             return Step();
         }
 
@@ -200,13 +200,13 @@ sealed class MakeRecipes
                 if (product.Item == item && product.Chance >= 1) yield = checked(yield + product.Quantity);
         if (yield <= 0)
         {
-            notes.Add(new("This recipe has no guaranteed output for this item."));
+            notes.Add(new(UiText.Get("This recipe has no guaranteed output for this item.")));
             return Step();
         }
 
         if (stats.ItemCost == null && stats.CurrencyCost == null)
         {
-            notes.Add(new("Recipe costs are unavailable. Get this item separately."));
+            notes.Add(new(UiText.Get("Recipe costs are unavailable. Get this item separately.")));
             return Step();
         }
         var costs = new List<MakeCost>();
@@ -215,7 +215,7 @@ sealed class MakeRecipes
         foreach (var cost in Values(stats.CurrencyCost, inputs))
             if (cost.Quantity > 0) costs.Add(new(cost.Currency, cost.Quantity));
 
-        if (costs.Count == 0) notes.Add(new("No materials are needed for this recipe."));
+        if (costs.Count == 0) notes.Add(new(UiText.Get("No materials are needed for this recipe.")));
 
         const double ms = TimeSpan.MillisecondsPerSecond;
         if (stats is HerbloreActionStats h && active is ActiveHerbloreRecipe potion)

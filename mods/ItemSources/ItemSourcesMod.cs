@@ -336,19 +336,19 @@ public partial class ItemSourcesMod : IMod
 
         var head = _style.Spaced(new HBoxContainer(), 8);
         head.AddChild(_style.Text(item.DisplayName.GetPluralText(1), GameStyle.TextWhite, 16, GameStyle.Bold));
-        head.AddChild(_style.NoteTag(found ? "Found in" : "Used in"));
+        head.AddChild(_style.NoteTag(found ? UiText.Get("Found in") : UiText.Get("Used in")));
         column.AddChild(head);
         column.AddChild(_style.FadingLine());
 
         if (index == null)
         {
-            column.AddChild(_style.Text(_indexFailed ? "The game's data could not be read: see MelvorModLoader.log." : "Reading the game's data...", GameStyle.TextGrey, 14));
+            column.AddChild(_style.Text(_indexFailed ? UiText.Get("The game's data could not be read: see MelvorModLoader.log.") : UiText.Get("Reading the game's data..."), GameStyle.TextGrey, 14));
             return tip;
         }
         List<ItemRef> refs = (found ? index.For(item)?.Sources : index.For(item)?.Uses) ?? new List<ItemRef>();
         if (refs.Count == 0)
         {
-            column.AddChild(_style.Text(found ? "Nothing in the game's data gives this item." : "Nothing in the game's data uses this item.", GameStyle.TextGrey, 14));
+            column.AddChild(_style.Text(found ? UiText.Get("Nothing in the game's data gives this item.") : UiText.Get("Nothing in the game's data uses this item."), GameStyle.TextGrey, 14));
             return tip;
         }
 
@@ -367,11 +367,11 @@ public partial class ItemSourcesMod : IMod
                 inGroup = 0;
                 int total = counts[group];
                 groupIcon = GameStyle.Icon(group.Replace(" ", ""));
-                column.AddChild(GroupTitle(total > MaxPerGroup ? $"{group}  ({total})" : group, groupIcon, written == 0));
+                column.AddChild(GroupTitle(total > MaxPerGroup ? $"{UiText.Get(group)}  ({total})" : UiText.Get(group), groupIcon, written == 0));
             }
             if (++inGroup > MaxPerGroup)
             {
-                if (inGroup == MaxPerGroup + 1) column.AddChild(_style.Text($"and {counts[group] - MaxPerGroup} more", GameStyle.TextDim, 12));
+                if (inGroup == MaxPerGroup + 1) column.AddChild(_style.Text(UiText.Format($"and {counts[group] - MaxPerGroup} more"), GameStyle.TextDim, 12));
                 continue;
             }
             written++;
@@ -403,7 +403,7 @@ public partial class ItemSourcesMod : IMod
             }
             column.AddChild(row);
         }
-        if (leftOut > 0) column.AddChild(_style.Text($"and {leftOut} more elsewhere", GameStyle.TextDim, 12));
+        if (leftOut > 0) column.AddChild(_style.Text(UiText.Format($"and {leftOut} more elsewhere"), GameStyle.TextDim, 12));
         // A list the pointer can rest on is in the way of what lies under it, like any window.
         if (_tipHasMore)
         {
@@ -482,7 +482,7 @@ public partial class ItemSourcesMod : IMod
             // One quiet line at the foot of the game's tooltip, so the key can be found.
             if (_gameTipPanel.GetParent() is BoxContainer box && box.GetNodeOrNull("ItemSourcesHint") == null)
             {
-                _gameTipHint = _style.Text("Alt: keep this open", GameStyle.TextDim, 11);
+                _gameTipHint = _style.Text(UiText.Get("Alt: keep this open"), GameStyle.TextDim, 11);
                 _gameTipHint.Name = "ItemSourcesHint";
                 _gameTipHint.HorizontalAlignment = HorizontalAlignment.Right;
                 _gameTipHint.MouseFilter = Control.MouseFilterEnum.Ignore;
@@ -537,7 +537,7 @@ public partial class ItemSourcesMod : IMod
         copy.ShowOpenableCapability = original.ShowOpenableCapability;
         copy.CustomMinimumSize = original.CustomMinimumSize;
         column.AddChild(copy);
-        Label hint = _style.Text("Kept open  ·  Alt or Esc closes", GameStyle.TextDim, 11);
+        Label hint = _style.Text(UiText.Get("Kept open  ·  Alt or Esc closes"), GameStyle.TextDim, 11);
         hint.HorizontalAlignment = HorizontalAlignment.Right;
         hint.MouseFilter = Control.MouseFilterEnum.Ignore;
         column.AddChild(hint);

@@ -30,7 +30,7 @@ public class RecipeRatesMod : IMod
 {
     const string LabelName = "RecipeRatesLabel";
     // Our block in a tooltip starts with this, which is how it is found again.
-    const string Marker = "[color=#b5b5b5]Per hour (estimate)";
+    static readonly string Marker = UiText.Get("[color=#b5b5b5]Per hour (estimate)");
     // The game's own colours for gains, losses and highlighted words in its tooltips and footer.
     const string Gain = "green", Loss = "#ff4500", Quiet = "#b5b5b5";
     static readonly string Highlight = "#" + GameStyle.Highlight.ToHtml(false);
@@ -178,7 +178,7 @@ public class RecipeRatesMod : IMod
             Label number = _style.Text("", GameStyle.TextPaper, Math.Max(10, size - 2), GameStyle.SemiBold);
             number.Name = "Number";
             number.MouseFilter = Control.MouseFilterEnum.Ignore;
-            Label unit = _style.Text("/hr", GameStyle.TextDim, Math.Max(9, size - 3));
+            Label unit = _style.Text(UiText.Get("/hr"), GameStyle.TextDim, Math.Max(9, size - 3));
             unit.Name = "Unit";
             unit.MouseFilter = Control.MouseFilterEnum.Ignore;
             line.AddChild(number);
@@ -258,33 +258,33 @@ public class RecipeRatesMod : IMod
         double perHour = rates.RewardsPerHour;
         var sb = new StringBuilder();
         sb.Append('\n').Append(Marker).Append("[/color]");
-        sb.Append($"\nSkill XP: [color={Gain}]{Rates.Number(rates.XpPerHour)}[/color]");
+        sb.Append(UiText.Format($"\nSkill XP: [color={Gain}]{Rates.Number(rates.XpPerHour)}[/color]"));
         foreach (Rates.Line made in rates.Made)
             sb.Append($"\n{made.Name}: [color={Gain}]+{Rates.Number(made.PerReward * perHour)}[/color]");
         foreach (Rates.Line used in rates.Used)
             sb.Append($"\n{used.Name}: [color={Loss}]{Rates.Number(used.PerReward * perHour)}[/color]");
         if (rates.SellValuePerHour >= 1)
-            sb.Append($"\nSell value: [color={Highlight}]{Rates.Number(rates.SellValuePerHour)} {rates.SellCurrency}[/color]");
+            sb.Append(UiText.Format($"\nSell value: [color={Highlight}]{Rates.Number(rates.SellValuePerHour)} {rates.SellCurrency}[/color]"));
 
-        sb.Append($"\n\n[color={Quiet}]One every {rates.SecondsPerReward:0.##}s");
-        if (rates.Success < 0.9995) sb.Append($", {rates.Success:P0} success");
+        sb.Append(UiText.Format($"\n\n[color={Quiet}]One every {rates.SecondsPerReward:0.##}s"));
+        if (rates.Success < 0.9995) sb.Append(UiText.Format($", {rates.Success:P0} success"));
         sb.Append("[/color]");
 
         // Whole minutes: the bank changes with every item made, and a line that ticks would redraw the
         // tooltip all the time.
         if (_bank != null && rates.SecondsOfMaterials(_bank) is { } seconds)
-            sb.Append(seconds <= 0 ? $"\n[color={Loss}]Not enough materials[/color]"
-                    : seconds < 60 ? $"\n[color={Quiet}]Materials for less than a minute[/color]"
-                    : $"\n[color={Quiet}]Materials for {Whole(seconds)}[/color]");
-        if (isBest) sb.Append($"\n[color={Highlight}]Most XP per hour in this list[/color]");
+            sb.Append(seconds <= 0 ? UiText.Format($"\n[color={Loss}]Not enough materials[/color]")
+                    : seconds < 60 ? UiText.Format($"\n[color={Quiet}]Materials for less than a minute[/color]")
+                    : UiText.Format($"\n[color={Quiet}]Materials for {Whole(seconds)}[/color]"));
+        if (isBest) sb.Append(UiText.Format($"\n[color={Highlight}]Most XP per hour in this list[/color]"));
         return sb.ToString();
     }
 
     static string Whole(double seconds)
     {
-        if (seconds >= 100 * 3600) return $"{seconds / 3600:N0}h";
+        if (seconds >= 100 * 3600) return UiText.Format($"{seconds / 3600:N0}h");
         var t = TimeSpan.FromSeconds(seconds);
-        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m";
+        return t.TotalHours >= 1 ? UiText.Format($"{(int)t.TotalHours}h {t.Minutes}m") : UiText.Format($"{t.Minutes}m");
     }
 
 #if DEVTOOLS

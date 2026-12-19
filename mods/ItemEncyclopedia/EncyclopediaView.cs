@@ -135,23 +135,23 @@ sealed class EncyclopediaView
     Control BuildBar()
     {
         var bar = _s.Spaced(new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass }, 8);
-        _search = _s.SearchBox("Search by name or description...");
+        _search = _s.SearchBox(UiText.Get("Search by name or description..."));
         _search.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _search.Text = Q.Search;
 
         _search.TextChanged += text => { Q.Search = text; _state.Scroll = 0; Changed(); };
         bar.AddChild(_search);
 
-        bar.AddChild(Caption("Sort by"));
+        bar.AddChild(Caption(UiText.Get("Sort by")));
         OptionButton sort = _s.Dropdown();
-        sort.TooltipText = "The order of the list";
+        sort.TooltipText = UiText.Get("The order of the list");
         foreach (string name in Catalog.SortNames) sort.AddItem(name);
         sort.Selected = Math.Clamp(Q.Sort, 0, Catalog.SortNames.Length - 1);
         sort.CustomMinimumSize = new Vector2(_s.Px(170), 0);
         sort.ItemSelected += index => { Q.Sort = (int)index; _state.Scroll = 0; Changed(); };
         bar.AddChild(sort);
 
-        _filtersButton = _s.GameButton("Filters", "OutlineToggleButton", 13);
+        _filtersButton = _s.GameButton(UiText.Get("Filters"), "OutlineToggleButton", 13);
         _filtersButton.ToggleMode = true;
         _filtersButton.ButtonPressed = _state.FiltersOpen;
         _filtersButton.FocusMode = Control.FocusModeEnum.None;
@@ -159,12 +159,12 @@ sealed class EncyclopediaView
         _filtersButton.Icon = GameStyle.Icon("filter");
         _filtersButton.AddThemeConstantOverride("icon_max_width", _s.Px(14));
         _filtersButton.AddThemeConstantOverride("h_separation", _s.Px(6));
-        _filtersButton.TooltipText = "Narrow the list by kind, slot, combat style, weapon, skill or where it comes from";
+        _filtersButton.TooltipText = UiText.Get("Narrow the list by kind, slot, combat style, weapon, skill or where it comes from");
         _filtersButton.Pressed += () => { _state.FiltersOpen = !_state.FiltersOpen; _changed(); _rebuild(); };
         bar.AddChild(_filtersButton);
 
-        _reset = _s.GameButton("Reset", "TexturedButton4x", 12);
-        _reset.TooltipText = "Clear the search and every filter";
+        _reset = _s.GameButton(UiText.Get("Reset"), "TexturedButton4x", 12);
+        _reset.TooltipText = UiText.Get("Clear the search and every filter");
         _reset.Pressed += () => { _state.Note(Q); Q.Reset(); _state.Scroll = 0; _changed(); _rebuild(); };
         bar.AddChild(_reset);
         return bar;
@@ -174,7 +174,7 @@ sealed class EncyclopediaView
 
     Control BuildFilters()
     {
-        Control column = _s.Column("Filters", out VBoxContainer body, FiltersWidth);
+        Control column = _s.Column(UiText.Get("Filters"), out VBoxContainer body, FiltersWidth);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var list = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 10);
         // Room for the scroll bar, so it does not lie on the choices.
@@ -185,35 +185,35 @@ sealed class EncyclopediaView
         body.AddChild(scroll);
 
         // What was asked before, one click away. The group is only there once there is something in it.
-        _recent = Group(list, "recent", "Recent", () => 0);
+        _recent = Group(list, "recent", UiText.Get("Recent"), () => 0);
         FillRecent();
 
         // Yours: what the character has to do with the items.
-        VBoxContainer show = Group(list, "show", "Show", () => (Q.Owned ? 1 : 0) + (Q.Found ? 1 : 0) + (Q.Missing ? 1 : 0) + (Q.SpoilerFree ? 1 : 0));
+        VBoxContainer show = Group(list, "show", UiText.Get("Show"), () => (Q.Owned ? 1 : 0) + (Q.Found ? 1 : 0) + (Q.Missing ? 1 : 0) + (Q.SpoilerFree ? 1 : 0));
         GridContainer ticks = Grid(show, 2);
-        Button owned = Tick(ticks, "Owned", "Only what is in your bank or equipped right now", Q.Owned);
-        Button found = Tick(ticks, "Found", "Only what you have found so far, as the game's completion log counts it", Q.Found);
-        Button missing = Tick(ticks, "Not found yet", "Only what you have never had: what is still missing from the completion log", Q.Missing);
-        Button spoilers = Tick(ticks, "No spoilers", "Items you have not found yet stay in the list as ???, without their picture and details", Q.SpoilerFree);
+        Button owned = Tick(ticks, UiText.Get("Owned"), UiText.Get("Only what is in your bank or equipped right now"), Q.Owned);
+        Button found = Tick(ticks, UiText.Get("Found"), UiText.Get("Only what you have found so far, as the game's completion log counts it"), Q.Found);
+        Button missing = Tick(ticks, UiText.Get("Not found yet"), UiText.Get("Only what you have never had: what is still missing from the completion log"), Q.Missing);
+        Button spoilers = Tick(ticks, UiText.Get("No spoilers"), UiText.Get("Items you have not found yet stay in the list as ???, without their picture and details"), Q.SpoilerFree);
         owned.Toggled += on => { Q.Owned = on; Narrowed(); };
         // Found and not found yet cannot both be asked for: ticking one clears the other.
         found.Toggled += on => { Q.Found = on; if (on && missing.ButtonPressed) missing.ButtonPressed = false; else Narrowed(); };
         missing.Toggled += on => { Q.Missing = on; if (on && found.ButtonPressed) found.ButtonPressed = false; else Narrowed(); };
         spoilers.Toggled += on => { Q.SpoilerFree = on; Narrowed(); FillDetails(); };
 
-        Choices(list, "types", "Kind", _catalog.Types, Q.Types, 2);
-        Choices(list, "slots", "Slot", _catalog.Slots, Q.Slots, 3);
-        Choices(list, "styles", "Combat style", _catalog.Styles, Q.Styles, 3);
-        Choices(list, "weapons", "Weapon", _catalog.Weapons, Q.Weapons, 2);
+        Choices(list, "types", UiText.Get("Kind"), _catalog.Types, Q.Types, 2);
+        Choices(list, "slots", UiText.Get("Slot"), _catalog.Slots, Q.Slots, 3);
+        Choices(list, "styles", UiText.Get("Combat style"), _catalog.Styles, Q.Styles, 3);
+        Choices(list, "weapons", UiText.Get("Weapon"), _catalog.Weapons, Q.Weapons, 2);
 
         // A skill gives items, takes items and has tools: which of the three is meant can be said.
-        VBoxContainer skills = Group(list, "skills", "Skill", () => Q.Skills.Count);
+        VBoxContainer skills = Group(list, "skills", UiText.Get("Skill"), () => Q.Skills.Count);
         var modes = _s.Spaced(new HBoxContainer(), 2);
         var modeGroup = new ButtonGroup();
         string[] tips =
         {
-            "Everything to do with the skill", "What the skill gives: made, gathered, dropped or sold there",
-            "What the skill takes: its ingredients and costs", "What you work with: the skill's tools, potions and clothes; for Combat, weapons and armour",
+            UiText.Get("Everything to do with the skill"), UiText.Get("What the skill gives: made, gathered, dropped or sold there"),
+            UiText.Get("What the skill takes: its ingredients and costs"), UiText.Get("What you work with: the skill's tools, potions and clothes; for Combat, weapons and armour"),
         };
         for (int i = 0; i < Catalog.SkillModes.Length; i++)
         {
@@ -231,15 +231,15 @@ sealed class EncyclopediaView
         skills.AddChild(modes);
         Fill(Grid(skills, 2), _catalog.Skills, Q.Skills);
 
-        VBoxContainer sources = Group(list, "sources", "Comes from", () => Q.Sources.Count + (Q.Area != "" ? 1 : 0));
+        VBoxContainer sources = Group(list, "sources", UiText.Get("Comes from"), () => Q.Sources.Count + (Q.Area != "" ? 1 : 0));
         if (_catalog.Index == null)
-            sources.AddChild(Note(_state.IndexFailed ? "The game's data could not be read: see MelvorModLoader.log." : "Reading the game's data..."));
+            sources.AddChild(Note(_state.IndexFailed ? UiText.Get("The game's data could not be read: see MelvorModLoader.log.") : UiText.Get("Reading the game's data...")));
         Fill(Grid(sources, 2), _catalog.Sources, Q.Sources);
         OptionButton area = _s.Dropdown();
         area.ClipText = true;
         area.FitToLongestItem = false;
-        area.TooltipText = "Only what drops in one area or dungeon: from its enemies, or as its reward";
-        area.AddItem("Drops in: any area or dungeon");
+        area.TooltipText = UiText.Get("Only what drops in one area or dungeon: from its enemies, or as its reward");
+        area.AddItem(UiText.Get("Drops in: any area or dungeon"));
         area.SetItemMetadata(0, "");
         foreach (var (category, areas) in _catalog.Areas)
         {
@@ -270,7 +270,7 @@ sealed class EncyclopediaView
             var row = new Button
             {
                 ThemeTypeVariation = "OutlineToggleButton", CustomMinimumSize = new Vector2(0, _s.Px(28)), FocusMode = Control.FocusModeEnum.None,
-                MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = words + "\nClick to ask this again",
+                MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = words + UiText.Get("\nClick to ask this again"),
             };
             var line = _s.Spaced(new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }, 5);
             line.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, Control.LayoutPresetMode.Minsize, _s.Px(5));
@@ -299,9 +299,9 @@ sealed class EncyclopediaView
     {
         var words = new List<string>();
         if (q.Search.Trim() != "") words.Add("\"" + q.Search.Trim() + "\"");
-        if (q.Owned) words.Add("Owned");
-        if (q.Found) words.Add("Found");
-        if (q.Missing) words.Add("Not found yet");
+        if (q.Owned) words.Add(UiText.Get("Owned"));
+        if (q.Found) words.Add(UiText.Get("Found"));
+        if (q.Missing) words.Add(UiText.Get("Not found yet"));
         foreach (HashSet<string> set in new[] { q.Types, q.Slots, q.Styles, q.Weapons, q.Skills, q.Sources })
         {
             var names = set.Select(id => _names.GetValueOrDefault(id, "")).Where(n => n != "").OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
@@ -351,7 +351,7 @@ sealed class EncyclopediaView
         var header = new Button
         {
             CustomMinimumSize = new Vector2(0, _s.Px(24)), FocusMode = Control.FocusModeEnum.None,
-            MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = "Show or fold away",
+            MouseDefaultCursorShape = Control.CursorShape.PointingHand, TooltipText = UiText.Get("Show or fold away"),
         };
         foreach (string state in new[] { "normal", "hover", "pressed", "focus" }) header.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
         var line = _s.Spaced(new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }, 6);
@@ -441,7 +441,7 @@ sealed class EncyclopediaView
 
     Control BuildItems()
     {
-        Control column = _s.Column("Items", out VBoxContainer body);
+        Control column = _s.Column(UiText.Get("Items"), out VBoxContainer body);
         column.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _count = Clipped(_s.Text("", GameStyle.TextGrey, 12));
         _count.MouseFilter = Control.MouseFilterEnum.Pass;
@@ -536,12 +536,12 @@ sealed class EncyclopediaView
             row.Name.AddThemeColorOverride("font_color", entry.Owned > 0 ? GameStyle.TextWhite : entry.Found ? GameStyle.TextGrey : GameStyle.TextDim);
             row.Note.Text = hidden ? "" : Q.Sort switch
             {
-                3 or 4 => entry.Level > 0 ? "Lv " + entry.Level : "",
-                5 or 6 => entry.Price > 0 ? entry.Price.ToString("N0") : "",
+                3 or 4 => entry.Level > 0 ? UiText.Get("Lv ") + entry.Level : "",
+                5 or 6 => entry.Price > 0 ? entry.Price.ToString("N0", UiText.Culture) : "",
                 _ => entry.Owned > 0 ? "x" + Amount(entry.Owned) : "",
             };
             row.Note.AddThemeColorOverride("font_color", Q.Sort is 5 or 6 ? GameStyle.TextGold : GameStyle.TextPaper);
-            row.Button.TooltipText = hidden ? "Not found yet" : entry.Owned > 0 ? $"{entry.Name}\nYou have {entry.Owned:N0}" : entry.Name;
+            row.Button.TooltipText = hidden ? UiText.Get("Not found yet") : entry.Owned > 0 ? UiText.Format($"{entry.Name}\nYou have {entry.Owned:N0}") : entry.Name;
             row.Button.SetPressedNoSignal(ReferenceEquals(entry, _state.Selected));
         }
     }
@@ -560,16 +560,16 @@ sealed class EncyclopediaView
 
         bool waiting = _catalog.Index == null && (Q.Sources.Count > 0 || Q.Area != "");
         _empty.Visible = _found.Count == 0;
-        _empty.Text = waiting && !_state.IndexFailed ? "Reading the game's data..."
-            : waiting ? "The game's data could not be read: see MelvorModLoader.log."
-            : "No item matches.\n\nTry fewer filters, or press Reset.";
+        _empty.Text = waiting && !_state.IndexFailed ? UiText.Get("Reading the game's data...")
+            : waiting ? UiText.Get("The game's data could not be read: see MelvorModLoader.log.")
+            : UiText.Get("No item matches.\n\nTry fewer filters, or press Reset.");
 
         // The filters in words; the search is in its box, right above.
         List<string> chosen = Words(Q);
         if (Q.Search.Trim() != "") chosen.RemoveAt(0);
-        _count.Text = $"{_found.Count:N0} of {_catalog.Items.Count:N0} items" + (chosen.Count > 0 ? "   ·   " + string.Join(", ", chosen) : "");
-        _count.TooltipText = chosen.Count > 0 ? "Filters: " + string.Join(", ", chosen) : "";
-        _filtersButton.Text = Q.Active > 0 ? $"Filters ({Q.Active})" : "Filters";
+        _count.Text = UiText.Format($"{_found.Count:N0} of {_catalog.Items.Count:N0} items") + (chosen.Count > 0 ? "   ·   " + string.Join(", ", chosen) : "");
+        _count.TooltipText = chosen.Count > 0 ? UiText.Get("Filters: ") + string.Join(", ", chosen) : "";
+        _filtersButton.Text = Q.Active > 0 ? UiText.Format($"Filters ({Q.Active})") : UiText.Get("Filters");
         _reset.Disabled = Q.Active == 0 && Q.Search == "";
         SyncGroups();
     }
@@ -606,8 +606,8 @@ sealed class EncyclopediaView
 
     Control BuildDetails()
     {
-        Control column = _s.Column("Details", out VBoxContainer body, DetailsWidth);
-        _back = _s.GameButton("Back", "TexturedButton4x", 12);
+        Control column = _s.Column(UiText.Get("Details"), out VBoxContainer body, DetailsWidth);
+        _back = _s.GameButton(UiText.Get("Back"), "TexturedButton4x", 12);
         _back.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         _back.Pressed += () =>
         {
@@ -638,7 +638,7 @@ sealed class EncyclopediaView
             s_detailsFailed = true;
             Release();
             foreach (Node half in _details.GetChildren()) { _details.RemoveChild(half); half.QueueFree(); }
-            _details.AddChild(Note("The details could not be shown: see MelvorModLoader.log."));
+            _details.AddChild(Note(UiText.Get("The details could not be shown: see MelvorModLoader.log.")));
         }
     }
 
@@ -649,19 +649,19 @@ sealed class EncyclopediaView
         foreach (Node old in _details.GetChildren()) { _details.RemoveChild(old); old.QueueFree(); }
         _detailsScroll.ScrollVertical = 0;
         _back.Visible = _state.Back.Count > 0;
-        if (_state.Back.Count > 0) _back.TooltipText = "Back to " + (Hidden(_state.Back[^1]) ? "the item before" : _state.Back[^1].Name);
+        if (_state.Back.Count > 0) _back.TooltipText = UiText.Get("Back to ") + (Hidden(_state.Back[^1]) ? UiText.Get("the item before") : _state.Back[^1].Name);
 
         Entry? entry = _state.Selected;
         _shownHaving = entry == null ? "" : Having(entry);
         if (entry == null)
         {
-            _details.AddChild(Note("Select an item to see what it does, what it takes to use it, where it comes from and what it is used in."));
+            _details.AddChild(Note(UiText.Get("Select an item to see what it does, what it takes to use it, where it comes from and what it is used in.")));
             return;
         }
         if (Hidden(entry))
         {
             _details.AddChild(PlainHead(entry, hidden: true));
-            _details.AddChild(Note("You have not found this item yet. Switch \"No spoilers\" off in the filters to see it."));
+            _details.AddChild(Note(UiText.Get("You have not found this item yet. Switch \"No spoilers\" off in the filters to see it.")));
             return;
         }
 
@@ -669,12 +669,12 @@ sealed class EncyclopediaView
         // What it gives, as the game's own item stats window shows it: only for what can be worn.
         if (entry.Wearable && !_stats.Gone) AddStatsButton(entry);
 
-        _details.AddChild(_s.Section("You have"));
-        _details.AddChild(Stat("In the bank", entry.InBank.ToString("N0"), entry.InBank > 0 ? GameStyle.TextWhite : GameStyle.TextDim));
-        if (entry.Worn > 0) _details.AddChild(Stat("Equipped", entry.Worn.ToString("N0")));
+        _details.AddChild(_s.Section(UiText.Get("You have")));
+        _details.AddChild(Stat(UiText.Get("In the bank"), entry.InBank.ToString("N0", UiText.Culture), entry.InBank > 0 ? GameStyle.TextWhite : GameStyle.TextDim));
+        if (entry.Worn > 0) _details.AddChild(Stat(UiText.Get("Equipped"), entry.Worn.ToString("N0", UiText.Culture)));
         if (entry.Owned > 1 && entry.Price > 0)
-            _details.AddChild(Stat("Sells for, all together", (entry.Owned * entry.Price).ToString("N0"), GameStyle.TextGold));
-        _details.AddChild(Stat("Completion log", entry.Found ? "found" : "not found yet", entry.Found ? GameStyle.TextWhite : GameStyle.TextDim));
+            _details.AddChild(Stat(UiText.Get("Sells for, all together"), (entry.Owned * entry.Price).ToString("N0", UiText.Culture), GameStyle.TextGold));
+        _details.AddChild(Stat(UiText.Get("Completion log"), entry.Found ? UiText.Get("found") : UiText.Get("not found yet"), entry.Found ? GameStyle.TextWhite : GameStyle.TextDim));
 
         Lines(entry, found: true);
         Lines(entry, found: false);
@@ -759,7 +759,7 @@ sealed class EncyclopediaView
         var text = _s.Spaced(new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }, 4);
         var title = _s.Spaced(new HBoxContainer(), 8);
         title.AddChild(_s.Text(hidden ? "???" : entry.Name, GameStyle.TextWhite, 20, GameStyle.Bold));
-        if (!hidden && entry.Price > 0) title.AddChild(_s.NoteTag(entry.Price.ToString("N0")));
+        if (!hidden && entry.Price > 0) title.AddChild(_s.NoteTag(entry.Price.ToString("N0", UiText.Culture)));
         text.AddChild(title);
         text.AddChild(_s.FadingLine());
         string? description = hidden ? null : entry.Item.Description?.Text;
@@ -771,17 +771,17 @@ sealed class EncyclopediaView
     // "Found in" and "Used in": every place, under the skill or the kind of place it belongs to.
     void Lines(Entry entry, bool found)
     {
-        _details.AddChild(_s.Section(found ? "Found in" : "Used in"));
+        _details.AddChild(_s.Section(found ? UiText.Get("Found in") : UiText.Get("Used in")));
         ItemIndex? index = _catalog.Index;
         if (index == null)
         {
-            _details.AddChild(Note(_state.IndexFailed ? "The game's data could not be read: see MelvorModLoader.log." : "Reading the game's data..."));
+            _details.AddChild(Note(_state.IndexFailed ? UiText.Get("The game's data could not be read: see MelvorModLoader.log.") : UiText.Get("Reading the game's data...")));
             return;
         }
         List<ItemRef> refs = (found ? index.For(entry.Item)?.Sources : index.For(entry.Item)?.Uses) ?? new List<ItemRef>();
         if (refs.Count == 0)
         {
-            _details.AddChild(Note(found ? "Nothing in the game's data gives this item." : "Nothing in the game's data uses this item."));
+            _details.AddChild(Note(found ? UiText.Get("Nothing in the game's data gives this item.") : UiText.Get("Nothing in the game's data uses this item.")));
             return;
         }
         // Combat first (what people ask about), then the rest by name; the likeliest on top inside a group (ItemLines.Sorted).
@@ -795,7 +795,7 @@ sealed class EncyclopediaView
             Texture2D? icon = GameStyle.Icon(plain) ?? (GroupIcons.TryGetValue(plain, out string? borrowed) ? GameStyle.Icon(borrowed) : null);
             var title = _s.Spaced(new HBoxContainer { CustomMinimumSize = new Vector2(0, _s.Px(24)) }, 6);
             if (icon != null) title.AddChild(_s.Picture(icon, 16));
-            title.AddChild(_s.Text(lines.Count > 1 ? $"{group.Key}  ({lines.Count})" : group.Key, GameStyle.TextDim, 14, GameStyle.Bold));
+            title.AddChild(_s.Text(lines.Count > 1 ? $"{UiText.Get(group.Key)}  ({lines.Count})" : UiText.Get(group.Key), GameStyle.TextDim, 14, GameStyle.Bold));
             _details.AddChild(title);
 
             var box = _s.Spaced(new VBoxContainer(), 2);
@@ -804,7 +804,7 @@ sealed class EncyclopediaView
             for (int i = 0; i < shown; i++) box.AddChild(LineRow(lines[i], found, chances, icon));
             if (lines.Count <= shown) continue;
             // A rune is used in hundreds of recipes: the rest of a long group comes when it is asked for.
-            Button more = _s.GameButton($"Show all {lines.Count}", "TexturedButton4x", 12);
+            Button more = _s.GameButton(UiText.Format($"Show all {lines.Count}"), "TexturedButton4x", 12);
             more.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
             more.Pressed += () =>
             {
@@ -881,10 +881,10 @@ sealed class EncyclopediaView
         {
             case Enemy enemy:
                 List<string> areas = _catalog.Lines.AreasOf(enemy);
-                rows.AddChild(Small($"Level {enemy.CombatLevel:N0}" + (areas.Count > 0 ? "  ·  " + string.Join(", ", areas) : "")));
+                rows.AddChild(Small(UiText.Format($"Level {enemy.CombatLevel:N0}") + (areas.Count > 0 ? "  ·  " + string.Join(", ", areas) : "")));
                 break;
             case Dungeon:
-                rows.AddChild(Small("Dungeon reward"));
+                rows.AddChild(Small(UiText.Get("Dungeon reward")));
                 break;
             case Item:
                 break;
@@ -900,13 +900,13 @@ sealed class EncyclopediaView
 
                 var words = new List<string>();
                 if (within != null && ItemLines.NameOf(within) is var place && place != name) words.Add(place);
-                if (level > 0) words.Add(skill == "" || skill == line.Group ? $"Lv {level}" : $"{skill} Lv {level}");
+                if (level > 0) words.Add(skill == "" || skill == line.Group ? UiText.Format($"Lv {level}") : UiText.Format($"{skill} Lv {level}"));
                 var links = new List<Control>();
                 if (leadsTo != null)
                 {
                     // The one product is the line itself: only how many of it come out is left to say.
                     ItemRef product = others[0].Ref;
-                    if (product.Max > 1) words.Add("makes " + (product.Max > product.Min ? $"{product.Min:N0}-{product.Max:N0}" : product.Min.ToString("N0")));
+                    if (product.Max > 1) words.Add(UiText.Get("makes ") + (product.Max > product.Min ? $"{product.Min:N0}-{product.Max:N0}" : product.Min.ToString("N0", UiText.Culture)));
                 }
                 else
                 {
@@ -919,7 +919,7 @@ sealed class EncyclopediaView
                     foreach (var (item, r) in others.OrderBy(o => o.Item.DisplayName.GetPluralText(1), StringComparer.OrdinalIgnoreCase))
                         if (_catalog.ByItem.TryGetValue(item, out Entry? other))
                             links.Add(ItemLink(other, r.Max > r.Min ? $"{r.Min:N0}-{r.Max:N0} " : r.Min > 1 ? $"{r.Min:N0} " : ""));
-                    if (links.Count > 0) words.Add(found ? "from" : "makes");
+                    if (links.Count > 0) words.Add(found ? UiText.Get("from") : UiText.Get("makes"));
                 }
                 if (words.Count == 0 && links.Count == 0) break;
 
@@ -951,7 +951,7 @@ sealed class EncyclopediaView
     {
         bool hidden = Hidden(entry);
         Button link = _s.LinkTag(hidden ? null : entry.Item.Icon, hidden ? amount + "???" : amount + entry.Name);
-        link.TooltipText = hidden ? "Not found yet" : "Open " + entry.Name;
+        link.TooltipText = hidden ? UiText.Get("Not found yet") : UiText.Get("Open ") + entry.Name;
         link.Pressed += () => Select(entry, remember: true);
         return link;
     }
@@ -962,7 +962,7 @@ sealed class EncyclopediaView
     {
         try
         {
-            if (owner.GetType().GetProperty("Requirements")?.GetValue(owner) is not ConditionGroup { Conditions: { } conditions }) return (0, "");
+            if (owner.GetType().GetProperty(UiText.Get("Requirements"))?.GetValue(owner) is not ConditionGroup { Conditions: { } conditions }) return (0, "");
             int level = 0;
             string skill = "";
             foreach (Condition condition in conditions)
@@ -981,7 +981,7 @@ sealed class EncyclopediaView
     {
         try
         {
-            foreach (string property in new[] { "Costs", "Ingredients" })
+            foreach (string property in new[] { UiText.Get("Costs"), UiText.Get("Ingredients") })
                 if (owner.GetType().GetProperty(property)?.GetValue(owner) is RecipeIngredients { Currencies: { } currencies })
                     return currencies.Where(c => c is { Currency: not null, Quantity: > 0 }).ToList();
         }
@@ -1047,7 +1047,7 @@ sealed class EncyclopediaView
             try { return GameAmount(value); }
             catch { s_plainAmounts = true; }
         }
-        return value.ToString("N0");
+        return value.ToString("N0", UiText.Culture);
     }
 
     static bool s_plainAmounts;

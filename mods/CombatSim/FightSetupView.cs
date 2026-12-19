@@ -17,16 +17,16 @@ sealed record WearForecast(string Note, string Off, bool Whole = false);
 // CombatSimMod's (FightSetup.cs).
 sealed partial class SimView
 {
-    const string WearTip = "Fight first puts on the setup simulated here, through the game's own actions. It changes to that\n" +
-                           "loadout as the game's loadout buttons do, with what the game keeps in it (its food, prayers, attack\n" +
-                           "stance and spells), puts on each item you swapped in from your bank (ammunition: as many as the bank\n" +
-                           "holds) and selects the spell you chose. What an item replaces goes back to the bank.\n" +
-                           "An item that is not in your bank, that you cannot wear yet, or whose replaced piece your bank has no\n" +
-                           "room for is skipped: that slot stays exactly as it is, and so does a slot you emptied here.\n" +
-                           "The words above Fight name every step first. Nothing is bought or made, and nothing is put back.\n" +
-                           "Off until you tick it; it stays as you leave it.";
-    const string WearViewingOff = "An earlier scan is on show: the equipment on the left is not the one it was made with. " +
-                                  "Fight starts with what you are wearing now.";
+    static readonly string WearTip = UiText.Get("Fight first puts on the setup simulated here, through the game's own actions. It changes to that\n") +
+                           UiText.Get("loadout as the game's loadout buttons do, with what the game keeps in it (its food, prayers, attack\n") +
+                           UiText.Get("stance and spells), puts on each item you swapped in from your bank (ammunition: as many as the bank\n") +
+                           UiText.Get("holds) and selects the spell you chose. What an item replaces goes back to the bank.\n") +
+                           UiText.Get("An item that is not in your bank, that you cannot wear yet, or whose replaced piece your bank has no\n") +
+                           UiText.Get("room for is skipped: that slot stays exactly as it is, and so does a slot you emptied here.\n") +
+                           UiText.Get("The words above Fight name every step first. Nothing is bought or made, and nothing is put back.\n") +
+                           UiText.Get("Off until you tick it; it stays as you leave it.");
+    static readonly string WearViewingOff = UiText.Get("An earlier scan is on show: the equipment on the left is not the one it was made with. ") +
+                                  UiText.Get("Fight starts with what you are wearing now.");
 
     Button _wearBox = null!;
     Label _wearReport = null!;
@@ -38,7 +38,7 @@ sealed partial class SimView
     Control BuildWearBox(float width)
     {
         var foot = _s.Spaced(new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }, 6);
-        _wearBox = _s.TickBox("Wear this setup first", _state.WearSetup);
+        _wearBox = _s.TickBox(UiText.Get("Wear this setup first"), _state.WearSetup);
         _wearBox.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _wearWords = _wearBox.GetThemeColor("font_color");
         _wearLit = _wearBox.GetThemeColor("font_hover_color");

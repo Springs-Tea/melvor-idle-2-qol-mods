@@ -1,5 +1,5 @@
 # Builds the mods in Release (no development helpers) and writes into dist\:
-#   <Mod>-<version>.zip                  one per mod: mods\<Mod>\<Mod>.dll and README.txt, nothing else
+#   <Mod>-<version>.zip                  one per mod: mods\<Mod>\<Mod>.dll and its player guides
 #   MelvorIdle2-QoL-Mods-<version>.zip   all of them in one zip
 #   nexus\<Mod>.txt                      the page texts of publish\nexus with the version filled in
 # Every zip is made to be extracted into the game folder. The game does not have to be closed: nothing is
@@ -42,6 +42,10 @@ foreach ($name in $names) {
     Get-ChildItem $out -Directory | Remove-Item -Recurse -Force -Confirm:$false
     if (-not (Test-Path (Join-Path $out "$name.dll"))) { throw "$name.dll was not built." }
     (Get-Content (Join-Path $project 'README.txt') -Raw).Replace('{version}', $version) | Set-Content (Join-Path $out 'README.txt') -NoNewline
+
+    foreach ($guide in Get-ChildItem $project -Filter 'README.*.md' -File) {
+        Copy-Item -LiteralPath $guide.FullName -Destination $out
+    }
 
     Write-Zip (Join-Path $stage "$name\mods") "$name-$version.zip"
 }

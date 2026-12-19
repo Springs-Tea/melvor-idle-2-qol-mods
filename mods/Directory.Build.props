@@ -40,6 +40,16 @@
     <Compile Include="$(MSBuildThisFileDirectory)Shared\*.cs" LinkBase="Shared" />
   </ItemGroup>
 
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/Turkish.json')">
+    <EmbeddedResource Include="$(MSBuildProjectDirectory)/Turkish.json" LogicalName="QoL.Turkish.json" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Shared/Turkish.json" LogicalName="QoL.Shared.Turkish.json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/Spanish.json')">
+    <EmbeddedResource Include="$(MSBuildProjectDirectory)/Spanish.json" LogicalName="QoL.Spanish.json" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Shared/Spanish.json" LogicalName="QoL.Shared.Spanish.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Compile-time only (Private=false): the running game already has these, and they are never copied. -->
     <Reference Include="MelvorModLoader">
