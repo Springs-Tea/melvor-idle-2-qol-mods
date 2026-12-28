@@ -28,6 +28,8 @@ From 0.3.0 on all the mods share one version, the repository's. Before that each
 - **Fishing Rates, Mining Rates, Woodcutting Rates, Firemaking Rates, Hunting Rates and Thieving Overview**
   let you search by name, place or category. Gold highlights compare the matches. Clear the search to
   return to your place in the list.
+- **Recipe Rates** no longer shows too much XP per hour for items with several steps when you have a chance
+  to skip a step. It also counts normal preservation on failed cooks, and doubling on Firemaking currency.
 
 
 
