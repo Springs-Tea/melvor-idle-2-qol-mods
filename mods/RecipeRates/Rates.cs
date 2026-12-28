@@ -65,7 +65,7 @@ sealed class Rates
             // Smithing, Crafting, Fletching, Runecrafting, Beastcrafting: an item takes several steps of one
             // interval each, and a step can be skipped by chance.
             case ArtisanActionStats a:
-                r.SecondsPerReward = a.Interval.Value * Math.Max(1, a.Steps.Value) * (1 - Chance(a.SkipStepChance)) / Ms;
+                r.SecondsPerReward = a.Interval.Value * AverageSteps(a.Steps.Value, Chance(a.SkipStepChance)) / Ms;
                 doubling = Chance(a.DoublingChance);
                 break;
 
@@ -75,14 +75,15 @@ sealed class Rates
                 r.SecondsPerReward = c.Interval.Value / Ms;
                 r.Success = Math.Clamp(c.SuccessChance.Value, 0, 1);
                 doubling = Chance(c.DoublingChance);
-                keptOnFail = Chance(c.PreservationChanceOnFail);
+                // A failed attempt rolls the normal preservation first, and then this one as a second chance.
+                keptOnFail = 1 - (1 - kept) * (1 - Chance(c.PreservationChanceOnFail));
                 break;
 
             case FiremakingActionStats f:
                 r.SecondsPerReward = f.Interval.Value / Ms;
                 doubling = Chance(f.DoublingChance);
                 if (f.CurrencyReward?.Value is { Currency: { } paid, Quantity: > 0 } reward)
-                    r.Made.Add(new Line(paid.DisplayName.Text, reward.Quantity, 0, null, paid));
+                    r.Made.Add(new Line(paid.DisplayName.Text, reward.Quantity * (1 + doubling), 0, null, paid));
                 break;
 
             default:
@@ -120,6 +121,18 @@ sealed class Rates
             if (node.Value is { Currency: { } currency } cost && cost.Quantity > 0)
                 r.Used.Add(new Line(currency.DisplayName.Text, -cost.Quantity * spent, cost.Quantity, null, currency));
         return r;
+    }
+
+    /// <summary>
+    /// The average number of steps an item takes. A skip jumps over the next step, so that step never gets a
+    /// roll of its own, and the last step has nothing after it to skip.
+    /// </summary>
+    static double AverageSteps(int steps, double skip)
+    {
+        double before = 0, average = 1;
+        for (int n = 2; n <= steps; n++)
+            (before, average) = (average, 1 + skip * before + (1 - skip) * average);
+        return average;
     }
 
     public readonly record struct Limit(Line Cost, long Have, double Attempts);
